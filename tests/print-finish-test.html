@@ -1,0 +1,167 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>印刷加工測試</title>
+<style>
+body{margin:0;background:#2b2b2b;color:rgba(255,255,255,.85);font:13px -apple-system,'PingFang TC','Noto Sans TC',sans-serif;display:flex;height:100vh}
+#c{flex:1;min-width:0;width:0;height:100vh;display:block;cursor:grab}
+details summary{cursor:pointer;font-size:11px;color:rgba(255,255,255,.5);list-style:none}
+aside{width:280px;padding:12px;background:#1e1e1e;overflow:auto}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(255,255,255,.08);border-radius:8px;padding:2px;margin-bottom:8px}
+.seg button{all:unset;text-align:center;padding:6px 0;border-radius:6px;cursor:pointer;font-size:12px}.seg button.on{background:#FF5511;color:#fff}
+.row{display:flex;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid rgba(255,255,255,.08)}
+.row label{width:60px;font-size:11px;color:rgba(255,255,255,.5)}.row input[type=range]{flex:1;accent-color:#FF5511}
+.row select{flex:1;height:24px;border-radius:6px;background:#2a2a2a;color:inherit;border:0;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.row b{font-weight:510;font-size:13px;width:56px;text-align:left}.row u{text-decoration:none;font-size:11px;color:rgba(255,255,255,.5)}
+</style></head><body>
+<canvas id="c"></canvas>
+<aside>
+<div class="seg" id="fx"></div>
+<div class="seg" id="sub"></div>
+<div class="row"><label>紙材</label><select id="paperSel"></select></div>
+<div class="row"><label>紙色</label><input type="color" id="paperC" value="#f4efe4"></div>
+<div class="row"><label>雜點</label><input type="range" id="speck" min="0" max="1" step=".01" value=".3"></div>
+<details><summary class="row">進階：正反不同紙</summary><div class="row"><label>背面</label><select id="backSel"></select></div></details>
+<div class="row"><label>紙厚</label><input type="range" id="thick" min=".05" max="3" step=".01" value=".35"><b id="thickV"></b><u>mm</u></div>
+<div class="row"><label>強度</label><input type="range" id="amt" min="0" max="1" step=".01" value=".7"></div>
+<div class="row"><label>粗糙</label><input type="range" id="rough" min="0" max="1" step=".01" value=".3"></div>
+</aside>
+<script>
+/* 紙材：常見可買到的紙種（台灣紙行慣用名）。厚度為該紙種常用克重的大約厚度（mm），各廠略有差異。
+   參數：[紙色, 厚度mm, 紋理種類, 紋理強度, 光澤, 光澤銳度, 珠光, 透光, 芯色]
+   紋理種類：0 平滑 1 纖維 2 棉絨 3 斑點 4 萊妮布紋 5 直紋(條紋) 6 錘紋 7 雲彩長纖 8 蛋殼 9 再生雜點 10 毛氈 */
+const PAPERS={
+ '銅版紙 300g':['#ffffff',.28,0,.05,.35,60,0,0,null],
+ '雪銅紙 300g':['#fbfbf9',.32,0,.15,.12,14,0,0,null],
+ '道林紙 120g':['#fbfaf5',.14,1,.35,.04,8,0,0,null],
+ '模造紙 80g':['#f9f7ef',.10,1,.4,.03,8,0,0,null],
+ '象牙卡 350g':['#f6f1e3',.42,1,.2,.06,10,0,0,null],
+ '美術紙 250g':['#f4efe4',.30,1,.6,.04,8,0,0,null],
+ '棉卡 600g':['#f7f5ee',.90,2,1.,.02,6,0,0,null],
+ '萊妮紙 300g':['#f5f2ea',.32,4,.7,.05,8,0,0,null],
+ '直紋紙 250g':['#f3eee2',.30,5,.6,.04,8,0,0,null],
+ '錘紋紙 250g':['#efece6',.30,6,.7,.06,10,0,0,null],
+ '蛋殼紙 250g':['#f3ede0',.32,8,.6,.04,8,0,0,null],
+ '雲彩紙 120g':['#f1ece0',.16,7,.8,.04,8,0,0,null],
+ '珠光紙 250g':['#efeae6',.30,0,.15,.35,12,1,0,null],
+ '牛皮紙 300g':['#b98b5e',.38,3,.8,.05,8,0,0,null],
+ '白牛皮 250g':['#efe9dc',.32,3,.5,.04,8,0,0,null],
+ '再生紙 250g':['#e9e4d6',.34,9,.8,.03,8,0,0,null],
+ '黑卡 350g':['#1c1c1c',.40,1,.4,.08,10,0,0,null],
+ '色卡 250g（紅）':['#a82a2a',.30,1,.3,.05,8,0,0,null],
+ '描圖紙 90g':['#f2f2ee',.08,0,.1,.18,20,0,.55,null],
+ '灰紙板 1.5mm':['#9a958b',1.50,10,.9,.02,6,0,0,'#8b867c'],
+ '對裱卡 1.2mm':['#f6f3ea',1.20,1,.4,.04,8,0,0,'#c9c3b4']};
+const FX={
+ paper:{name:'紙材',sub:{'正面':[0],'側面':[1],'背光':[2]}},
+ foil:{name:'燙箔',sub:{'金':[0,'#e3bf6a'],'銀':[1,'#d9dde2'],'銅':[2,'#c97f55'],'雷射':[3,'#cccccc'],'霧金':[4,'#cfae6a'],'色箔':[5,'#c0283a']}},
+ uv:{name:'局部 UV',sub:{'亮油':[0],'磨砂':[1],'立體':[2]}},
+ relief:{name:'壓凸凹',sub:{'壓凸':[0],'壓凹':[1],'凸＋燙':[2]}},
+ press:{name:'凸版',sub:{'輕壓':[0],'深壓':[1],'無墨':[2]}},
+ ink:{name:'印刷',sub:{'一般':[0],'螢光':[1],'特黑':[2]}}};
+let cur='paper',subk='正面',paperK='美術紙 250g';
+const N=1024, CARD_MM=90; // 卡片邊長 90mm，紙厚依比例
+function mk(draw){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);x.fillStyle='#fff';x.strokeStyle='#fff';draw(x);return c;}
+const art=mk(x=>{x.font='700 190px "Noto Serif TC","Songti TC",serif';x.fillText('加工',120,470);x.beginPath();x.arc(760,720,110,0,7);x.fill();x.lineWidth=8;x.strokeRect(60,60,N-120,N-120);x.font='600 46px sans-serif';x.fillText('NALDO.DESIGN',120,860);});
+const blur=mk(x=>{x.filter='blur(4px)';x.drawImage(art,0,0);});
+const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true});
+gl.getExtension('OES_standard_derivatives');
+const vs=`attribute vec3 p;attribute vec3 nm;uniform vec2 rot;uniform float asp,th;varying vec2 uv;varying vec3 wp,wn;varying float side,lz;
+vec3 R(vec3 q){float cy=cos(rot.y),sy=sin(rot.y),cx=cos(rot.x),sx=sin(rot.x);q=vec3(cy*q.x+sy*q.z,q.y,-sy*q.x+cy*q.z);return vec3(q.x,cx*q.y-sx*q.z,sx*q.y+cx*q.z);}
+void main(){uv=p.xy*.5+.5;lz=p.z;side=abs(nm.z)<.5?1.:(nm.z<0.?2.:0.);vec3 q=vec3(p.xy*.62,p.z*th);q=R(q);wp=q;wn=R(nm);
+float z=2.4-q.z;gl_Position=vec4(q.x*2.2/asp,q.y*2.2,-q.z*.8*z,z);}`;
+const fs=`precision highp float;varying vec2 uv;varying vec3 wp,wn;varying float side;
+uniform sampler2D tA,tB;uniform vec3 L,paper,foilC,core;uniform vec2 rot;uniform float amt,rough,pTex,pAmp,pGl,pPow,pPearl,pTrans,backlit,speck,bTex,bAmp,bGl,bPow;uniform vec3 paperB,coreB;varying float lz;uniform int fx,sub;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p*=2.;a*=.5;}return s;}
+float H(vec2 u){vec2 t=vec2(1.5/1024.);float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float w=(i==0&&j==0)?4.:(i==0||j==0)?2.:1.;s+=w*texture2D(tB,u+vec2(i,j)*t).r;}return s/16.;}
+vec3 rotv(vec3 n){float cy=cos(rot.y),sy=sin(rot.y),cx=cos(rot.x),sx=sin(rot.x);n=vec3(cy*n.x+sy*n.z,n.y,-sy*n.x+cy*n.z);return vec3(n.x,cx*n.y-sx*n.z,sx*n.y+cx*n.z);}
+float paperH(vec2 u,float t,out float tone){tone=0.;float h=0.;
+ if(t<.5)h=(noise(u*800.)-.5)*.1;
+ else if(t<1.5)h=(fbm(u*vec2(300.,40.))-.5);
+ else if(t<2.5){h=(fbm(u*60.)-.5)*1.4+(noise(u*vec2(900.,25.))-.5)*.5;}
+ else if(t<3.5){h=(fbm(u*140.)-.5);tone=(hash(floor(u*600.))>.985?-.12*speck:0.)+(fbm(u*30.)-.5)*.15;}
+ else if(t<4.5){h=(sin(u.x*1400.)*.5+sin(u.y*1400.)*.5)*.5+(noise(u*300.)-.5)*.3;}
+ else if(t<5.5){h=smoothstep(.3,.7,fract(u.y*160.))*.6+(fbm(u*vec2(400.,60.))-.5)*.3;}
+ else if(t<6.5){h=fbm(u*45.)*1.2-.6;}
+ else if(t<7.5){h=(fbm(u*120.)-.5)*.5;float f=fbm(u*vec2(12.,6.));tone=-(smoothstep(.55,.75,f))*.12;}
+ else if(t<8.5){h=(fbm(u*220.)-.5)*1.1;}
+ else if(t<9.5){h=(fbm(u*160.)-.5);float s=hash(floor(u*500.));tone=(s>.98?-.14*speck:s<.01?.05*speck:0.)-(fbm(u*20.)-.5)*.1;}
+ else {h=(fbm(u*500.)-.5)*1.4;tone=(hash(floor(u*900.))-.5)*.15;}
+ return h;}
+void main(){vec2 u=vec2(uv.x,1.-uv.y);
+ vec3 V=normalize(vec3(0,0,2.4)-wp),Ld=normalize(L),Hv=normalize(Ld+V);
+ if(side>.5&&side<1.5){ // 紙邊：芯色＋纖維
+  vec3 n=normalize(wn);float e=(noise(vec2(gl_FragCoord.x*.7,gl_FragCoord.y*.7))-.5)*.25;
+  vec3 cc=lz>0.?core:coreB;vec3 c=cc*(.45+.55*max(dot(n,Ld),0.))*(1.+e);gl_FragColor=vec4(c,1.);return;}
+ if(side>1.5){float tb;vec2 ub=vec2(1.-uv.x,1.-uv.y);float hb=paperH(ub,bTex,tb)*bAmp;vec3 n=normalize(wn+vec3(dFdx(hb),dFdy(hb),0.)*.6);vec3 Hb=normalize(Ld+V);
+  vec3 c=paperB*(1.+hb*.12+tb)*(.42+.48*max(dot(n,Ld),0.))+vec3(pow(max(dot(n,Hb),0.),bPow))*bGl;gl_FragColor=vec4(min(c,1.),1.);return;}
+ float m=texture2D(tA,u).r;float tone;float pn=paperH(u,pTex,tone)*pAmp;
+ float h=0.,k=0.;
+ if(fx==3){k=sub==1?-1.:1.;} if(fx==4){k=sub==1?-1.3:-.6;} if(fx==2&&sub==2)k=.5;
+ vec2 t=vec2(1.5/1024.);float hx=(H(u+vec2(t.x,0))-H(u-vec2(t.x,0)))*k,hy=(H(u-vec2(0,t.y))-H(u+vec2(0,t.y)))*k;
+ float flat_=(fx==1||fx==2||fx==5||(fx==3&&sub==2))?m:0.;
+ vec2 g=vec2(dFdx(pn),dFdy(pn))*(1.-flat_);
+ vec3 n=normalize(vec3(-hx*amt*16.-g.x*.6,-hy*amt*16.+g.y*.6,1.));n=normalize(rotv(n));
+ float NdL=max(dot(n,Ld),0.),NdH=max(dot(n,Hv),0.),NdV=max(dot(n,V),0.);
+ vec3 base=paper*(1.+pn*.12+tone);
+ vec3 col=base*(.42+.48*NdL)+vec3(pow(NdH,pPow))*pGl;
+ if(pPearl>0.){float q=dot(n,Hv)*3.+u.x*1.5;col+=(.5+.5*cos(6.2832*(q+vec3(0,.33,.67))))*pow(NdH,4.)*.12*pPearl;}
+ bool foil=(fx==1)||(fx==3&&sub==2);
+ if(foil&&m>.01){vec3 fc=pow(foilC,vec3(2.2));float F=.35+.65*pow(1.-NdV,5.);
+  float r=fx==1&&sub==4?.8:rough;float s=pow(NdH,mix(60.,5.,r))+.35*pow(NdH,mix(400.,30.,r));
+  if(fx==1&&sub==3){float q=dot(n,Hv)*6.+u.x*3.+u.y*2.;fc=pow(.55+.45*cos(6.2832*(q+vec3(0,.33,.67))),vec3(2.2));}
+  if(fx==1&&sub==5)s*=.6;
+  vec3 met=fc*(.06+.3*F)+fc*s*2.2+vec3(s)*.15;col=mix(col,pow(met,vec3(1./2.2)),pow(m,.75)*mix(.4,1.,amt));}
+ if(fx==2&&m>.01){float F=.04+.96*pow(1.-NdV,5.);float sp=sub==1?pow(NdH,8.)*.25:pow(NdH,80.)+.3*pow(NdH,500.);
+  if(sub==1)col*=1.-.06*m;col+=vec3(sp*1.4+F*.4)*m*amt*1.4;}
+ if(fx==4&&sub!=2)col=mix(col,vec3(.12,.2,.38)*(.6+.5*NdL),m*amt);
+ if(fx==5){vec3 ic=sub==1?vec3(1.,.2,.55)*1.25:sub==2?vec3(.03):vec3(.85,.25,.2);
+  col=mix(col,ic*(.75+.3*NdL)+vec3(pow(NdH,20.))*(sub==2?.12:.03),m*mix(.5,1.,amt));}
+ // 透光：描圖紙等，背景與背光透過紙
+ float a=1.;if(pTrans>0.){a=1.-pTrans*.6;col+=paper*backlit*pTrans*.5;}
+ if(backlit>0.&&pTrans==0.)col+=paper*backlit*.04*(1.-pn);
+ col=col/(1.+max(col-1.,0.));gl_FragColor=vec4(min(col,1.),a);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'#extension GL_OES_standard_derivatives : enable\n'+fs));gl.linkProgram(pr);gl.useProgram(pr);
+// 立方體：正面 z=+.5、背面 z=-.5、四個側邊（紙厚）
+const V=[],quad=(a,b,c,d,n)=>{for(const q of [a,b,c,a,c,d])V.push(...q,...n);};
+const P=(x,y,z)=>[x,y,z];
+quad(P(-1,-1,.5),P(1,-1,.5),P(1,1,.5),P(-1,1,.5),[0,0,1]);
+quad(P(1,-1,-.5),P(-1,-1,-.5),P(-1,1,-.5),P(1,1,-.5),[0,0,-1]);
+quad(P(-1,-1,-.5),P(1,-1,-.5),P(1,-1,.5),P(-1,-1,.5),[0,-1,0]);
+quad(P(1,1,-.5),P(-1,1,-.5),P(-1,1,.5),P(1,1,.5),[0,1,0]);
+quad(P(1,-1,-.5),P(1,1,-.5),P(1,1,.5),P(1,-1,.5),[1,0,0]);
+quad(P(-1,1,-.5),P(-1,-1,-.5),P(-1,-1,.5),P(-1,1,.5),[-1,0,0]);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
+const pl=gl.getAttribLocation(pr,'p'),nl=gl.getAttribLocation(pr,'nm');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(nl);gl.vertexAttribPointer(nl,3,gl.FLOAT,false,24,12);
+[[art,'tA'],[blur,'tB']].forEach(([c,n],i)=>{const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.uniform1i(gl.getUniformLocation(pr,n),i);});
+gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+const U=n=>gl.getUniformLocation(pr,n);const hex=v=>[1,3,5].map(i=>parseInt(v.substr(i,2),16)/255);
+let rot=[-.25,.35],L=[.4,.6,1],drag=null,foilHex='#e3bf6a';
+const fxEl=document.getElementById('fx'),subEl=document.getElementById('sub');
+paperSel.innerHTML=Object.entries(PAPERS).map(([k,v])=>`<option>${k}</option>`).join('');
+function setPaper(k){paperK=k;paperSel.value=k;const p=PAPERS[k];paperC.value=p[0];thick.value=p[1];thickV.textContent=(+p[1]).toFixed(2);}
+backSel.innerHTML='<option value="">同正面</option>'+Object.keys(PAPERS).map(k=>`<option>${k}</option>`).join('');
+let backK='';function autoThick(){const a=PAPERS[paperK][1],b=backK?PAPERS[backK][1]:0;thick.value=backK?a+b:a;thickV.textContent=(+thick.value).toFixed(2);}
+backSel.onchange=()=>{backK=backSel.value;autoThick();draw();};
+paperSel.onchange=()=>{setPaper(paperSel.value);autoThick();draw();};
+thick.oninput=()=>{thickV.textContent=(+thick.value).toFixed(2);draw();};
+function ui(){fxEl.innerHTML=Object.entries(FX).map(([k,v])=>`<button data-k="${k}" class="${k===cur?'on':''}">${v.name}</button>`).join('');
+ subEl.innerHTML=Object.keys(FX[cur].sub).map(s=>`<button data-s="${s}" class="${s===subk?'on':''}">${s}</button>`).join('');}
+fxEl.onclick=e=>{const k=e.target.dataset.k;if(k)select(k,Object.keys(FX[k].sub)[0]);};
+subEl.onclick=e=>{const s=e.target.dataset.s;if(s)select(cur,s);};
+const VIEW={'正面':[[-.25,.35],[.4,.6,1]],'側面':[[-.35,1.25],[.8,.5,.6]],'背光':[[-.2,.3],[0,0,-1]]};
+function select(k,s){cur=k;subk=s;const d=FX[k].sub[s];foilHex=k==='foil'?d[1]:'#e3bf6a';if(k==='paper'&&VIEW[s]){rot=VIEW[s][0];L=VIEW[s][1];}ui();draw();}
+window.state={set(o){if(o.back!=null){backK=o.back;backSel.value=o.back;}if(o.paper)setPaper(o.paper);if(o.fx)select(o.fx,o.sub);if(o.rot)rot=o.rot;if(o.L)L=o.L;if(o.thick!=null){thick.value=o.thick;thickV.textContent=(+o.thick).toFixed(2);}draw();}};
+function draw(){const w=cv.clientWidth,hh=cv.clientHeight,d=devicePixelRatio;cv.width=w*d;cv.height=hh*d;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.17,.17,.17,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const p=PAPERS[paperK];gl.uniform1i(U('fx'),Object.keys(FX).indexOf(cur));gl.uniform1i(U('sub'),FX[cur].sub[subk][0]);
+ gl.uniform1f(U('asp'),w/hh);gl.uniform2fv(U('rot'),rot);gl.uniform3fv(U('L'),L);gl.uniform3fv(U('paper'),hex(paperC.value));gl.uniform3fv(U('core'),hex(p[8]||paperC.value));gl.uniform3fv(U('foilC'),hex(foilHex));
+ gl.uniform1f(U('th'),+thick.value/CARD_MM*1.24);
+ [['pTex',2],['pAmp',3],['pGl',4],['pPow',5],['pPearl',6],['pTrans',7]].forEach(([n,i])=>gl.uniform1f(U(n),p[i]));
+ gl.uniform1f(U('backlit'),L[2]<0?1:0);gl.uniform1f(U('speck'),+speck.value);
+ const q=backK?PAPERS[backK]:null;gl.uniform3fv(U('paperB'),hex(q?q[0]:paperC.value));gl.uniform3fv(U('coreB'),hex(q?(q[8]||q[0]):(p[8]||paperC.value)));gl.uniform1f(U('bTex'),(q||p)[2]);gl.uniform1f(U('bAmp'),(q||p)[3]);gl.uniform1f(U('bGl'),(q||p)[4]);gl.uniform1f(U('bPow'),(q||p)[5]);
+ gl.uniform1f(U('amt'),+amt.value);gl.uniform1f(U('rough'),+rough.value);gl.drawArrays(gl.TRIANGLES,0,36);}
+cv.onpointerdown=e=>drag=[e.clientX,e.clientY,...rot];window.onpointerup=()=>drag=null;
+cv.onpointermove=e=>{const r=cv.getBoundingClientRect();if(drag){rot=[drag[2]+(e.clientY-drag[1])*.006,drag[3]+(e.clientX-drag[0])*.006];}else{L=[(e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1),L[2]<0?-1:1];}draw();};
+[paperC,amt,rough,speck].forEach(i=>i.oninput=draw);window.onresize=draw;setPaper(paperK);ui();draw();
+</script></body></html>
