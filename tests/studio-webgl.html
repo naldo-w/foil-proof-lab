@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>攝影棚 WebGL</title>
+<style>
+:root{--fg:rgba(255,255,255,.85);--fg2:rgba(255,255,255,.5);--sep:rgba(255,255,255,.08);--track:rgba(255,255,255,.1)}
+body{margin:0;background:#1e1e1e;color:var(--fg);font:13px -apple-system,'SF Pro','PingFang TC','Noto Sans TC',sans-serif;display:flex;height:100vh;overflow:hidden}
+#vp{flex:1;min-width:0;position:relative}#vp canvas{display:block}
+aside{width:280px;border-left:1px solid var(--sep);overflow:auto}
+.h{min-height:42px;display:flex;align-items:center;padding:0 16px;font-weight:600;border-bottom:1px solid var(--sep)}
+.row{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 16px}
+.row label{width:64px;font-size:11px;color:var(--fg2)}.row input[type=range]{flex:1;accent-color:#FF5511}.row b{width:44px;text-align:right;font-weight:510}
+.row select{flex:1;height:26px;border:0;border-radius:6px;background:var(--track);color:var(--fg)}
+.tb{position:absolute;left:12px;top:12px;display:flex;gap:4px;background:rgba(30,30,30,.85);border-radius:8px;padding:4px}
+.tb button{all:unset;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px}.tb button.on{background:#FF5511;color:#fff}
+.hint{position:absolute;left:12px;bottom:12px;font-size:11px;color:var(--fg2)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div id="vp"><div class="tb"><button data-m="translate" class="on">移動</button><button data-m="rotate">旋轉</button><button data-v="persp" class="on">透視</button><button data-v="top">俯視</button></div>
+<div class="hint">中鍵拖曳：旋轉視角　Shift＋中鍵：平移　滾輪：縮放　點燈：選取　F：置中　0：重設</div></div>
+<aside>
+ <div class="h">主燈</div>
+ <div class="row"><label>種類</label><select id="kind"><option value="area">面光源（柔光箱）</option><option value="spot">聚光燈</option><option value="point">點光源</option></select></div>
+ <div class="row"><label>功率</label><input type="range" id="power" min="0" max="20" step=".1" value="8"><b id="powerV"></b></div>
+ <div class="row"><label>色溫</label><input type="range" id="kelvin" min="2500" max="9000" step="50" value="5500"><b id="kelvinV"></b></div>
+ <div class="row"><label>尺寸</label><input type="range" id="size" min=".05" max="2" step=".01" value=".6"><b id="sizeV"></b></div>
+ <div class="row"><label>對準目標</label><input type="checkbox" id="aim" checked></div>
+ <div class="h">反光板</div>
+ <div class="row"><label>強度</label><input type="range" id="refl" min="0" max="3" step=".05" value=".8"><b id="reflV"></b></div>
+ <div class="h">環境光</div>
+ <div class="row"><label>強度</label><input type="range" id="amb" min="0" max="1" step=".01" value=".15"><b id="ambV"></b></div>
+ <div class="h">卡片</div>
+ <div class="row"><label>箔面粗糙</label><input type="range" id="rough" min="0" max="1" step=".01" value=".25"><b id="roughV"></b></div>
+</aside>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {TransformControls} from 'three/addons/controls/TransformControls.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import {RectAreaLightHelper} from 'three/addons/helpers/RectAreaLightHelper.js';
+RectAreaLightUniformsLib.init();
+const vp=document.getElementById('vp'), $=id=>document.getElementById(id);
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio)); R.shadowMap.enabled=true; R.shadowMap.type=THREE.VSMShadowMap; R.toneMapping=THREE.ACESFilmicToneMapping; R.outputColorSpace=THREE.SRGBColorSpace; vp.appendChild(R.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1a1a1a);
+const cam=new THREE.PerspectiveCamera(35,1,.01,100); cam.position.set(0,.32,.38);
+const orbit=new OrbitControls(cam,R.domElement); orbit.target.set(0,0,0); orbit.mouseButtons={LEFT:null,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}; orbit.enableDamping=true;
+R.domElement.addEventListener('pointerdown',e=>{ if(e.button===1&&e.shiftKey){ orbit.mouseButtons.MIDDLE=THREE.MOUSE.PAN; } else orbit.mouseButtons.MIDDLE=THREE.MOUSE.ROTATE; },true);
+/* 背景紙（無接縫彎曲） */
+{ const W=6,Hh=2.5,r=.8;
+  const prof=[]; prof.push([2.5,0]); for(let i=0;i<=16;i++){ const a=i/16*Math.PI/2; prof.push([-1.2-Math.sin(a)*r, r-Math.cos(a)*r]); } prof.push([-1.2-r,Hh]);
+  const geo=new THREE.PlaneGeometry(W,1,1,prof.length-1); const p=geo.attributes.position; for(let j=0;j<prof.length;j++) for(let i=0;i<2;i++){ const k=j*2+i; p.setXYZ(k,(i?1:-1)*W/2,prof[j][1],prof[j][0]); } geo.computeVertexNormals();
+  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x3a3a3c,roughness:.9,side:THREE.DoubleSide})); m.receiveShadow=true; scene.add(m); }
+/* 卡片：底圖＋燙金遮罩（金屬度／粗糙度貼圖） */
+const N=1024, CW=.09, CH=.09*1.8;
+function cv(draw,w=N,h=Math.round(N*1.8)){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+const art=(x,w,h,col)=>{ x.fillStyle=col; x.font=`700 ${w*.12}px "Noto Serif TC","Songti TC",serif`; x.fillText('燙金',w*.1,h*.2); for(let i=0;i<4;i++) for(let j=0;j<5;j++){ x.beginPath(); x.ellipse(w*(.2+i*.2),h*(.3+j*.12),w*.075,w*.055,-.3,0,7); x.fill(); } x.lineWidth=w*.008; x.strokeStyle=col; x.strokeRect(w*.05,h*.03,w*.9,h*.94); };
+const base=cv((x,w,h)=>{ x.fillStyle='#141414'; x.fillRect(0,0,w,h); art(x,w,h,'#d8b45a'); });
+const mask=cv((x,w,h)=>{ x.fillStyle='#000'; x.fillRect(0,0,w,h); art(x,w,h,'#fff'); });
+const rough=cv((x,w,h)=>{ x.fillStyle='#e0e0e0'; x.fillRect(0,0,w,h); art(x,w,h,'#404040'); });
+const tex=c=>{ const t=new THREE.CanvasTexture(c); t.anisotropy=8; return t; }; const tb=tex(base); tb.colorSpace=THREE.SRGBColorSpace;
+const cardMat=new THREE.MeshPhysicalMaterial({map:tb,metalnessMap:tex(mask),metalness:1,roughnessMap:tex(rough),roughness:1,clearcoat:.0});
+const card=new THREE.Mesh(new THREE.BoxGeometry(CW,.0008,CH),[0,1,2,3,4,5].map(i=>i===2?cardMat:new THREE.MeshStandardMaterial({color:0x111111,roughness:.8})));
+card.position.y=.0004; card.castShadow=true; card.receiveShadow=true; card.rotation.y=.2; scene.add(card);
+/* 燈 */
+const target=new THREE.Object3D(); scene.add(target);
+let key, keyHelper, shadowSpot; const lamp=new THREE.Group(); lamp.position.set(-.25,.35,.2); scene.add(lamp);
+const grab=new THREE.Mesh(new THREE.SphereGeometry(.02),new THREE.MeshBasicMaterial({color:0xff5511})); lamp.add(grab);
+shadowSpot=new THREE.SpotLight(0xffffff,0,0,Math.PI/5,1,0); shadowSpot.castShadow=true; shadowSpot.shadow.mapSize.set(2048,2048); shadowSpot.shadow.radius=8; shadowSpot.shadow.bias=-.0002; shadowSpot.target=target; lamp.add(shadowSpot);
+function kelvin(K){ const t=K/100; let r,g,b; if(t<=66){ r=255; g=99.47*Math.log(t)-161.12; b=t<=19?0:138.52*Math.log(t-10)-305.04; } else { r=329.7*Math.pow(t-60,-.1332); g=288.12*Math.pow(t-60,-.0755); b=255; } return new THREE.Color(...[r,g,b].map(v=>Math.max(0,Math.min(255,v))/255)); }
+function buildKey(){ if(key){ lamp.remove(key); if(keyHelper) key.remove(keyHelper); } const kind=$('kind').value, sz=+$('size').value;
+  if(kind==='area'){ key=new THREE.RectAreaLight(0xffffff,1,sz,sz*.7); keyHelper=new RectAreaLightHelper(key); key.add(keyHelper); key.rotation.y=Math.PI; /* 群組 +Z 朝目標，面光源往 -Z 發光 → 轉 180° */ }
+  else if(kind==='spot'){ key=new THREE.SpotLight(0xffffff,1,0,Math.PI/7,.4,1.5); key.target=target; keyHelper=null; }
+  else { key=new THREE.PointLight(0xffffff,1,0,1.5); keyHelper=null; }
+  lamp.add(key); apply(); }
+const refl=new THREE.RectAreaLight(0xffffff,1,.5,.5); refl.position.set(.4,.15,-.1); refl.lookAt(0,0,0); scene.add(refl);
+const amb=new THREE.HemisphereLight(0xffffff,0x222222,.2); scene.add(amb);
+function apply(){ const kind=$('kind').value, pw=+$('power').value, sz=+$('size').value, col=kelvin(+$('kelvin').value);
+  key.color.copy(col); key.intensity= kind==='area'? pw*2 : pw*.6; if(kind==='area'){ key.width=sz; key.height=sz*.7; keyHelper&&keyHelper.update?.(); }
+  /* 影子：燈越大越柔（模擬面光源的半影） */ shadowSpot.intensity=kind==='area'?pw*.06:0; shadowSpot.shadow.radius=2+sz*30; shadowSpot.color.copy(col);
+  refl.intensity=+$('refl').value; amb.intensity=+$('amb').value; cardMat.roughness=1; cardMat.roughnessMap.needsUpdate=true; foilRough(+$('rough').value);
+  ['power','kelvin','size','refl','amb','rough'].forEach(k=>$(k+'V').textContent=(+$(k).value).toFixed(k==='kelvin'?0:2).replace(/\.00$/,'')+(k==='kelvin'?'K':'')); }
+function foilRough(v){ const c=rough, x=c.getContext('2d'); x.fillStyle='#e0e0e0'; x.fillRect(0,0,c.width,c.height); const g=Math.round(v*255); art(x,c.width,c.height,`rgb(${g},${g},${g})`); cardMat.roughnessMap.needsUpdate=true; }
+['kind'].forEach(k=>$(k).onchange=buildKey); ['power','kelvin','size','refl','amb','rough'].forEach(k=>$(k).oninput=apply);
+buildKey();
+/* 移動／旋轉把手 */
+const tc=new TransformControls(cam,R.domElement); tc.attach(lamp); tc.setSize(.7); scene.add(tc.getHelper?tc.getHelper():tc);
+tc.addEventListener('dragging-changed',e=>orbit.enabled=!e.value);
+document.querySelectorAll('.tb [data-m]').forEach(b=>b.onclick=()=>{ tc.setMode(b.dataset.m); document.querySelectorAll('.tb [data-m]').forEach(x=>x.classList.toggle('on',x===b)); });
+document.querySelectorAll('.tb [data-v]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.tb [data-v]').forEach(x=>x.classList.toggle('on',x===b)); if(b.dataset.v==='top'){ cam.position.set(0,.55,.0001); } else cam.position.set(0,.32,.38); orbit.target.set(0,0,0); });
+addEventListener('keydown',e=>{ if(e.key==='f'||e.key==='F'){ orbit.target.copy(card.position); } if(e.key==='0'){ cam.position.set(0,.32,.38); orbit.target.set(0,0,0); } });
+function resize(){ const w=vp.clientWidth,h=vp.clientHeight; R.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix(); } addEventListener('resize',resize); resize();
+window.studio={lamp,cam,orbit,card,apply,buildKey,set(o){ if(o.lamp) lamp.position.set(...o.lamp); if(o.cam) cam.position.set(...o.cam); for(const k in o.ui||{}){ $(k).value=o.ui[k]; } buildKey(); }};
+(function loop(){ requestAnimationFrame(loop); if($('aim').checked){ lamp.lookAt(target.position); } orbit.update(); R.render(scene,cam); })();
+</script></body></html>
