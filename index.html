@@ -1415,7 +1415,8 @@ button[data-sfi]{padding:0!important}
 #st3insp .si-r input[type=checkbox]{accent-color:#FF5511}
 #cardgl{position:absolute;pointer-events:none;z-index:5;display:none}
 body.cv3:not([data-mode="scene"]) #card3d .card.face>*:not(.pg-safe):not(.card-edge){visibility:hidden!important}
-body.cv3:not([data-mode="scene"]) #card3d .card.face{background:transparent!important;box-shadow:none!important}
+body.cv3:not([data-mode="scene"]) #card3d .card.face{background:transparent!important;box-shadow:none!important;filter:none!important}
+body.cv3:not([data-mode="scene"]) #card3d>.card-edge{display:none!important}
 #btnGL.on{color:#FF5511}#st3insp[hidden]{display:none}
 body.st3-insp aside.panel:not(.lpanel) .tabpane[data-scene-pane],body.st3-insp aside.panel:not(.lpanel) .tabpane[data-scene-pane].so-show{display:none!important}
 #st3insp .si-h{font:600 11px/32px -apple-system,'PingFang TC',sans-serif;color:var(--fg2,rgba(127,127,127,.9));border-top:1px solid var(--sep,rgba(127,127,127,.15));margin-top:6px}
@@ -4384,7 +4385,12 @@ async function studioMaps(docId){
       if(p==='holo'){ ix.drawImage(tinted(img,L.sub==='clear'?'#888':'#fff'),0,0); const pt=tex(img,holoPattern(L.sub||'lines',W,H)); ux.globalAlpha=.55; ux.drawImage(pt,0,0); ux.globalAlpha=1; }
       ux.drawImage(tinted(img,'#000',.35,2),0,0); }                       // 燙印會微微壓入紙面
     else if(p==='letterpress'){ bx.drawImage(tinted(img,col),0,0); ux.drawImage(tinted(img,'#000',.8,3),0,0); }
-    else if(p){ bx.globalAlpha=Math.min(1,L.opacity??1); bx.drawImage(tinted(img,col),0,0); bx.globalAlpha=1; rx.drawImage(tinted(img,'#b0b0b0'),0,0); }
+    else if(p){ /* 油墨：依混合模式疊印（孔版、網版、色彩增值＝multiply），孔版加顆粒與套印偏移 */
+      const riso=p==='riso', mult=riso||L.blend==='multiply'||(p==='screen'&&L.blend!=='normal'), mmPx=W/Math.max(1,G.mmW);
+      let t=tinted(img,col); if(riso||p==='screen'){ const g=document.createElement('canvas'); g.width=W; g.height=H; const gx=g.getContext('2d'); gx.drawImage(t,0,0); const id=gx.getImageData(0,0,W,H), d=id.data; let sd=(L.id||'').split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;
+        const gr=riso?.55:.2; for(let i=3;i<d.length;i+=4){ if(!d[i]) continue; sd=(sd*1664525+1013904223)>>>0; const n=sd/4294967296; d[i]=Math.round(d[i]*(1-gr*n*n)); } gx.putImageData(id,0,0); t=g; }
+      const ox=riso?(L.offX||0)*mmPx:0, oy=riso?(L.offY||0)*mmPx:0;
+      bx.save(); bx.globalAlpha=Math.min(1,L.opacity??1); bx.globalCompositeOperation=mult?'multiply':'source-over'; bx.drawImage(t,ox,oy); bx.restore(); rx.drawImage(tinted(img,riso?'#e8e8e8':'#b0b0b0'),ox,oy); }
     if(L.relief&&L.relief!=='none') ux.drawImage(tinted(img,L.relief==='emboss'?'#fff':'#000',.9,6),0,0);
     if(L.uv&&L.uv!=='none'){ cx.drawImage(tinted(img,L.uv==='matte'||L.uv==='frost'?'#555':'#fff'),0,0); if(L.uv==='raised') ux.drawImage(tinted(img,'#fff',.6,3),0,0); }
   }
@@ -4679,10 +4685,13 @@ async function cvInit(){ if(CV3.ready) return CV3.ready; return CV3.ready=(async
   const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio)); R.toneMapping=T.ACESFilmicToneMapping; R.outputColorSpace=T.SRGBColorSpace;
   R.domElement.id='cardgl'; $('#stage').appendChild(R.domElement);
   const scene=new T.Scene(); { const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'); const pm=new T.PMREMGenerator(R); scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture; scene.environmentIntensity=.5; }
+  const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false})); shadow.renderOrder=-1; scene.add(shadow);
   const cam=new T.PerspectiveCamera(22,1,.001,10); const key=new T.RectAreaLight(0xffffff,7,.12,.12); scene.add(key); const amb=new T.HemisphereLight(0xffffff,0x202020,.25); scene.add(amb);
-  Object.assign(CV3,{T,R,scene,cam,key,amb,card:null});
+  Object.assign(CV3,{T,R,scene,cam,key,amb,shadow,card:null});
   (function loop(){ requestAnimationFrame(loop); cvFrame(); })(); return CV3; })(); }
-async function cvBuild(){ const c=CV3; if(!c.T) return; const id=S.docId; if(!id) return; ST3MAT.delete(id); const d=(S.docs||[]).find(x=>x.id===id), bid=d&&d.frontOf;
+async function cvBuild(){ const c=CV3; if(!c.T) return; const id=S.docId; if(!id) return;
+  /* 自動：只有燙箔／雷射／UV／壓凸凹這類受光影響的加工才用 WebGL；純油墨（孔版、網點、疊印）用原本更精細的 CSS 點陣引擎 */
+  c.need=(S.layers||[]).some(L=>L.visible!==false&&(L.proc==='foil'||L.proc==='holo'||L.proc==='letterpress'||(L.uv&&L.uv!=='none')||(L.relief&&L.relief!=='none'))); document.body.classList.toggle('cv3',c.on&&c.need); if(!c.need){ if(c.card){ c.scene.remove(c.card); c.card=null; } return; } ST3MAT.delete(id); const d=(S.docs||[]).find(x=>x.id===id), bid=d&&d.frontOf;
   const F=await studioMat(id), B=bid?await studioMat(bid):null; const T=c.T, w=F.M.mmW/1000, h=F.M.mmH/1000, t=F.M.thick/1000;
   if(c.card){ c.scene.remove(c.card); c.card.geometry.dispose(); }
   const m=new T.Mesh(new T.BoxGeometry(w,t,h),[F.edge,F.edge,F.mat,B?B.mat:F.edge,F.edge,F.edge]); c.card=m; c.dims={w,h}; c.scene.add(m); c.dirty=false; }
@@ -4696,6 +4705,7 @@ function cvFrame(){ const c=CV3; if(!c.on||!c.card||viewMode==='scene') { if(c.R
   c.card.rotation.set(Math.PI/2-(py-.5)*tilt*2, (back?Math.PI:0)+(px-.5)*tilt*2, 0,'YXZ');
   /* 光源：從滑鼠方向打向卡片（與 CSS 版相同的手感：滑鼠在哪，反光就往哪） */
   const lx=(px-.5)*w*2.2, ly=(.5-py)*h*2.2; c.key.position.set(lx,ly,dist*.9); c.key.lookAt(0,0,0); c.key.intensity=5+4*(hov||0); c.key.width=c.key.height=Math.max(w,h)*.9;
+  if(c.shadow){ c.shadow.scale.set(w*.96,h*.96,1); c.shadow.position.set(-(px-.5)*w*.06,-(.5-py)*h*.06-h*.02,-.02); c.shadow.material.opacity=.0; }
   c.R.render(c.scene,c.cam); }
 async function cvSet(on){ CV3.want=on; try{ localStorage.setItem('fp.cv3',on?'1':'0'); }catch(e){} $('#btnGL')?.classList.toggle('on',on);
   if(on){ try{ await cvInit(); CV3.on=true; document.body.classList.add('cv3'); await cvBuild(); }catch(e){ console.warn('[foil-proof] WebGL 卡片預覽無法啟動，改用 CSS',e); CV3.on=false; document.body.classList.remove('cv3'); } }
