@@ -1947,7 +1947,7 @@ html[data-ui="dark"] #moreMenu .menu-h{color:rgba(255,255,255,.5)}
         <div class="row" data-for="fan cascade toss"><label>張數</label><input type="range" id="sN" min="1" max="40" step="1"><span class="val"></span></div>
         <div class="row" data-for="random"><label>張數</label><input type="range" id="sRN" min="0" max="60" step="1"><span class="val"></span></div>
         <div class="row"><label>卡片寬</label><input type="range" id="sSize" min="8" max="120" step="1"><span class="val"></span></div>
-        <div class="row" data-for="grid brick cascade random"><label>間距</label><input type="range" id="sGap" min="-200" max="300" step="2"><span class="val"></span></div>
+        <div class="row" data-for="grid brick random"><label>間距</label><input type="range" id="sGap" min="-200" max="300" step="2"><span class="val"></span></div>
         <div class="row" data-for="random"><label>位移</label><input type="range" id="sJitter" min="0" max="100" step="1"><span class="val"></span></div>
         <div class="row" data-for="random"><label>出血</label><input type="range" id="sBleed" min="0" max="60" step="1"><span class="val"></span></div>
         <div class="row" data-for="fan"><label>直徑</label><input type="range" id="sFanD" min="40" max="600" step="5"><span class="val"></span></div>
@@ -1958,16 +1958,16 @@ html[data-ui="dark"] #moreMenu .menu-h{color:rgba(255,255,255,.5)}
         <div class="row" data-for="fan"><label>單張 X 軸</label><input type="range" id="sFanRx" min="-60" max="60" step="1"><span class="val"></span></div>
         <div class="row" data-for="fan"><label>單張 Y 軸</label><input type="range" id="sFanRy" min="-60" max="60" step="1"><span class="val"></span></div>
         <div class="row two" data-for="fan"><label>路徑</label><label class="toggle"><input type="checkbox" id="sFanGuide"> 顯示虛線路徑（不匯出）</label></div>
-        <div class="row" data-for="toss"><label>縱向長度</label><input type="range" id="sTossSpread" min="20" max="200" step="1"><span class="val"></span></div>
-        <div class="row" data-for="toss"><label>橫向散開</label><input type="range" id="sTossX" min="0" max="100" step="1"><span class="val"></span></div>
+        <div class="row" data-for="x-none"><label>縱向長度</label><input type="range" id="sTossSpread" min="20" max="200" step="1"><span class="val"></span></div>
+        <div class="row" data-for="x-none"><label>橫向散開</label><input type="range" id="sTossX" min="0" max="100" step="1"><span class="val"></span></div>
         <div class="row rot6"><label>X 軸統一</label><input type="range" id="sRotX" min="-90" max="90" step="1"><span class="val"></span></div><div class="row rot6"><label>X 軸隨機</label><input type="range" id="sRotXR" min="0" max="90" step="1"><span class="val"></span></div><div class="row rot6"><label>Y 軸統一</label><input type="range" id="sRotY" min="-90" max="90" step="1"><span class="val"></span></div><div class="row rot6"><label>Y 軸隨機</label><input type="range" id="sRotYR" min="0" max="90" step="1"><span class="val"></span></div><div class="row rot6"><label>Z 軸統一</label><input type="range" id="sRotZ" min="-180" max="180" step="1"><span class="val"></span></div><div class="row rot6"><label>Z 軸隨機</label><input type="range" id="sRotZR" min="0" max="180" step="1"><span class="val"></span></div>
-        <div class="row" data-for="toss"><label>懸空比例</label><input type="range" id="sTossAir" min="0" max="100" step="1"><span class="val"></span></div>
-        <div class="row" data-for="toss"><label>最高</label><input type="range" id="sTossH" min="0" max="300" step="5"><span class="val"></span></div>
-        <div class="row" data-for="random"><label>隨機 X 軸</label><input type="range" id="sRandRx" min="0" max="45" step="1"><span class="val"></span></div>
-        <div class="row" data-for="random"><label>隨機 Y 軸</label><input type="range" id="sRandRy" min="0" max="45" step="1"><span class="val"></span></div>
-        <div class="row" data-for="random cascade brick grid single toss"><label>旋轉</label><input type="range" id="sRot" min="0" max="90" step="1"><span class="val"></span></div>
-        <div class="row"><label>單張旋轉</label><input type="range" id="sRot2" min="-90" max="90" step="1"><span class="val"></span></div>
-        <div class="row"><label>自然微傾</label><input type="range" id="sTilt3" min="0" max="20" step="0.5"><span class="val"></span></div>
+        <div class="row" data-for="x-none"><label>懸空比例</label><input type="range" id="sTossAir" min="0" max="100" step="1"><span class="val"></span></div>
+        <div class="row" data-for="x-none"><label>最高</label><input type="range" id="sTossH" min="0" max="300" step="5"><span class="val"></span></div>
+        <div class="row" data-for="x-none"><label>隨機 X 軸</label><input type="range" id="sRandRx" min="0" max="45" step="1"><span class="val"></span></div>
+        <div class="row" data-for="x-none"><label>隨機 Y 軸</label><input type="range" id="sRandRy" min="0" max="45" step="1"><span class="val"></span></div>
+        <div class="row" data-for="x-none"><label>旋轉</label><input type="range" id="sRot" min="0" max="90" step="1"><span class="val"></span></div>
+        <div class="row" data-for="x-none"><label>單張旋轉</label><input type="range" id="sRot2" min="-90" max="90" step="1"><span class="val"></span></div>
+        <div class="row" data-for="x-none"><label>自然微傾</label><input type="range" id="sTilt3" min="0" max="20" step="0.5"><span class="val"></span></div>
       </div>
       <div class="sec" data-sec="docs">
         <div class="sec-h" data-help="sec-docs">檔案 <span><button class="btn small ghost" id="btnCompare" title="每個檔案各一張、並排一列">並排比較</button></span></div>
@@ -2563,7 +2563,7 @@ let hovering = false, autoT = 0, autoRaf = 0, lastMove = performance.now(), fram
 const SIZE_PRESETS=[['1080x1080','1:1 貼文'],['1080x1350','4:5 貼文'],['1080x1440','3:4'],['1080x1920','9:16 限動'],['1920x1080','16:9'],['1200x628','FB 連結'],['2480x3508','A4 300dpi']];
 const VIEW_PRESETS=[['正上方',0,0],['俯 30°',30,0],['俯 45°',45,0],['左前 45°',45,-35],['右前 45°',45,35],['等角',55,45],['低角 65°',65,0]];
 const SCENE_BG=[['#2a2a2e','深灰'],['#141416','黑'],['#6b6b70','中灰'],['#c9c4bb','暖灰'],['#e9e4da','米白'],['#f5f5f5','白'],['#1f2a3a','深藍'],['#3d2f2a','深棕']];
-const LAYOUT_KEYS=['tossRX','tossRXR','tossRY','tossRYR','tossRZ','tossRZR','layout','cols','rows','n','rn','size','gap','rot','rot2','bleed','jitter','seed','fanD','fanA0','fanA1','fanGuide','fanCx','fanCy','fanRx','fanRy','brickOff','tossSpread','tossX','tossTilt','tossAir','tossH','randRx','randRy','tilt3','pAX','pAY','pAZ','pBX','pBY','pBZ','incRX','incRY','incRZ','posRX','posRY','posRZ','gapInc'];
+const LAYOUT_KEYS=['tossRX','tossRXR','tossRY','tossRYR','tossRZ','tossRZR','layout','cols','rows','n','rn','size','gap','rot','rot2','bleed','jitter','seed','fanD','fanA0','fanA1','fanGuide','fanCx','fanCy','fanRx','fanRy','brickOff','tossSpread','tossX','tossTilt','tossAir','tossH','randRx','randRy','tilt3','pAX','pAY','pAZ','pBX','pBY','pBZ','incRX','incRY','incRZ','posRX','posRY','posRZ','gapInc','boxX','boxY','boxZ'];
 const LIGHT_KEYS=['lightType','spotAngle','spotBlend','shadowOn','shadowSoft','aim','lampRot','refl3d','lw3d','lh3d','rw3d','rh3d','fixture','reflKind','reflK','reflSize','ambK','ambKelvin','lx','ly','lz','ax','ay','lsize','intensity','spot','soft','kelvin','useLightColor','lightColor','elev','thick','shadow','contact','bg','bgMat','stoneKind','bgScale','bgTex','reflOn','bgGloss','glow','vig'];
 const defaultScene = () => ({W:1080,H:1350,roll:0,lx:.3,ly:.25,lz:.6,ax:.5,ay:.5,lsize:1,intensity:1,spot:.35,soft:.6,kelvin:5500,useLightColor:false,lightColor:'#ffe9c8',elev:8,thick:2,contact:.5,tilt:2,lightMode:'merged',mix:'current',includeCurrent:true,exportScale:1,layout:'grid',cols:2,rows:3,n:7,size:44,gap:36,rot:6,bleed:15,seed:3,pitch:30,yaw:-15,fov:2200,zoom:1,shift:0,shiftX:0,bg:'#2a2a2e',glow:.35,vig:.4,shadow:.6,rn:0,fanD:160,fanA0:-30,fanA1:30,fanGuide:true,fanCx:0,fanCy:0,fanRx:0,fanRy:0,brickOff:50,tossSpread:110,tossX:25,tossTilt:25,tossAir:40,tossH:120,randRx:0,randRy:0,tilt3:3,flipRatio:50,dfx:.5,dfy:.5,aperture:0,ev:0,bgMat:'solid',stoneKind:'marble',bgScale:1,bgTex:.6,bgImgScale:1,bgImgX:0,bgImgY:0,bgImgRot:0,reflOn:true,bgGloss:.3});
 function groupName(el){ // Affinity／Illustrator 匯出的 id 會把空白換成 - 或 _ 並加底線前綴；serif:id／inkscape:label 保留原名，優先用
@@ -4686,9 +4686,14 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
     const rows=[{l:'拍攝預設',t:'sel',o:[['','—'],...SHOT_PRESETS.map((p,i)=>[String(i),p[0]])],g:()=>'',s:v=>{ if(v!==''){ applyShotPreset(+v); setTimeout(()=>st3Inspector(),600); } }},
       {l:'鋪法',t:'sel',o:[['single','單張置中'],['grid','整齊格狀'],['brick','鋪磚'],['random','隨機鋪滿'],['fan','扇形展開'],['cascade','階梯堆疊'],['toss','空中灑落']],g:()=>lay,s:v=>{ C.layout=v; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }},
       num('卡片寬','size','%',3)];
-    if(lay==='grid'||lay==='brick') rows.push(num('欄','cols','',1),num('列','rows','',1),num('間距','gap','px'));
+    const cmf=(l,g,sv,u='cm')=>({l,u,g:()=>(+g()).toFixed(1),s:v=>{ sv(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }});
+    if(lay==='grid'||lay==='brick') rows.push(num('欄','cols','',1),num('列','rows','',1),cmf('間距',()=>(C.gap||0)/ppcNow(),v=>C.gap=v*ppcNow()));
+    if(lay==='brick') rows.push(num('錯開','brickOff','%'));
+    if(lay==='fan') rows.push(cmf('半徑',()=>(C.fanD??160)/200*(C.W*C.size/100/(S.vb[0]/S.vb[1]))/ppcNow(),v=>C.fanD=Math.max(1,v)*ppcNow()/(C.W*C.size/100/(S.vb[0]/S.vb[1]))*200),
+      cmf('起始角',()=>C.fanA0??-30,v=>C.fanA0=v,'°'),cmf('結束角',()=>C.fanA1??30,v=>C.fanA1=v,'°'),
+      cmf('圓心 X',()=>(C.fanCx||0)/100*C.W*.5/ppcNow(),v=>C.fanCx=v*ppcNow()/(C.W*.5)*100),cmf('圓心 Z',()=>(C.fanCy||0)/100*C.H*.5/ppcNow(),v=>C.fanCy=v*ppcNow()/(C.H*.5)*100));
     if(lay==='fan'||lay==='cascade'||lay==='toss') rows.push(num('張數','n','',1));
-    if(lay==='random') rows.push(num('張數','rn','（0＝鋪滿）'));
+    if(lay==='random') rows.push({l:'張數',u:'0＝鋪滿',g:()=>C.rn||0,s:v=>{ C.rn=Math.max(0,Math.round(+v||0)); sceneChanged(true); setTimeout(()=>st3Inspector(),400); }});
     const path=lay==='cascade'||lay==='toss', P=path?pathParams():null;
     const p3=(h,k)=>({h,f:['X','Y','Z'].map((a,i)=>({l:a,u:'cm',g:()=>pathParams()[k][i],s:v=>{ const P=pathParams(); /* 起點／終點：第一次修改時先把三軸都寫入，避免另一軸跟著舊換算變動 */ ['X','Y','Z'].forEach((b,j)=>{ if(C['p'+k+b]===undefined) C['p'+k+b]=P[k][j]; }); ch('p'+k+a,+v||0); }}))});
     const i3=(h,k,u)=>({h,f:['X','Y','Z'].map(a=>({l:a,u,g:()=>C[k+a]??0,s:v=>ch(k+a,+v||0)}))});
@@ -4697,7 +4702,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
     const r6=(h,suf,u)=>({h,f:['X','Y','Z'].map(a=>{ const [b,sg]=RK[a], k='tossR'+b+suf; return {l:a,u,g:()=>suf?Math.abs(C[k]??0):sg*(C[k]??0),s:v=>ch(k,suf?Math.abs(+v||0):sg*(+v||0))}; })});
     const docs=(S.docs||[]).filter(d=>!d.backOf).map(d=>({l:(d.name||'SVG').replace(/^樣本卡\s*·\s*/,''),t:'chk',g:()=>d.use!==false,s:v=>{ d.use=!!v; sceneChanged(true,true); }}));
     return [xyz(st.grp,'整組位置'),rot(st.grp),{h:'',f:[{l:'',t:'btn',txt:'整組歸零',s:()=>{ delete C.grp3d; stPlaceCards(); stCamFromScene(); st3Inspector(); saveSoon(); }}]},
-      {h:'擺法',f:rows},...(path?[p3('起點','A'),p3('終點','B'),{h:'間隔',f:[{l:'間隔',u:'cm',ro:true,g:()=>{ const P=pathParams(), n=Math.max(1,C.n|0), d=Math.hypot(...[0,1,2].map(i=>P.B[i]-P.A[i])), g=(P.gapInc||0)/100; let tot=0; for(let i=1;i<n;i++) tot+=Math.pow(1+g,i-1); const a=d/(tot||1); return n>1?(g&&n>2?a.toFixed(1)+' → '+(a*Math.pow(1+g,n-2)).toFixed(1):a.toFixed(1)):'—'; }},{l:'間隔遞增',u:'%',g:()=>pathParams().gapInc||0,s:v=>ch('gapInc',Math.max(-90,+v||0))}]},
+      {h:'擺法',f:rows},...(lay==='random'&&(C.rn|0)>0?[{h:'範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>randBox()[i],s:v=>{ const b=randBox(); C.boxX=b[0]; C.boxY=b[1]; C.boxZ=b[2]; C['box'+a]=Math.abs(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }}))}]:[]),...(path?[p3('起點','A'),p3('終點','B'),{h:'間隔',f:[{l:'間隔',u:'cm',ro:true,g:()=>{ const P=pathParams(), n=Math.max(1,C.n|0), d=Math.hypot(...[0,1,2].map(i=>P.B[i]-P.A[i])), g=(P.gapInc||0)/100; let tot=0; for(let i=1;i<n;i++) tot+=Math.pow(1+g,i-1); const a=d/(tot||1); return n>1?(g&&n>2?a.toFixed(1)+' → '+(a*Math.pow(1+g,n-2)).toFixed(1):a.toFixed(1)):'—'; }},{l:'間隔遞增',u:'%',g:()=>pathParams().gapInc||0,s:v=>ch('gapInc',Math.max(-90,+v||0))}]},
         i3('逐張遞增・旋轉','incR','°'),{h:'位置・隨機範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>pathParams().posR[i],s:v=>ch('posR'+a,Math.abs(+v||0))}))}]:[]),
       r6('每張旋轉・統一','','°'),r6('每張旋轉・隨機範圍','R','±°'),{h:'',f:[{l:'',t:'btn',txt:'重新隨機',s:()=>{ $('#sShuffle').click(); }}]},
       {h:'檔案',f:docs}]; }
@@ -5980,6 +5985,8 @@ function convexHull(pts){ const P=[...pts].sort((a,b)=>a[0]-b[0]||a[1]-b[1]); co
   up.pop(); lo.pop(); return lo.concat(up); }
 function pointInPoly(x,y,poly){ let inside=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const [xi,yi]=poly[i], [xj,yj]=poly[j]; if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/((yj-yi)||1e-9)+xi)) inside=!inside; } return inside; }
 function polyBBox(poly){ const xs=poly.map(p=>p[0]), ys=poly.map(p=>p[1]); const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys); return {minX,maxX,minY,maxY,w:maxX-minX,h:maxY-minY}; }
+function ppcNow(){ const C=S.scene; return (C.W*C.size/100)/(cardMMW()/10); } /* 每 cm 幾個畫布 px（跟卡片實際寬度走） */
+function randBox(){ const C=S.scene, ppc=ppcNow(); if(C.boxX!=null) return [C.boxX,C.boxY||0,C.boxZ??C.boxX]; const b=polyBBox(visibleQuad((C.bleed||0)/100)), r=x=>Math.round(x*10)/10; return [r(b.w/2/ppc),0,r(b.h/2/ppc)]; }
 /* 路徑鋪法的參數（cm）；舊存檔沒有起終點時，由舊的「錯開／散布」換算，畫面盡量不變 */
 function pathParams(){ const C=S.scene, toss=C.layout==='toss', v=(k,d)=>C[k]??d;
   let dA,dB,dR; if(toss){ dA=[0,0,-20]; dB=[0,0,20]; dR=[6,4,1.5]; } else { const [vw,vh]=S.vb, ar=vw/vh, cw=C.W*C.size/100, ppc=cw/(cardMMW()/10), n=Math.max(1,C.n|0), dx=(C.gap??70)/ppc, dz=(C.gap??70)*ar*.6/ppc; dA=[-(n-1)*dx/2,0,-(n-1)*dz/2]; dB=[(n-1)*dx/2,0,(n-1)*dz/2]; dR=[0,0,0]; }
@@ -6000,7 +6007,8 @@ function layoutSlots(){
   } else if(C.layout==='random'){
     // 隨機鋪滿：只鋪在「相機看得到的桌面範圍 ∪ 畫布」外擴出血的區域；鋪滿時卡片交疊到看不見背景，且任兩張中心不會太近
     const m=C.bleed/100, jit=(C.jitter??50)/100, rn=C.rn|0, fill=rn===0;
-    const Q=visibleQuad(m); const inQ=(x,y)=>pointInPoly(x,y,Q); const bb=polyBBox(Q);
+    const box=rn>0&&C.boxX!=null, ppc=cw/(cardMMW()/10); /* 指定張數＋範圍框（cm，以畫面中心為原點的 ±X／±Z） */
+    const Q=visibleQuad(m); const inQ=box?(()=>true):((x,y)=>pointInPoly(x,y,Q)); const bb=box?{minX:W/2-C.boxX*ppc,minY:H/2-(C.boxZ??C.boxX)*ppc,w:2*C.boxX*ppc,h:2*(C.boxZ??C.boxX)*ppc}:polyBBox(Q); if(box){ bb.maxX=bb.minX+bb.w; bb.maxY=bb.minY+bb.h; }
     const rr=Math.abs(C.rot||0)*Math.PI/180, cover=Math.max(.45, Math.cos(rr)-Math.min(cw,ch)/Math.max(cw,ch)*Math.sin(rr));
     const cellW = fill ? Math.max(cw*.4, cw*cover*(0.9-0.25*jit)+Math.min(0,C.gap)) : cw+Math.max(0,C.gap);
     const cellH = fill ? Math.max(ch*.4, ch*cover*(0.9-0.25*jit)+Math.min(0,C.gap)) : ch+Math.max(0,C.gap);
@@ -6009,7 +6017,7 @@ function layoutSlots(){
     const cells=[]; for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const cx=x0+c*cellW+cellW/2, cy=y0+r*cellH+cellH/2; if(inQ(cx,cy)) cells.push([cx,cy]); }
     if(rn>0){ for(let i=cells.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [cells[i],cells[j]]=[cells[j],cells[i]]; } cells.length=Math.min(cells.length,rn); let guard=0; while(cells.length<rn && guard++<2000){ const x=bb.minX+rnd()*bb.w, y=bb.minY+rnd()*bb.h; if(inQ(x,y)) cells.push([x,y]); } }
     const minD=0.35*Math.min(cw,ch), tooClose=(x,y)=>out.some(o=>Math.hypot(o.x-x,o.y-y)<minD);
-    const mk=(x,y)=>({x,y,w:cw,h:ch,r:0,rx:0,ry:0});
+    const mk=(x,y)=>({x,y,w:cw,h:ch,r:0,rx:0,ry:0,z:box?Math.max(0,(rnd()*2-1)*Math.abs(C.boxY||0))*ppc:0});
     cells.forEach(([cx,cy])=>{ let x,y,ok=false; for(let t=0;t<6;t++){ x=cx+(rnd()-.5)*cellW*jit; y=cy+(rnd()-.5)*cellH*jit; if(!tooClose(x,y)){ ok=true; break; } } if(ok||!fill) out.push(mk(x,y)); });
     if(fill){ // 補洞：抽樣檢查可見範圍每個點是否被某張卡蓋住，沒蓋到就在那裡再放一張（保證看不到背景）
       const inside=(px,py,sl)=>{ const a=-sl.r*Math.PI/180, dx=px-sl.x, dy=py-sl.y; const lx=dx*Math.cos(a)-dy*Math.sin(a), ly=dx*Math.sin(a)+dy*Math.cos(a); return Math.abs(lx)<=sl.w*.44 && Math.abs(ly)<=sl.h*.44; }; // 以 88% 大小檢查：旋轉卡片之間的細縫也會被補到
