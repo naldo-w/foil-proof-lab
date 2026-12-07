@@ -4392,8 +4392,17 @@ function holoPattern(sub,W,H){ const c=document.createElement('canvas'); c.width
 /* 油墨底圖：直接用 CSS 點陣引擎（孔版顆粒、套印偏移、網點、疊印）畫出的卡面當 WebGL 的底色貼圖，WebGL 只負責受光的加工（燙箔、雷射、壓印、UV、紙張起伏）。
    只拿掉會跟 WebGL 重複的部分：燙箔／雷射／凸版圖層、壓印光影層、UV、隨滑鼠變化的反光。目前只有作用中的檔案有 DOM，其他檔案改用遮罩上色 */
 const INKR=new Map();
+const inkKey=(W,H)=>JSON.stringify([W,H,S.paper,(S.layers||[]).map(({_count,...l})=>l),S.assign,S.vb]);
+function inkCached(docId,W,H){ if(docId!==S.docId) return null; const h=INKR.get(docId); return h&&h.key===inkKey(W,H)?h.cv:null; }
+/* 兩段式：改動當下先用遮罩上色的簡易底圖（立即），停手 0.7 秒後才在背景烘高精度底圖，完成再換上；連續拖動只會一直延後，不會卡住 */
+const INKJ={busy:null,again:null,t:0,pend:null};
+function inkQueue(docId,W,H){ clearTimeout(INKJ.t); INKJ.pend=[docId,W,H]; INKJ.t=setTimeout(()=>{ INKJ.pend=null; inkRun(docId,W,H); },700); }
+async function inkRun(docId,W,H){ if(INKJ.busy){ INKJ.again=[docId,W,H]; return INKJ.busy; }
+  INKJ.busy=(async()=>{ try{ const key=inkKey(W,H), cv=await inkRaster(docId,W,H); if(cv&&docId===S.docId&&inkKey(W,H)===key){ ST3MAT.delete(docId); if(CV3.on) await cvBuild(); if(ST3.on&&ST3.cards&&ST3.cards.length) await studioBuildCards(); } }catch(e){ console.warn('[foil-proof] 高精度底圖',e); } })();
+  await INKJ.busy; INKJ.busy=null; if(INKJ.again){ const a=INKJ.again; INKJ.again=null; inkQueue(...a); } }
+window.inkReady=async()=>{ if(INKJ.pend){ clearTimeout(INKJ.t); const a=INKJ.pend; INKJ.pend=null; await inkRun(...a); } while(INKJ.busy) await INKJ.busy; }; /* 匯出前：等高精度底圖完成 */
 async function inkRaster(docId,W,H){ if(docId!==S.docId||typeof card==='undefined'||!card) return null;
-  const key=JSON.stringify([W,H,S.paper,(S.layers||[]).map(({_count,...l})=>l),S.assign,S.vb]); const hit=INKR.get(docId); if(hit&&hit.key===key) return hit.cv;
+  const key=inkKey(W,H); const hit=INKR.get(docId); if(hit&&hit.key===key) return hit.cv;
   const bad=new Set((S.layers||[]).filter(L=>L.proc==='foil'||L.proc==='holo'||L.proc==='letterpress').map(L=>L.id));
   const clone=card.cloneNode(true); clone.querySelectorAll('.fx').forEach(d=>{ const id=d.dataset.layer||''; if(bad.has(id)||d.classList.contains('relief-only')) d.remove(); });
   clone.querySelectorAll('.m.uv,.dyn:not(.paper-glare),.i-glare,.f-rim,.pg-safe,.card-edge,.paper-vignette').forEach(n=>n.remove()); /* 紙紋（paper-glare）保留：那是紙張纖維的質感來源 */
@@ -4415,7 +4424,7 @@ async function studioMaps(docId){
   const G=withDoc(docId,()=>({geo:(()=>{ try{ return diecutGeom(docId); }catch(e){ return null; } })(),vb:S.vb, paper:deep(S.paper||{}), mmW:cardMMW(), items:[...(S.layers||[])].reverse().filter(L=>{ if(L.visible===false) return false; const fin=(L.uv&&L.uv!=='none')||(L.relief&&L.relief!=='none'); return !((L.proc==='hide'||L.proc==='none')&&!fin); }).map(L=>{ let url=null; try{ url=buildMask(L).replace(/^url\(\s*"?|"?\s*\)$/g,''); }catch(e){} return {L:deep(L),url}; })}));
   const vb=G.vb||[100,160], N=2048, k=N/Math.max(vb[0],vb[1]), W=Math.round(vb[0]*k), H=Math.round(vb[1]*k);
   const mk=(fill)=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle=fill; x.fillRect(0,0,W,H); return [c,x]; };
-  let ink=null; try{ ink=await inkRaster(docId,W,H); }catch(e){ console.warn('[foil-proof] 油墨底圖',e); }
+  const ink=inkCached(docId,W,H); if(!ink&&docId===S.docId) inkQueue(docId,W,H);
   const [base,bx]=mk((G.paper&&G.paper.color)||'#f4efe4'), [metal,mx]=mk('#000'), [rough,rx]=mk('#d0d0d0'), [bump,ux]=mk('#808080'), [coat,cx]=mk('#000'), [irid,ix]=mk('#000');
   if(ink) bx.drawImage(ink,0,0,W,H);
   if(docId===S.docId){ try{ const pg=await paperGrain(W,H); if(pg){ ux.globalAlpha=.7; ux.drawImage(pg,0,0); ux.globalAlpha=1; } }catch(e){} }
@@ -4640,7 +4649,7 @@ function st3Guides(){ const st=ST3, T=st.THREE; if(!st.shot) return; if(!st._gd)
     const pos=G.line.geometry.attributes.position; pos.setXYZ(0,p.x,p.y,p.z); pos.setXYZ(1,end.x,end.y,end.z); pos.needsUpdate=true; G.line.computeLineDistances(); G.cross.position.copy(end); G.cross.position.y+=.0005; }); }
 window.st3Guides=st3Guides;
 /* 出圖：隱藏所有編輯輔助（鏡頭機身、視錐、外框、把手、標線、格線），以拍攝鏡頭渲染指定尺寸 */
-async function st3Render(k=1,camOv){ const st=ST3, C=S.scene; if(st.building) await st.building; await new Promise(r=>setTimeout(r,60));
+async function st3Render(k=1,camOv){ const st=ST3, C=S.scene; if(!camOv||camOv.hq){ try{ await window.inkReady(); }catch(e){} } if(st.building) await st.building; await new Promise(r=>setTimeout(r,60));
   const [cw,chh]=camWH(camOv||null), W=Math.round(cw*k), H=Math.round(chh*k), hide=[st.camHelper,st.camBody,st.grid,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[])].filter(Boolean);
   const keep=hide.map(o=>o.visible); hide.forEach(o=>o.visible=false); const aux=[]; [st.lamp,st.reflG].forEach(g=>g.traverse(o=>{ if((o.type==='LineSegments'||o.type==='Line'||o===st.lamp.children[0]&&o.isMesh)&&o.visible){ aux.push(o); o.visible=false; } }));
   st.lamp.children.forEach(o=>{ if(o.isMesh&&o.visible){ aux.push(o); o.visible=false; } }); (st.key.children||[]).forEach(o=>o.traverse(q=>{ if(q.visible&&!q.isLight){ aux.push(q); q.visible=false; } }));
