@@ -672,6 +672,8 @@ input[type=range]::-webkit-slider-thumb{width:14px;height:14px;margin-top:-5px;b
 input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
 input[type=range]:active::-webkit-slider-thumb{background:var(--accent)}
 input[type=range]::-moz-range-track{height:4px}
+input[type=range].grad::-webkit-slider-runnable-track,.panel input[type=range].grad::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--trk)!important}
+input[type=range].grad::-moz-range-track,.panel input[type=range].grad::-moz-range-track{height:6px;border-radius:3px;background:var(--trk)!important}
 input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:#c8c8c8}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;background:#fff}
 .layer-b input[type=range]::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--panel-2),0 1px 3px rgba(0,0,0,.6)}
@@ -4039,7 +4041,8 @@ function imgTileClick(L,proc){ const isImg=L.proc==='raster'||layerHasImage(L); 
   return false; }
 function procTileClass(k,L){ return ({foil:'foil',holo:'holo lines',ink:'ink',letterpress:'ink press',screen:'ink screen',riso:'ink screen riso',raster:'ink raster',none:'none',hide:'hide'})[k]||''; }
 function layerHasImage(L){ return Object.entries(effLayer).some(([k,id])=>id===L.id && shapes[k] && shapes[k].tag==='image'); }
-function fmtParam(p,v){ if(p==='inkK') return (+v||1).toFixed(2)+'×'; if(p==='gcr') return Math.round(v*100)+'%'; if(p==='regRot') return (+v).toFixed(2)+'°'; if(p==='regScale') return (+v).toFixed(2)+'%'; if(p==='fmUM') return Math.round(v)+' μm'; if(p==='spread') return (+v).toFixed(2); if(p==='scrLpi') return Math.round(v)+' lpi'; if(p==='toneAng') return Math.round(v)+'°'; if(p==='gamma') return (+v||1.8).toFixed(2); if(p==='risoSpread'||p==='grainMM') return (+v).toFixed(2)+'mm'; if(p==='uvBlur') return (+v).toFixed(1)+'px'; if(p==='uvGrainSize'||p==='glitSize') return (+v).toFixed(2)+'×'; if(p==='lpi') return v+' lpi'; if(p==='regX'||p==='regY'||p==='offX'||p==='offY') return (+v).toFixed(2)+'mm'; if(p==='rOffX'||p==='rOffY') return (+v).toFixed(1)+'%'; if(p==='rScale') return (+v).toFixed(2)+'×'; if(p==='colors') return v+' 色'; if(p==='texK') return (+v).toFixed(2)+'×'; if(p==='edgeRough'||p==='bleed') return (+v).toFixed(2)+'px'; if(['depth','press','thick','puffDepth','reliefDepth','uvDepth'].includes(p)) return (+v).toFixed(2)+'px'; if(p==='sat'||p==='hscale') return (+v).toFixed(2)+'×'; return Math.round(v*100)+'%'; }
+const LPI_TIER=v=>v<=100?'低':v<120?'中低':v<=150?'中':v<175?'中高':'高', MESH_TIER=v=>v<=120?'低':v<200?'中':'高';
+function fmtParam(p,v){ if(p==='lpi') return Math.round(v)+' lpi · '+LPI_TIER(+v); if(p==='mesh') return Math.round(v)+' 目 · '+MESH_TIER(+v); if(p==='inkK') return (+v||1).toFixed(2)+'×'; if(p==='gcr') return Math.round(v*100)+'%'; if(p==='regRot') return (+v).toFixed(2)+'°'; if(p==='regScale') return (+v).toFixed(2)+'%'; if(p==='fmUM') return Math.round(v)+' μm'; if(p==='spread') return (+v).toFixed(2); if(p==='scrLpi') return Math.round(v)+' lpi'; if(p==='toneAng') return Math.round(v)+'°'; if(p==='gamma') return (+v||1.8).toFixed(2); if(p==='risoSpread'||p==='grainMM') return (+v).toFixed(2)+'mm'; if(p==='uvBlur') return (+v).toFixed(1)+'px'; if(p==='uvGrainSize'||p==='glitSize') return (+v).toFixed(2)+'×'; if(p==='lpi') return v+' lpi'; if(p==='regX'||p==='regY'||p==='offX'||p==='offY') return (+v).toFixed(2)+'mm'; if(p==='rOffX'||p==='rOffY') return (+v).toFixed(1)+'%'; if(p==='rScale') return (+v).toFixed(2)+'×'; if(p==='colors') return v+' 色'; if(p==='texK') return (+v).toFixed(2)+'×'; if(p==='edgeRough'||p==='bleed') return (+v).toFixed(2)+'px'; if(['depth','press','thick','puffDepth','reliefDepth','uvDepth'].includes(p)) return (+v).toFixed(2)+'px'; if(p==='sat'||p==='hscale') return (+v).toFixed(2)+'×'; return Math.round(v*100)+'%'; }
 const rowR=(L,label,p,min,max,step)=>`<div class="row"><label>${label}</label><input type="range" data-p="${p}" min="${min}" max="${max}" step="${step}" value="${L[p]}"><span class="val">${fmtParam(p,L[p])}</span></div>`;
 const edgeRows=r=>r('邊緣不規則','edgeRough',0,2,.05)+r('不規則密度','edgeDens',0,1,.05)+r('溢出','bleed',0,3,.05); // 燙箔壓力／凸版油墨沿邊緣微溢、邊緣不完全平滑
 const meshInfo=(L,lpi)=>{ const g=meshGeom(L), mo=meshMoire(L,lpi); return `<div class="row two"><label>線徑</label><span style="display:flex;gap:6px;align-items:center">${`<input type="number" data-p="threadUM" min="20" max="160" step="1" value="${Math.round(g.d)}" style="width:64px">`}<span class="note">μm</span></span></div><div class="row two"><label>網布角度</label><span style="display:flex;gap:6px;align-items:center"><input type="number" data-p="meshAng" min="0" max="45" step=".5" value="${+(L.meshAng??22.5)}" style="width:64px"><span class="note">°</span></span></div><p class="mesh-geo">開口 ${Math.round(g.a)} μm · 開孔率 ${Math.round(g.oa*100)}% · 最小網點 ${Math.round(meshLimits(L,lpi).minDot*100)}%${mo?` · 莫爾 ${mo.toFixed(1)} mm`:''}</p>`; };
@@ -4083,7 +4086,7 @@ const plateGrid=()=>{ const ang=L.angSet==='alt'?{C:75,M:15,Y:0,K:45,S:60}:{C:15
       const cell=(c,k,ph)=>`<input type="number" data-pl="${c}.${k}" value="${ps[c]&&ps[c][k]!=null?ps[c][k]:''}" placeholder="${ph}">`;
       return `<div class="plate-grid"><span></span><span>線數</span><span>網角</span><span>擴大 %</span>${rows.map(c=>`<b>${c==='S'?'專':c}</b>${cell(c,'lpi',lpi)}${cell(c,'ang',ang[c])}${cell(c,'gain',g)}`).join('')}</div>`; };
     const offUI=()=>selR('網點','screenType',[['am','AM 調幅'],['fm','FM 調頻']],'am')+(L.screenType==='fm'?r('FM 點徑','fmUM',10,60,1):'')+selR('網角組','angSet',[['trad','C15 M75 Y0 K45'],['alt','C75 M15 Y0 K45']],'trad')+r('黑版取代','gcr',0,1,.01)+selR('總墨量','tac',[['4','不限'],['3.4','340%'],['3.2','320%'],['3','300%'],['2.6','260%']],'4')+selR('疊印','overprint',[['srgb','標準'],['linear','線性（物理）']],'srgb')+(L.print==='offsetSpot'?r('專色不透明','spotOpaque',0,1,.01):'')+r('套印旋轉','regRot',-.5,.5,.01)+r('紙張伸縮','regScale',-.5,.5,.01)+r('墨層濃度','inkK',.5,2,.05)+(L.screenType==='fm'?'':plateGrid());
-    if(L.print==='offset'||L.print==='offsetSpot') h+=amUI(L.screenType!=='fm')+r('線數','lpi',65,200,5)+r('網點增益','dotGain',0,.3,.01)+r('套印偏移 X','regX',-.5,.5,.01)+r('套印偏移 Y','regY',-.5,.5,.01)+offUI();
+    if(L.print==='offset'||L.print==='offsetSpot') h+=amUI(L.screenType!=='fm')+r('線數','lpi',65,240,5)+r('網點增益','dotGain',0,.3,.01)+r('套印偏移 X','regX',-.5,.5,.01)+r('套印偏移 Y','regY',-.5,.5,.01)+offUI();
     else if(L.print==='screen') h+=`<div class="row two"><label>目數</label><select data-p="mesh">${[80,100,120,150,200,300].map(m=>`<option value="${m}"${(L.mesh||120)===m?' selected':''}>${m} 目${m<=100?'（粗）':m>=200?'（細）':''}</option>`).join('')}</select></div>`+r('分色數','colors',1,6,1)+r('網點增益','dotGain',0,.3,.01)+r('套印偏移 X','regX',-.5,.5,.01)+r('套印偏移 Y','regY',-.5,.5,.01);
     else h+=r('碳粉顆粒','toner',0,1,.01);
     h+=r('位置 X','rOffX',-50,50,.5)+r('位置 Y','rOffY',-50,50,.5)+r('縮放','rScale',.2,3,.01)+sel('混合','blend',{multiply:'透明油墨（色彩增值）',normal:'白墨底（覆蓋）'})+r('濃度','opacity',0,1,.01)+r('光澤','gloss',0,.5,.01);
@@ -4134,6 +4137,7 @@ function finishRows(L){
   if(PROCS[L.proc].colored && !(L.proc==='holo'&&L.sub==='clear')) h+=`<div class="row two"><label>挖空</label><label class="toggle"><input type="checkbox" data-p="knockout"${L.knockout?' checked':''}> 被上層圖形挖空</label></div>`;
   return h;
 }
+window.__setActive=(...a)=>setActive(...a);
 function setActive(id, quiet){ if(PAPER_SEL){ PAPER_SEL=false; document.querySelector('aside.panel:not(.lpanel)').classList.remove('paper-on'); } const ch=S.active!==id; S.active=id; document.querySelectorAll('.layer').forEach(d=>d.classList.toggle('active', d.dataset.id===id)); updateActiveLbl(); renderChips(); if(ch && $('#fxDetail')) renderLayerList(); if(!quiet) save(); } /* 選圖層 → 重建：圖層列表在上、設定在下 */
 function activeLayer(){ return S.layers.find(l=>l.id===S.active); }
 function updateActiveLbl(){ const L=activeLayer(); $('#activeLbl').textContent = L?`目前圖層：${L.name}`:'（無圖層）'; $('#quickTarget').textContent = L?`→ ${L.name}`:''; }
@@ -4379,6 +4383,27 @@ let PICK=null, FP_EDIT=false; window.navTo=navTo; document.addEventListener('cli
    卡片材質由目前檔案的圖層產生：底色貼圖、金屬度、粗糙度、凹凸、亮油（clearcoat）、雷射（iridescence）。 */
 const ST3=window.ST3={on:false,ready:null};
 /* 雷射箔紋路：銀色金屬底＋細微起伏，彩虹由薄膜干涉依角度產生（不再用彩虹貼圖） */
+/* 雷射（全息）光柵方向圖：R、G＝光柵切線方向（cos、sin），B＝光柵強度。WebGL 依此做繞射：
+   光線與視線在切線方向上的分量決定波長 λ = d·|T·(L+V)|／n，所以彩虹條紋會隨角度移動、而不是固定顏色的金屬面。
+   各雷射種類只差在光柵方向怎麼分布：線條＝同一方向、放射＝同心圓、碎片＝每片隨機方向… */
+function gratingPattern(sub,W,H){ const sc=4, w=Math.ceil(W/sc), h=Math.ceil(H/sc), c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'), id=x.createImageData(w,h), d=id.data;
+  let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647; const u=Math.max(w,h)/1000*sc/ sc; const U=Math.max(W,H)/1000/sc; /* U＝每 1/1000 卡寬在此解析度的 px */
+  const cellA=(cs)=>{ const m=new Map(); return (px,py)=>{ const k=Math.floor(px/cs)+','+Math.floor(py/cs); if(!m.has(k)) m.set(k,rnd()*Math.PI); return m.get(k); }; };
+  const vor=(n)=>{ const P=[]; for(let i=0;i<n;i++) P.push([rnd()*w,rnd()*h,rnd()*Math.PI]); return (px,py)=>{ let b=1e18,a=0; for(const q of P){ const dd=(q[0]-px)**2+(q[1]-py)**2; if(dd<b){ b=dd; a=q[2]; } } return a; }; };
+  let f, str=255;
+  switch(sub){
+    case 'reverse': f=(px,py)=>Math.floor(px/(14*U))%2?Math.PI/2:0; break;
+    case 'radiant': f=(px,py)=>Math.floor((px+py)/(10*U))%2?Math.PI/4:-Math.PI/4; break;
+    case 'rainbow': case 'amazing': f=(px,py)=>Math.PI/2+.45*Math.cos(px/(60*U)); break;
+    case 'glitter': case 'shards': { const g=cellA(6*U); f=g; break; }
+    case 'secret': case 'sand': { const g=cellA(2.2*U); f=g; break; }
+    case 'cosmos': case 'starburst': { const g=cellA(5*U); f=(px,py)=>((px*7+py*13)%97<6)?g(px,py):Math.atan2(py-h/2,px-w/2); break; }
+    case 'trainer': { const g=cellA(4*U); f=(px,py)=>((px*5+py*11)%61<4)?g(px,py):-22*Math.PI/180; break; }
+    case 'cracked': case 'crumple': f=vor(Math.max(30,Math.round(w*h/(60*U*60*U)))); break;
+    case 'pearl': case 'clear': str=150; f=(px,py)=>.7*Math.sin(px/(140*U))+.5*Math.cos(py/(110*U)); break;
+    default: f=()=>0; }
+  for(let py=0;py<h;py++) for(let px=0;px<w;px++){ const a=f(px,py), i=(py*w+px)*4; d[i]=128+127*Math.cos(a); d[i+1]=128+127*Math.sin(a); d[i+2]=str; d[i+3]=255; }
+  x.putImageData(id,0,0); const o=document.createElement('canvas'); o.width=W; o.height=H; const ox=o.getContext('2d'); ox.imageSmoothingEnabled=!/glitter|shards|secret|sand|cracked|crumple|reverse|radiant|cosmos|starburst|trainer/.test(sub||''); ox.drawImage(c,0,0,W,H); return o; }
 function holoPattern(sub,W,H){ const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle='#808080'; x.fillRect(0,0,W,H);
   let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647; const u=Math.max(W,H)/1000;
   const stripes=(ang,per,w)=>{ x.save(); x.translate(W/2,H/2); x.rotate(ang*Math.PI/180); x.fillStyle='#fff'; const L=Math.hypot(W,H); for(let i=-L;i<L;i+=per*u) x.fillRect(i,-L,w*u,2*L); x.restore(); };
@@ -4436,7 +4461,7 @@ async function studioMaps(docId){
   const vb=G.vb||[100,160], N=2048, k=N/Math.max(vb[0],vb[1]), W=Math.round(vb[0]*k), H=Math.round(vb[1]*k);
   const mk=(fill)=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle=fill; x.fillRect(0,0,W,H); return [c,x]; };
   const ink=inkCached(docId,W,H), host=inkEl(docId), kTex=W/Math.max(1,G.mmW)*.38; if(!ink&&host) inkQueue(docId,W,H); /* 紙紋以實際尺寸計：1 CSS px ≈ 0.38mm（單張填滿時的比例） */
-  const [base,bx]=mk((G.paper&&G.paper.color)||'#f4efe4'), [metal,mx]=mk('#000'), [rough,rx]=mk('#d0d0d0'), [bump,ux]=mk('#808080'), [coat,cx]=mk('#000'), [irid,ix]=mk('#000');
+  const [base,bx]=mk((G.paper&&G.paper.color)||'#f4efe4'), [metal,mx]=mk('#000'), [rough,rx]=mk('#d0d0d0'), [bump,ux]=mk('#808080'), [coat,cx]=mk('#000'), [irid,ix]=mk('#000'), [grat,gx]=mk('#808000');
   if(ink) bx.drawImage(ink,0,0,W,H);
   let fbr=null; if(host){ try{ const pg=await paperGrain(W,H,host,kTex); if(pg){ ux.globalAlpha=.7; ux.drawImage(pg,0,0); ux.globalAlpha=1; } }catch(e){}
     try{ fbr=await paperFiber(W,H,host,kTex); if(fbr){ bx.globalAlpha=.85; bx.drawImage(fbr,0,0); bx.globalAlpha=1; ux.drawImage(fbr,0,0); } }catch(e){} }
@@ -4449,8 +4474,8 @@ async function studioMaps(docId){
     let img; try{ img=await loadImg(url); }catch(e){ continue; }
     const col=L.tint||'#888', p=(L.proc==='hide'||L.proc==='none')?'':L.proc, nm=(L.name||'')+(L.cname||'');
     if(p==='foil'||p==='holo'){ const matte=/霧|matte/i.test(nm);
-      bx.drawImage(p==='holo'?tinted(img,'#c9cad0'):tinted(img,col),0,0); mx.drawImage(tinted(img,'#fff'),0,0); rx.drawImage(tinted(img,matte?'#707070':'#262626'),0,0);
-      if(p==='holo'){ ix.drawImage(tinted(img,L.sub==='clear'?'#888':'#fff'),0,0); const pt=tex(img,holoPattern(L.sub||'lines',W,H)); ux.globalAlpha=.55; ux.drawImage(pt,0,0); ux.globalAlpha=1; }
+      bx.drawImage(p==='holo'?tinted(img,'#8a8c94'):tinted(img,col),0,0); mx.drawImage(tinted(img,p==='holo'?'#9a9a9a':'#fff'),0,0); rx.drawImage(tinted(img,matte?'#707070':(p==='holo'?'#4a4a4a':'#262626')),0,0); /* 雷射：反射稍降、繞射彩虹為主 */
+      if(p==='holo'){ ix.drawImage(tinted(img,L.sub==='clear'?'#888':'#fff'),0,0); gx.drawImage(tex(img,gratingPattern(L.sub||'lines',W,H)),0,0); const pt=tex(img,holoPattern(L.sub||'lines',W,H)); ux.globalAlpha=.25; ux.drawImage(pt,0,0); ux.globalAlpha=1; }
       ux.drawImage(tinted(img,'#000',.35,2),0,0); pux.drawImage(tinted(img,'#fff',.6,3),0,0); }                       // 燙印會微微壓入紙面；背面相對凸起
     else if(p==='letterpress'){ bx.drawImage(tinted(img,col),0,0); ux.drawImage(tinted(img,'#000',.8,3),0,0); pux.drawImage(tinted(img,'#fff',.9,4),0,0); }
     else if(p){ /* 油墨：依混合模式疊印（孔版、網版、色彩增值＝multiply），孔版加顆粒與套印偏移 */
@@ -4467,7 +4492,7 @@ async function studioMaps(docId){
   }
   let cut=null; if(G.geo&&G.geo.parts&&G.geo.parts.length){ try{ const g=G.geo, svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${g.vx} ${g.vy} ${g.vw} ${g.vh}" preserveAspectRatio="none"><style>*{fill:#fff!important;stroke:none!important}</style><rect x="${g.vx}" y="${g.vy}" width="${g.vw}" height="${g.vh}" style="fill:#000!important"/>${g.parts.join('')}</svg>`;
     const im=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)); cut=document.createElement('canvas'); cut.width=W; cut.height=H; const x=cut.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,W,H); x.drawImage(im,0,0,W,H); }catch(e){ cut=null; } }
-  return {cut,geo:G.geo,radius:(G.paper&&G.paper.radius)||0,vbW:vb[0],W,H,base,metal,rough,bump,coat,irid,mmW:G.mmW,mmH:G.mmW*vb[1]/vb[0],thick:(G.paper&&G.paper.thickMM)||.35,pbase,pbump,paperColor:(G.paper&&G.paper.color)||'#f4efe4'};
+  return {cut,geo:G.geo,radius:(G.paper&&G.paper.radius)||0,vbW:vb[0],W,H,base,metal,rough,bump,coat,irid,grat,mmW:G.mmW,mmH:G.mmW*vb[1]/vb[0],thick:(G.paper&&G.paper.thickMM)||.35,pbase,pbump,paperColor:(G.paper&&G.paper.color)||'#f4efe4'};
 }
 async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(async()=>{
   const THREE=await import('three'), {OrbitControls}=await import('three/addons/controls/OrbitControls.js'), {TransformControls}=await import('three/addons/controls/TransformControls.js'), {RectAreaLightUniformsLib}=await import('three/addons/lights/RectAreaLightUniformsLib.js'), {SVGLoader}=await import('three/addons/loaders/SVGLoader.js'), {RectAreaLightHelper}=await import('three/addons/helpers/RectAreaLightHelper.js');
@@ -4497,17 +4522,37 @@ async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(a
   const resize=()=>{ const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return; R.setSize(w,h); const e=ST3.edit||ST3.cam; e.aspect=w/h; e.updateProjectionMatrix(); try{ st3FitShot(); }catch(x){} }; new ResizeObserver(resize).observe(host);
   Object.assign(ST3,{env:scene,THREE,SVGLoader,R,scene,cam,orbit,lamp,reflG,refl,key,sh,amb,tc,target,host,cards:[]});
   (function loop(){ requestAnimationFrame(loop); if(!ST3.on) return; { const sl=tc.object, ed=(window.ST3E&&ST3E.view==='edit'); grab.visible=ed; const K=ST3.key||key; K.children.forEach(c=>{ if(c.type!=='Mesh'){ c.visible=ed; c.traverse(o=>{ if(o.material&&o.material.color&&o.type!=='Mesh') o.material.color.setHex(sl===lamp?0xff5511:0xffffff); }); } });
-  reflG.children.forEach(c=>{ if(c.type==='LineSegments'){ c.visible=ed&&ST3.refl.visible; c.material.color.setHex(sl===reflG?0xff5511:0xffffff); c.material.opacity=sl===reflG?1:.6; c.scale.set((ST3.refl.width||.25)/.25,(ST3.refl.height||.25)/.25,1); } }); } /* 編輯視角：燈與反光板一律顯示外框；選取中的改成橘色 */ /* 燈／反光板的外框與把手只在選取時顯示 */ if(S.scene.aim!==false) lamp.lookAt(target.position); reflG.lookAt(target.position); if(ST3.camHelper) ST3.camHelper.update(); if(window.st3Guides) st3Guides(); if(window.st3BgLive) st3BgLive(); { const c3=S.scene&&S.scene.cam3d; if(!(window.ST3E&&ST3E.view==='shot'&&c3&&c3.q)) orbit.update(); } R.render(scene,ST3.cam); if(ST3.labelR) ST3.labelR.render(scene,ST3.cam); })();
+  reflG.children.forEach(c=>{ if(c.type==='LineSegments'){ c.visible=ed&&ST3.refl.visible; c.material.color.setHex(sl===reflG?0xff5511:0xffffff); c.material.opacity=sl===reflG?1:.6; c.scale.set((ST3.refl.width||.25)/.25,(ST3.refl.height||.25)/.25,1); } }); } /* 編輯視角：燈與反光板一律顯示外框；選取中的改成橘色 */ /* 燈／反光板的外框與把手只在選取時顯示 */ if(S.scene.aim!==false) lamp.lookAt(target.position); reflG.lookAt(target.position); if(ST3.camHelper) ST3.camHelper.update(); if(window.st3Guides) st3Guides(); if(window.st3BgLive) st3BgLive(); { const c3=S.scene&&S.scene.cam3d; if(!(window.ST3E&&ST3E.view==='shot'&&c3&&c3.q)) orbit.update(); } if(window.HOLO_U){ lamp.getWorldPosition(HOLO_U.key.value); HOLO_U.I.value=((ST3.key&&ST3.key.intensity)||5)*.5; } R.render(scene,ST3.cam); if(ST3.labelR) ST3.labelR.render(scene,ST3.cam); })();
   return ST3; })(); }
 const ST3MAT=new Map();
 async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const mk=inkKeyFor(docId,0,0)+(docId===S.docId?'A':'P'); { const c=ST3MAT.get(docId); if(c&&c.key===mk) return c; } /* 快取要對得上：檔案內容與「是否為作用中檔案」都相同才沿用（切換檔案中途建的材質不再被並排卡片沿用） */
   const pr=(async()=>{ const M=await studioMaps(docId);
   const tex=(c,srgb)=>{ const t=new THREE.CanvasTexture(c); t.anisotropy=8; if(srgb) t.colorSpace=THREE.SRGBColorSpace; return t; };
-  const mat=new THREE.MeshPhysicalMaterial({map:tex(M.base,true),metalness:1,metalnessMap:tex(M.metal),roughness:1,roughnessMap:tex(M.rough),bumpMap:tex(M.bump),bumpScale:1.2,clearcoat:1,clearcoatMap:tex(M.coat),clearcoatRoughness:.05,iridescence:.25,iridescenceMap:tex(M.irid),iridescenceIOR:1.33,iridescenceThicknessRange:[250,650]});
-  mat.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    { float hm=texture2D(iridescenceMap,vIridescenceMapUv).r; if(hm>.01){ float bp=texture2D(bumpMap,vBumpMapUv).r; vec3 V=normalize(vViewPosition);
-      float ph=dot(V,normal)*2.2+vIridescenceMapUv.x*.9+vIridescenceMapUv.y*.5+(bp-.5)*1.6;
-      vec3 rb=.5+.5*cos(6.2832*(ph+vec3(0.,.33,.67))); diffuseColor.rgb=mix(diffuseColor.rgb,rb*rb,.85*hm); } }`); };
+  const mat=new THREE.MeshPhysicalMaterial({map:tex(M.base,true),metalness:1,metalnessMap:tex(M.metal),roughness:1,roughnessMap:tex(M.rough),bumpMap:tex(M.bump),bumpScale:1.2,clearcoat:1,clearcoatMap:tex(M.coat),clearcoatRoughness:.05,iridescence:.12,iridescenceMap:tex(M.irid),iridescenceIOR:1.33,iridescenceThicknessRange:[250,650]});
+  if(!window.HOLO_U) window.HOLO_U={key:{value:new THREE.Vector3(0,.3,.3)},I:{value:2},D:{value:1600},K:1}; const gratT=tex(M.grat); gratT.colorSpace=THREE.NoColorSpace;
+  /* 雷射：光柵繞射（GPU Gems 第 8 章 Stam 的繞射模型＋Zucconi 光譜色），疊在鏡面銀箔上 */
+  mat.onBeforeCompile=sh=>{ sh.uniforms.gratingMap={value:gratT}; sh.uniforms.holoKey=HOLO_U.key; sh.uniforms.holoI=HOLO_U.I; sh.uniforms.holoD=HOLO_U.D;
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D gratingMap; uniform vec3 holoKey; uniform float holoI; uniform float holoD;
+vec3 hb3(vec3 x, vec3 yo){ vec3 y=vec3(1.)-x*x; return clamp(y-yo,0.,1.); }
+vec3 spectral(float w){ if(w<400.||w>700.) return vec3(0.); float x=(w-400.)/300.;
+  return hb3(vec3(3.54585104,2.93225262,2.41593945)*(x-vec3(.69549072,.49228336,.27699880)),vec3(.02312639,.15225084,.52607955))
+       + hb3(vec3(3.90307140,3.21182957,3.96587128)*(x-vec3(.11748627,.86755042,.66077860)),vec3(.84897130,.88445281,.73949448)); }`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    float holoHm=0.; vec3 holoCol=vec3(0.); float holoLobe=0.;
+    { vec2 huv=vIridescenceMapUv; vec4 gr=texture2D(gratingMap,huv); holoHm=gr.b*texture2D(iridescenceMap,huv).r;
+      if(holoHm>.01){ vec3 P=-vViewPosition, V=normalize(vViewPosition), Lv=normalize((viewMatrix*vec4(holoKey,1.)).xyz-P);
+        vec3 q0=dFdx(P), q1=dFdy(P); vec2 s0=dFdx(huv), s1=dFdy(huv); vec3 Tu=q0*s1.t-q1*s0.t, Tv=-q0*s1.s+q1*s0.s;
+        vec2 g=gr.rg*2.-1.; vec3 Nn=normal; vec3 T=normalize(Tu)*g.x-normalize(Tv)*g.y; T=normalize(T-Nn*dot(T,Nn)+1e-6); vec3 Bg=cross(Nn,T);
+        vec3 Sv=Lv+V; float uu=abs(dot(T,Sv)), bb=dot(Bg,Sv); holoLobe=exp(-bb*bb*3.);
+        for(int n=1;n<=3;n++){ holoCol+=spectral(holoD*uu/float(n))/float(n); }
+        /* 第二道光：棚頂的環境光（固定在上前方），滑鼠在正中央時也有彩虹，同實物在室內隨處可見色帶 */
+        vec3 L2=normalize((viewMatrix*vec4(0.,1.,.35,0.)).xyz), S2=L2+V; float u2=abs(dot(T,S2)), b2=dot(Bg,S2), l2=exp(-b2*b2*3.)*.7;
+        for(int n=1;n<=3;n++){ holoCol+=spectral(holoD*u2/float(n))/float(n)*l2; } holoLobe=max(holoLobe,l2);
+        float m=max(max(holoCol.r,holoCol.g),holoCol.b); if(m>.001){ vec3 sat=holoCol/m; /* 反射本身帶光譜色（雷射膜的鏡面反射就是彩虹），不是另外疊一層亮光 */
+          diffuseColor.rgb=mix(diffuseColor.rgb, sat*1.05, holoHm*smoothstep(0.,.25,m)*(.35+.65*holoLobe)); } } }`)
+    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    totalEmissiveRadiance+=holoHm*holoCol*holoLobe*holoI*.15;`); };
   let edge=new THREE.MeshStandardMaterial({color:new THREE.Color(M.paperColor).multiplyScalar(.74),roughness:.95});
   const back=new THREE.MeshPhysicalMaterial({map:tex(M.pbase,true),roughness:.9,bumpMap:tex(M.pbump),bumpScale:2.4,sheen:.3,sheenRoughness:.8});
   if(M.cut){ mat.alphaMap=tex(M.cut); mat.alphaTest=.5; mat.needsUpdate=true; back.alphaMap=mat.alphaMap; back.alphaTest=.5; back.needsUpdate=true; } /* 刀模：依外形挖空（側邊不畫） */
@@ -4892,11 +4937,11 @@ function cvFrame(){ const c=CV3; if(!c.on||!c.cards||!c.cards.length||viewMode==
   c.cards.forEach((o,i)=>{ const r=o.el.getBoundingClientRect(); if(!r.width||!r.height||!o.el.isConnected){ o.mesh.visible=false; return; } o.mesh.visible=true;
     const s=r.height*k/o.dims.h, cx=(r.left+r.width/2-sr.left-sr.width/2)*k, cy=-(r.top+r.height/2-sr.top-sr.height/2)*k; o.mesh.scale.setScalar(s); o.mesh.position.set(cx,cy,0);
     const cl=v=>Math.max(0,Math.min(1,v)), px=cl((m.x-(r.left-sr.left))/r.width), py=cl((m.y-(r.top-sr.top))/r.height);
-    o.mesh.rotation.set(Math.PI/2-(py-.5)*tilt*2, c._fy+(px-.5)*tilt*2, 0,'YXZ'); if(i===0) main={cx,cy,W:o.dims.w*s,H:o.dims.h*s}; });
+    o.mesh.rotation.set(Math.PI/2+(py-.5)*tilt*2*Math.cos(c._fy), c._fy+(px-.5)*tilt*2, 0,'YXZ'); /* 同 CSS：滑鼠所在那一側往後壓（翻到背面時 X 軸方向相反，以 cos 補正） */ if(i===0) main={cx,cy,W:o.dims.w*s,H:o.dims.h*s}; });
   if(main){ /* 光源：滑鼠方向打向主卡（離中心的偏移放大 2.2 倍，手感同單張版）；高度依主卡大小 */
     const mx=(m.x-sr.width/2)*k, my=-(m.y-sr.height/2)*k, dist=(main.H*1.24/2)/tf;
     const g=c.cards.filter(o=>o.mesh.visible).length>1?1:2.2; /* 並排：燈就在滑鼠位置，每張卡都照得到；單張：偏移放大 2.2 倍 */ c.key.position.set(main.cx+(mx-main.cx)*g, main.cy+(my-main.cy)*g, dist*.9); c.key.lookAt(g>1?main.cx:mx,g>1?main.cy:my,0); c.key.intensity=5+4*(m.hov||0); c.key.width=c.key.height=Math.max(main.W,main.H)*.9; }
-  c.R.render(c.scene,c.cam); }
+  if(window.HOLO_U){ HOLO_U.key.value.copy(c.key.position); HOLO_U.I.value=c.key.intensity*.5*HOLO_U.K; } c.R.render(c.scene,c.cam); }
 async function cvSet(on){ CV3.want=on; try{ localStorage.setItem('fp.cv3',on?'1':'0'); }catch(e){} $('#btnGL')?.classList.toggle('on',on);
   if(on){ try{ await cvInit(); CV3.on=true; document.body.classList.add('cv3'); await cvBuild(); }catch(e){ console.warn('[foil-proof] WebGL 卡片預覽無法啟動，改用 CSS',e); CV3.on=false; document.body.classList.remove('cv3'); } }
   else { CV3.on=false; document.body.classList.remove('cv3'); if(CV3.R) CV3.R.domElement.style.display='none'; } }
@@ -6485,7 +6530,18 @@ window.foilProof.makeShareURL=makeShareURL; window.foilProof.snapshotShot=snapsh
 </script>
 <script>
 /* UI v2：滑桿填色。把目前值換成百分比寫進 --p，CSS 用它畫軌道上已走過的那段 */
-(function(){ const upd=i=>{ const mn=+i.min||0, mx=(i.max===''?100:+i.max); i.style.setProperty('--p',(Math.min(1,Math.max(0,(+i.value-mn)/((mx-mn)||1)))*100).toFixed(1)+'%'); };
+/* 色彩類滑桿：軌道直接顯示數值對應的顏色（色溫＝暖→冷、亮度＝暗→亮、飽和度＝灰→鮮豔），不用另加說明 */
+function kRGB(k){ const t=Math.max(1000,Math.min(12000,k))/100; const r=t<=66?255:329.7*Math.pow(t-60,-.1332), g=t<=66?99.47*Math.log(t)-161.12:288.12*Math.pow(t-60,-.0755), b=t>=66?255:(t<=19?0:138.52*Math.log(t-10)-305.04); return [r,g,b]; }
+function rangeGrad(i){ const id=i.id, p=i.dataset.p, mn=+i.min||0, mx=+i.max||100, hex=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
+  if(id==='sKelvin'||id==='sAmbKelvin'||p==='kelvin'){ const st=[]; for(let k=0;k<=6;k++){ const K=mn+(mx-mn)*k/6; st.push(hex(kRGB(K))); } return `linear-gradient(to right,${st.join(',')})`; }
+  if(p==='bright'||p==='sat'){ const L=typeof activeLayer==='function'&&activeLayer(); const c=(L&&L.tint)||'#c0c0c0'; const n=parseInt(c.slice(1),16), r=n>>16&255, g=n>>8&255, b=n&255, y=(r*.3+g*.59+b*.11);
+    if(p==='bright') return `linear-gradient(to right,#111,${c},#fff)`;
+    const sat=k=>hex([y+(r-y)*k,y+(g-y)*k,y+(b-y)*k]); return `linear-gradient(to right,${sat(0)},${sat(mx/2)},${sat(mx)})`; }
+  /* 線數／目數：軌道分出低、中、高三段（線數 65–100／120–150／175+；目數 80–120／200–300+），段與段之間是過渡區 */
+  if(p==='lpi'||p==='mesh'){ const Z=p==='lpi'?[[65,100,'#5b5b60'],[120,150,'#8e8e94'],[175,mx,'#c9c9cf']]:[[80,120,'#5b5b60'],[200,mx,'#c9c9cf']], pc=v=>((Math.max(mn,Math.min(mx,v))-mn)/(mx-mn)*100).toFixed(1)+'%', bg='rgba(128,128,128,.22)';
+    let st=[], last=mn; Z.forEach(([a,b,c])=>{ st.push(`${bg} ${pc(last)}`,`${bg} ${pc(a)}`,`${c} ${pc(a)}`,`${c} ${pc(b)}`); last=b; }); st.push(`${bg} ${pc(last)}`,`${bg} 100%`); return `linear-gradient(to right,${st.join(',')})`; }
+  return null; }
+(function(){ const upd=i=>{ { const g=rangeGrad(i); i.classList.toggle('grad',!!g); if(g&&i._trk!==g){ i._trk=g; i.style.setProperty('--trk',g); } } const mn=+i.min||0, mx=(i.max===''?100:+i.max); i.style.setProperty('--p',(Math.min(1,Math.max(0,(+i.value-mn)/((mx-mn)||1)))*100).toFixed(1)+'%'); };
   window.__rangeFill=upd;
   document.addEventListener('input',e=>{ const t=e.target; if(t && t.type==='range') upd(t); },true);
   let tm=0; const all=()=>document.querySelectorAll('input[type=range]').forEach(upd);
