@@ -4765,8 +4765,9 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
   if(k==22.) return vec4(hnzT(p,vec2(70.,55.))*2.2,.5+.32*hnzT(p+vec2(23.,7.),vec2(110.,90.)),0.,1.);                    /* 浮油 */
   if(k==23.) return vec4(hnzT(p,vec2(90.,120.))*.8,.22+.08*hnzT(p+vec2(5.),vec2(60.,70.)),0.,.8);                       /* 貝殼光澤 */
   if(k==24.){ vec2 cp; vec4 v=hvorW(p/(HT/5.),5.,cp); float sl=dot((v.xy-.5)*2.,-cp)*.45, cr=.2*(1.-smoothstep(0.,.1,v.z)); return vec4(v.x*3.1416+hnzT(p,vec2(40.))*.3,(.5+v.y*.7)*.7,sl+cr,1.); } /* 手揉 */
-  if(k==26.){ float N=50., cs=HT/N; vec2 f=fract(p/cs)-.5; float m=max(abs(f.x),abs(f.y)), aa=pw/cs, sq=1.-smoothstep(.3-aa,.3+aa,m); /* 小玉：細密小方塊 */
-    return vec4(hnzT(p,vec2(150.))*1.6,.5+.25*hnzT(p+vec2(3.),vec2(200.)),sq*.04,mix(-.05,.95,sq)); }
+  if(k==26.){ /* 小玉（r108）：極細密的交錯小圓珠，每顆珠子自帶一圈放射彩虹（像小玉珠的圓頂反光），和菱形方框、珍珠大圓點拉開差異 */
+    float N=70., cs=HT/N, iy=floor(p.y/cs), ox=mod(iy,2.)*.5; vec2 g=vec2(p.x/cs-ox,p.y/cs); vec2 f=fract(g)-.5; float dd=length(f), aa=pw/cs*1.2, bead=1.-smoothstep(.36-aa,.36+aa,dd);
+    return bead>.02?vec4(atan(f.y,f.x)+hnzT(p,vec2(150.))*.8,.45+.25*hnzT(p+vec2(3.),vec2(200.))+dd*.3,(.36-dd)*.06*bead,.25+.75*bead):vec4(0.,.5,0.,-.05); }
   if(k==27.){ float N=9., cs=HT/N; vec2 n=floor(p/cs); vec4 o=vec4(0.,.5,0.,-.04); /* 花火（LB9516）：銀底上散布的小煙火，細放射線＋外圈小點 */
     for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 c=n+vec2(float(i),float(j)), cm=mod(c,N); if(h21(cm+13.)<.35) continue; vec2 q=p-(c+.15+.7*h22(cm))*cs; float d=length(q), r=cs*(.18+.2*h21(cm+4.)), a=atan(q.y,q.x);
       float ray=hline(a/6.2832*(16.+floor(h21(cm+6.)*10.)),.13)*smoothstep(r*.15,r*.3,d)*(1.-smoothstep(r*.85,r,d)); float tip=(1.-smoothstep(pw*1.5,pw*3.,abs(d-r*.92)))*hline(a/6.2832*(16.+floor(h21(cm+6.)*10.)),.2);
