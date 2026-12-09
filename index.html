@@ -1814,6 +1814,17 @@ html body aside.panel:not(#_a):not(#_b) details[open]>summary::before{transform:
 .menu button:focus-visible{outline:0!important;box-shadow:none!important}
 #ctxMenu button kbd{font:12px var(--sans);opacity:.55}
 #ctxMenu button[disabled]{opacity:.35;pointer-events:none}
+
+/* r103 ─ 對話框內的選項改成 macOS 分段控制（取代橘色外框） */
+.modal .box .presets{display:inline-flex!important;flex-wrap:nowrap;gap:0!important;padding:2px!important;border-radius:8px!important;background:color-mix(in oklab,currentColor 9%,transparent)!important;border:0!important;width:max-content;max-width:100%}
+.modal .box .presets button{height:24px!important;min-width:36px;padding:0 12px!important;border:0!important;outline:0;border-radius:6px!important;background:transparent!important;box-shadow:none!important;font:500 12px/24px var(--sans)!important;color:var(--mac-label,inherit)!important}
+.modal .box .presets button.on{background:var(--mac-control,#fff)!important;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.18)!important;font-weight:600!important}
+html[data-ui="dark"] .modal .box .presets button.on{background:rgba(255,255,255,.18)!important}
+@media (prefers-color-scheme:dark){html:not([data-ui="light"]) .modal .box .presets button.on{background:rgba(255,255,255,.18)!important}}
+.modal .box .presets button:focus-visible{box-shadow:0 0 0 2px var(--accent)!important}
+.modal .pa-h{font:600 13px var(--sans);margin:16px 0 8px}
+#naming .box{padding-bottom:20px!important}
+.modal .sep-ctl .row{margin:0 0 8px!important;align-items:center}
 </style>
 <div class="app">
   <header class="topbar">
@@ -3257,21 +3268,28 @@ function layerSVG(keep, color, gap, blur=0, mirror=false, edge=null){ // edge={r
 /* 遮罩用 blob: URL（沒有 data: URL 的長度上限——多張卡合併的遮罩動輒 2MB 以上，data: 會整張失效變成一大片未遮罩的箔面）；
    匯出時再把 blob: 換回 data:（foreignObject 內拿不到 blob）。 */
 const blobMap = new Map();
+/* 從 CSS 值取出所有 url(...)：data: URL 內含「)」（例如 filter="url(%23g)"）時，舊的 [^")]+ 會截斷 → 載入失敗 */
+function cssURLs(v){ return [...String(v||'').matchAll(/url\(\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|([^)"']*))\s*\)/g)].map(m=>(m[1]??m[2]??m[3]??'').replace(/\\(.)/g,'$1')).filter(Boolean); }
 /* Safari：CSS mask-image 讀 blob: 會被擋（「沒有權限存取所要求的資源」），整片變白 → Safari 一律改用 data: URL */
 let BLOB_OK=!(/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent));
 function svgBlobURL(str){ const u=BLOB_OK?URL.createObjectURL(new Blob([str],{type:'image/svg+xml;charset=utf-8'})):'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str); blobMap.set(u,str); return u; }
 /* 開頁先測一次 blob: 圖片能不能載入；不能就整批改用 data: 並重畫 */
 { const t=new Image(); const u=URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'],{type:'image/svg+xml'}));
-  t.onload=()=>URL.revokeObjectURL(u); t.onerror=()=>{ URL.revokeObjectURL(u); BLOB_OK=false; console.warn('[foil-proof] blob: 圖片被擋，遮罩改用 data: URL'); try{ clearMasks(); renderFx(); }catch(e){} }; t.src=u; }
+  t.onload=()=>URL.revokeObjectURL(u); t.onerror=()=>{ URL.revokeObjectURL(u); BLOB_OK=false; console.info('[foil-proof] 此環境不允許 blob: 圖片，遮罩改用 data: URL'); try{ clearMasks(); renderFx(); }catch(e){} }; t.src=u; }
 const toURI = el => { try{ const vb=(el.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number); if(vb.length===4&&vb[2]>0&&!BLOB_OK){ const k=Math.max(1,4096/Math.max(vb[2],vb[3])); el.setAttribute('width',Math.round(vb[2]*k)); el.setAttribute('height',Math.round(vb[3]*k)); el.setAttribute('preserveAspectRatio','none'); } /* 只在 Safari（data: 遮罩）需要內在尺寸；給 4096px，放大不起鋸齒 */ }catch(e){} return `url("${svgBlobURL(new XMLSerializer().serializeToString(el))}")`; };
-function clearMasks(){ for(const u of blobMap.keys()) if(u.startsWith('blob:')) URL.revokeObjectURL(u); blobMap.clear(); maskCache={}; bboxCache={}; maskOrder.length=0; prefixCache.clear(); sceneRev++; }
+const blobGrave=new Map(); /* 清快取時，進行中的高精度底圖可能還拿著舊 blob: → 字串保留 10 秒，讓 loadImg 可改用 data: 重載 */
+function blobStrOf(u){ return blobMap.get(u)||blobGrave.get(u); }
+function clearMasks(){ const old=[...blobMap.entries()]; old.forEach(([u,str])=>blobGrave.set(u,str)); setTimeout(()=>old.forEach(([u])=>{ if(u.startsWith('blob:')) URL.revokeObjectURL(u); blobGrave.delete(u); }),10000); blobMap.clear(); maskCache={}; bboxCache={}; maskOrder.length=0; prefixCache.clear(); sceneRev++; }
 /* 遮罩快取：最多留 96 筆，超過就把最舊的 blob 釋放掉（否則每次換鋪法都留一份幾 MB 的 SVG） */
 const maskOrder=[], prefixCache=new Map();
 function cachePut(key,val){ maskCache[key]=val; maskOrder.push(key); while(maskOrder.length>96){ const k=maskOrder.shift(); const v=maskCache[k]; delete maskCache[k]; const m=v&&String(v).match(/blob:[^"')]+/); if(m){ URL.revokeObjectURL(m[0]); blobMap.delete(m[0]); } } return val; }
 function inlineBlobs(html){ return html.replace(/blob:[^"'&)\s]+/g, u=>{ const str=blobMap.get(u); return str ? 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str) : u; }); }
 /* 匯出前：把 clone 裡每個效果層的向量遮罩（可能好幾 MB）先點陣化成 PNG data URL——
    foreignObject 內超過約 2MB 的 data: 影像會直接失效，整層箔面就會沒遮罩地蓋滿畫面。 */
-const loadImg = url => new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(new Error('mask load')); i.src=url; });
+const loadImg1 = url => new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>{ rej(new Error('mask load')); }; i.src=url; });
+/* blob: 被擋或已釋放時，改用同一份 SVG 字串的 data: URL 重載 */
+const loadImg = async url => { const str=url.startsWith('blob:')?blobStrOf(url):null; const du=str!=null?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str):null;
+  if(du&&!BLOB_OK) return loadImg1(du); try{ return await loadImg1(url); }catch(e){ if(du) return loadImg1(du); throw e; } };
 /* draw = 來源遮罩在目標畫布上的位置（裁切用）；輸出優先用 webp（帶 alpha、體積約 PNG 的 1/4，避免撞 data: URL 2MB 上限） */
 async function maskPNG(urls, cw, ch, draw){
   const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(cw)); cv.height=Math.max(1,Math.round(ch)); const ctx=cv.getContext('2d');
@@ -3283,7 +3301,7 @@ async function maskPNG(urls, cw, ch, draw){
 async function rasterizeMasks(rootClone, k, singleW, singleH, crop){ // crop = {src:{minX,minY,w,h}, dst:{minX,minY,w,h}}：合併層只點陣化看得到的區域
   const cache=new Map(); const all=[...rootClone.querySelectorAll('.fx')]; let done=0;
   for(const fx of all){ done++; if(done%2===0){ if(!window.RM_QUIET) toast(`合成 2/4：點陣化遮罩 ${done}/${all.length}…`, true); await new Promise(r=>setTimeout(r,0)); }
-    const grab=v=>[...(v||'').matchAll(/url\("?([^")]+)"?\)/g)].map(m=>m[1]);
+    const grab=cssURLs;
     const own=grab(fx.style.getPropertyValue('--own')), mask=grab(fx.style.getPropertyValue('--mask')), vis=grab(fx.style.getPropertyValue('--vis'));
     if(!own.length && !mask.length && !vis.length) continue;
     let cw,ch,draw=null; const slot=fx.closest('.slot');
@@ -4554,12 +4572,12 @@ async function inkRaster(docId,W,H){ const el=inkEl(docId); if(!el) return null;
 window.inkRaster=inkRaster;
 /* 紙紋：把 CSS 的紙張底紋（.paper 的 feTurbulence 顆粒與纖維）依同樣比例鋪滿，給 WebGL 當起伏貼圖，紙面在燈下才有纖維感 */
 /* 紙纖維（.paper::after 的 --fiber）：依卡片比例平鋪，回傳透明底的纖維圖 */
-async function paperFiber(W,H,host,k){ const el=host&&host.querySelector('.paper'); if(!el) return null; const u=(el.style.getPropertyValue('--fiber')||'').match(/url\("?([^")]+)"?\)/); if(!u) return null;
+async function paperFiber(W,H,host,k){ const el=host&&host.querySelector('.paper'); if(!el) return null; const u=[null,cssURLs(el.style.getPropertyValue('--fiber'))[0]]; if(!u[1]) return null;
   let im; try{ im=await loadImg(u[1]); }catch(e){ return null; } const sz=Math.max(16,(parseFloat(el.style.getPropertyValue('--fibersz'))||256)*k);
   const t=document.createElement('canvas'); t.width=t.height=Math.round(sz); t.getContext('2d').drawImage(im,0,0,t.width,t.height);
   const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle=x.createPattern(t,'repeat'); x.fillRect(0,0,W,H); return c; }
 async function paperGrain(W,H,host,k){ if(!host) return null; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle='#808080'; x.fillRect(0,0,W,H); let n=0;
-  for(const sel of ['.paper','.paper-glare']){ const el=host.querySelector(sel); if(!el) continue; const cs=getComputedStyle(el), urls=[...cs.backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m=>m[1]), sizes=cs.backgroundSize.split(',');
+  for(const sel of ['.paper','.paper-glare']){ const el=host.querySelector(sel); if(!el) continue; const cs=getComputedStyle(el), urls=cssURLs(cs.backgroundImage), sizes=cs.backgroundSize.split(',');
     for(let i=0;i<urls.length;i++){ let im; try{ im=await loadImg(urls[i]); }catch(e){ continue; } const sz=(sizes[i]||'160px').trim().split(/\s+/), tw=Math.max(8,(parseFloat(sz[0])||160)*k), th=sz[1]&&sz[1]!=='auto'?(parseFloat(sz[1])||160)*k:tw*(im.height/im.width||1);
       const t=document.createElement('canvas'); t.width=Math.round(tw); t.height=Math.round(th); t.getContext('2d').drawImage(im,0,0,t.width,t.height); x.globalAlpha=.5; x.fillStyle=x.createPattern(t,'repeat'); x.fillRect(0,0,W,H); x.globalAlpha=1; n++; } }
   if(!n) return null;
