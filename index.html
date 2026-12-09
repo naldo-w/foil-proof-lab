@@ -4751,6 +4751,12 @@ vec3 hDotCell(vec2 p, float N, float arr){ float n=arr<1.5?2.*floor(N*.5+.5):N, 
   if(arr<.5){ vec2 c=floor(p/cs); return vec3(fract(p/cs)-.5,h21(mod(c,n))); }
   if(arr<1.5){ float iy=floor(p.y/cs), ox=mod(iy,2.)*.5; vec2 g=vec2(p.x/cs-ox,p.y/cs), c=floor(g); return vec3(fract(g)-.5,h21(mod(c,n)+vec2(0.,mod(iy,2.)*.37))); }
   vec2 cp; vec4 v=hvorW(p/cs,n,cp); return vec3(-cp,v.x); }
+/* 繞射星芒（r119）：稀疏亮點＋四道細長放射光（pow(cos) 讓光束收細）＋亮芯；亮度隨觀看角度閃爍 */
+float hSpark(vec2 p, float N, float prob, out float ang){ float cs=HT/N; vec2 n=floor(p/cs); float best=0.; ang=0.;
+  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 c=n+vec2(float(i),float(j)), cm=mod(c,N); if(h21(cm+41.)>prob) continue;
+    vec2 d=(p-(c+.2+.6*h22(cm+43.))*cs)/cs; float r=length(d), a=atan(d.y,d.x)+h21(cm+44.)*.8, tw=.3+.7*pow(htri(hAng*1.6+h21(cm+45.)),2.);
+    float ry=(pow(max(0.,cos(a*2.)),28.)+.55*pow(max(0.,cos(a*2.+1.5708)),40.))*exp(-r/.4)+exp(-r/.06)*1.2;
+    float v=min(1.,ry)*tw*smoothstep(1.,.6,r); if(v>best){ best=v; ang=a+h21(cm+46.)*3.; } } return best; }
 /* 光柱類共用：硬邊與高斯之間依柔和度混合 */
 float hBar(float x, float sg, float soft){ float g=exp(-pow(x/sg,2.)), h=1.-smoothstep(sg*.85,sg*1.15,abs(x)); return mix(h,g,soft); }
 vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx(p.y))+abs(dFdy(p.y)))*.5+1e-4; /* 反鋸齒寬度用位置微分：格子交界不會出現直線 */
@@ -4760,8 +4766,8 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
   if(k==3.){ float lit=hpv(hp1,.5), m=floor(2.*(hpv(hp2,1.)-1.)+.5), gp=hpv(hp3,1.); vec2 cp; vec4 v=hvorW(vec2(p.x+m*p.y,p.y)/(HT/4.),4.,cp); float sec=floor((atan(cp.y,cp.x)+3.1416)/2.0944); float cr=mix(1.,smoothstep(0.,.05,v.z),clamp(gp-1.,0.,1.)); return vec4(h21(vec2(v.x,sec))*3.1416,.35+.25*h21(vec2(sec,v.y)),-length(cp)*.35,clamp(.35+.65*h21(vec2(v.y,sec+1.))+(lit-.5)*.8,.05,1.)*cr); } /* 07 碎石 */
   if(k==4.){ vec3 dc=hDotCell(p,43.,hpv(hp3,2.)); float hy=h21(vec2(dc.z,7.1)), dd=length(dc.xy), r=(.22+.12*hy)*hpv(hp1,1.), aa=pw/(HT/43.), disc=(1.-smoothstep(r-aa,r+aa,dd))*step(1.-hpv(hp2,1.),h21(vec2(dc.z,3.3))+.001); return vec4(dc.z*3.1416,.4+.45*hy,disc*.05,.08+.92*disc); } /* 10 圓點 */
   if(k==5.||k==8.){ float R=k==5.?10.:24., m=max(0.,floor((k==5.?2.:3.)*hpv(hp2,1.)+.5)), lit=hpv(hp1,.5), gp=hpv(hp3,1.); vec2 q=vec2(m*p.x+p.y,p.y)/(HT/R); vec2 cp; vec4 v=hvorW(q,R,cp); /* 11 碎玻璃／17 碎鑽：整數斜切晶格，仍可無縫 */
-    float gap=smoothstep(0.,.05*gp+1e-4,v.z); float dark=step((k==5.?.75:.7)+(lit-.5)*.5,v.y); return vec4(v.x*3.1416,.47+v.y*.3,dot((v.xy-.5),-cp)*.3,.62+.38*gap*(1.-dark*.3)); }
-  if(k==6.){ vec3 dc=hDotCell(p,167.,hpv(hp3,0.)); float hz=dc.z, aa=pw/(HT/167.), sz=.5*hpv(hp1,1.)+step(.999,hpv(hp1,1.))*aa*1.05, g=1.-smoothstep(sz-aa,sz+aa,max(abs(dc.x),abs(dc.y))); float lit=step(1.-hpv(hp2,.58),h21(vec2(hz,1.9)))*g; return vec4(h21(vec2(hz,2.7))*3.1416+hnzT(p,vec2(250.))*.8,.45+.4*h21(vec2(hz,4.1)),0.,.1+.9*lit); } /* 13 沙點 */
+    float gap=smoothstep(0.,.05*gp+1e-4,v.z); float dark=step((k==5.?.75:.7)+(lit-.5)*.5,v.y); if(k==8.){ float sa, sp=hSpark(p,18.,.22,sa); if(sp>.2) return vec4(sa,.42,0.,min(1.,.65+sp)); } return vec4(v.x*3.1416,.47+v.y*.3,dot((v.xy-.5),-cp)*.3,.62+.38*gap*(1.-dark*.3)); }
+  if(k==6.){ vec3 dc=hDotCell(p,167.,hpv(hp3,0.)); float hz=dc.z, aa=pw/(HT/167.), sz=.5*hpv(hp1,1.)+step(.999,hpv(hp1,1.))*aa*1.05, g=1.-smoothstep(sz-aa,sz+aa,max(abs(dc.x),abs(dc.y))); float lit=step(1.-hpv(hp2,.58),h21(vec2(hz,1.9)))*g; float sa, sp=hSpark(p,22.,.28,sa); if(sp>.15) return vec4(sa,.42,0.,min(1.,.65+sp)); return vec4(h21(vec2(hz,2.7))*3.1416+hnzT(p,vec2(250.))*.8,.45+.4*h21(vec2(hz,4.1)),0.,.1+.9*lit); } /* 13 沙點 */
   if(k==7.){ vec2 cp; vec4 v=hvorW(p/(HT/27.),27.,cp); float dd=length(cp), r=.35+.15*v.y, aa=pw/(HT/27.)*1.2, ring=(1.-smoothstep(r-aa,r+aa,dd))*smoothstep(r*.45-aa,r*.45+aa,dd); return vec4(v.x*3.1416,.4+.4*v.y,ring*.05,.35+.65*ring); } /* 15 圓圈圈 */
   if(k==9.){ vec3 dc=hDotCell(p,40.,hpv(hp3,1.)); float cs=HT/40., dd=length(dc.xy)*cs, aa=pw, rr=cs*.3*hpv(hp1,1.), disc=(1.-smoothstep(rr-aa,rr+aa,dd))*step(1.-hpv(hp2,1.),h21(vec2(dc.z,5.5))+.001); /* 62 珍珠 */
     return vec4(hnzT(p,vec2(500.))*.6,.5+.2*hnzT(p+vec2(11.),vec2(380.)),0.,.06+.94*disc); }
@@ -4807,7 +4813,7 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
       else if(ty<.96){ vec2 q=hrot(d,h21(cm+5.)*.8)/(.22+.2*h21(cm+9.)); float m=sqrt(abs(q.x))+sqrt(abs(q.y)), am=fwidth(m)+1e-3; v=1.-smoothstep(.55-am,.55+am,m); v=max(v,(1.-smoothstep(0.,.015+aa,min(abs(q.x),abs(q.y))))*step(max(abs(q.x),abs(q.y)),1.)*(1.-max(abs(q.x),abs(q.y)))); } /* 四角星芒 */
       else { float R=.22+.1*h21(cm+9.), tick=step(.55,fract(a/6.2832*36.)); v=max(1.-smoothstep(.02-aa,.02+aa,abs(r-R*.45)),tick*(1.-smoothstep(.0,.02+aa,abs(r-R*.8)-R*.18))); v=max(v,1.-smoothstep(.06-aa,.06+aa,r)); } /* 小花火 */
       v*=.3+.7*pow(htri(hAng*1.4+ph),2.); if(v>bi){ bi=v; ba=ph*6.2832+a*.15; bz=h21(cm+6.); } }
-    return bi>.04?vec4(ba,.35+.4*bz,0.,-(.15+.85*bi)):vec4(hnzT(p,vec2(180.))*.6,.5,0.,-.05); } /* 負值：銀底不壓暗，只疊淡彩 */
+    { float sa, sp=hSpark(p,12.,.35,sa); if(sp>max(bi,.15)) return vec4(sa,.4,0.,min(1.,.65+sp)); } return bi>.04?vec4(ba,.35+.4*bz,0.,-(.15+.85*bi)):vec4(hnzT(p,vec2(180.))*.6,.5,0.,-.05); } /* 負值：銀底不壓暗，只疊淡彩 */
   if(k==29.){ /* 菱形（LB9518，r115 依實拍）：45° 方格，大格、小格棋盤交錯，邊角微疊；每格是 2～3 層同心細方框、框內暗；
        亮起的框隨觀看角度由外往內、由內往外移動 */
     float N=12.; vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071/(HT*1.4142/N); float aa=pw*.7071/(HT*1.4142/N)*1.2; float lb=hpv(hp1,1.), ls=hpv(hp2,1.), lw=hpv(hp3,1.);
@@ -4826,7 +4832,7 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
       float a=atan(d.y,d.x), ty=h21(cm+8.), ph=h21(cm+4.), aa=pw/sz*1.3, nt=floor(18.+30.*h21(cm+6.)), sp=fract(a/6.2832*nt+h21(cm+7.)), v=0.;
       for(int k2=0;k2<2;k2++){ float fu=fract(hAng*1.2+ph+float(k2)*.5), R=.15+.85*fu, fade=sin(3.1416*fu), rv;
         if(ty<.55) rv=(1.-smoothstep(.0,.05+aa,abs(r-R)-.07))*step(abs(sp-.5),.2);                                       /* 刻點圓環 */
-        else rv=(1.-smoothstep(.0,.03+aa,abs(sp-.5)*r*.35))*smoothstep(R-.35,R,r)*(1.-smoothstep(R,R+.05+aa,r)); /* 放射細刺 */
+        else rv=pow(max(0.,cos(a*nt*.5+ph*6.)),15.)*smoothstep(R-.45,R,r)*(1.-smoothstep(R,R+.05+aa,r))+pow(max(0.,cos(a*31.+ph*4.)),18.)*exp(-abs(r-R*.8)*22.)*.5; /* 放射光束（pow(cos) 收細）＋次級火花 */
         v=max(v,rv*fade); }
       v=max(v,max(1.-smoothstep(.06-aa,.12+aa,r),exp(-r/.18)*.6)*step(.5,h21(cm+10.))*(.5+.5*htri(hAng*1.2+ph)));                          /* 亮芯 */
       if(v>bi){ bi=v; ba=ph*6.2832+a*.2; bz=h21(cm+11.); } }
@@ -4888,7 +4894,7 @@ async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const 
 uniform sampler2D gratingMap; uniform sampler2D layerMap; uniform sampler2D layerPar; uniform sampler2D patternMap; uniform float holoAR; uniform vec3 holoKey; uniform float holoI; uniform float holoD;
 ${HOLO_GLSL}`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    float holoHm=0.; vec3 holoCol=vec3(0.); float holoLobe=0.; float lidx=floor(texture2D(layerMap,vIridescenceMapUv).r*255.+.5); vec4 lp0=texture2D(layerPar,vec2((lidx+.5)/256.,.125)), lp1=texture2D(layerPar,vec2((lidx+.5)/256.,.375)), lp2=texture2D(layerPar,vec2((lidx+.5)/256.,.625)), lp3=texture2D(layerPar,vec2((lidx+.5)/256.,.875)); if(lidx>.5){ hp1=lp2.x; hp2=lp2.y; hp3=lp2.z; hRot=lp2.w*.017453; hSeed=lp3.x; }
+    float holoHm=0.; vec3 holoCol=vec3(0.); float holoLobe=0., holoStreak=0.; float lidx=floor(texture2D(layerMap,vIridescenceMapUv).r*255.+.5); vec4 lp0=texture2D(layerPar,vec2((lidx+.5)/256.,.125)), lp1=texture2D(layerPar,vec2((lidx+.5)/256.,.375)), lp2=texture2D(layerPar,vec2((lidx+.5)/256.,.625)), lp3=texture2D(layerPar,vec2((lidx+.5)/256.,.875)); if(lidx>.5){ hp1=lp2.x; hp2=lp2.y; hp3=lp2.z; hRot=lp2.w*.017453; hSeed=lp3.x; }
     if(lidx>.5){ float kb=(lp0.x-.5)*1.3; diffuseColor.rgb=kb>=0.?mix(diffuseColor.rgb,vec3(1.),kb):diffuseColor.rgb*(1.+kb); /* 亮度（即時） */
       if(lp1.z<1.5){ if(lp1.w<.5) roughnessFactor=(10.+90.*(1.-clamp(lp0.z*.6+lp1.y*.4,0.,1.)))/255.;
         vec3 V2=normalize(vViewPosition), L2=normalize((viewMatrix*vec4(holoKey,1.)).xyz+vViewPosition); float sw=pow(max(dot(normalize(L2+V2),normal),0.),5.); diffuseColor.rgb*=.32+.78*sw; } /* 燙箔：朝燈的一側亮、背光一側暗的大漸層（同 CSS 版） */
@@ -4900,7 +4906,10 @@ ${HOLO_GLSL}`)
         vec4 pm=texture2D(patternMap,huv); float hsc=lidx>.5?lp1.x:1.; if(pid>.5){ hBand=lidx>.5?lp0.y:.6; hSpec=lidx>.5?lp0.z:.5; holoHm*=lidx>.5?lp0.w/.8:1.; holoA=holoHm; { vec3 Vv=normalize(vViewPosition), Lv=normalize((viewMatrix*vec4(holoKey,1.)).xyz+vViewPosition), Hh=normalize(Lv+Vv), tN=normalize(normal); vec3 Hp=Hh-tN*dot(Hh,tN); hAng=Hp.x*2.4+Hp.y*1.7; } /* 觀看角度相位：卡片傾斜或燈移動時，圖形忽大忽小 */
         vec4 pt=holoPat(pid,(huv-.5)/hsc+.5); holoW=pt.w<0.?1.:pt.w; pt.w=abs(pt.w); g=vec2(cos(pt.x),sin(pt.x)); dS=holoD*(.2+1.6*pt.y); holoHm*=pt.w; normal=perturbNormalArb(-vViewPosition,normal,vec2(dFdx(pt.z),dFdy(pt.z))*1.4,faceDirection); }
         vec3 Nn=normal; vec3 T=normalize(Tu)*g.x-normalize(Tv)*g.y; T=normalize(T-Nn*dot(T,Nn)+1e-6); vec3 Bg=cross(Nn,T);
+        { float ph=dot(vec2(huv.x*holoAR,huv.y)*900./max(hsc,.3),g); float fa=1.-smoothstep(.35,.7,fwidth(ph)/6.2832); Nn=normalize(Nn+T*cos(ph)*.045*fa); Bg=cross(Nn,T); } /* 微結構法線：光柵脊的細微起伏（像素放不下時自動淡出，避免閃爍） */
         vec3 Sv=Lv+V; float uu=abs(dot(T,Sv)), bb=dot(Bg,Sv); holoLobe=exp(-bb*bb*3.);
+        holoStreak=exp(-bb*bb*26.)*exp(-pow(uu*dS/760.,2.)*1.6); /* 方向性高光：沿光柵方向拉長的一條亮光 */
+        for(int j=1;j<=2;j++){ float an=j==1?1.047:-.873, sc=j==1?1.37:.78, wj=j==1?.42:.28; vec3 Tj=normalize(T*cos(an)+Bg*sin(an)), Bj=cross(Nn,Tj); float uj=abs(dot(Tj,Sv)), bj=dot(Bj,Sv); holoCol+=spectral(dS*sc*uj)*wj*exp(-bj*bj*3.); } /* 多頻干涉：同一點疊兩組不同間距與方向的光柵，換角度時色彩更細碎 */
         for(int n=1;n<=3;n++){ float w0=dS*uu/float(n); holoCol+=(spectral(w0)*.5+spectral(w0*1.035)*.25+spectral(w0*.965)*.25)/float(n); } /* 光柵間距有微小分布 → 光譜略為暈開（繞射光暈），不是銳利的彩虹帶 */
         float holoGlow=exp(-bb*bb*.7)*exp(-pow(max(0.,uu*dS-560.)/260.,2.)); /* 主光附近較寬的繞射光暈 */
         /* 第二道光：棚頂的環境光（固定在上前方），滑鼠在正中央時也有彩虹，同實物在室內隨處可見色帶 */
@@ -4917,7 +4926,7 @@ ${HOLO_GLSL}`)
           diffuseColor.rgb=mix(diffuseColor.rgb, mix(hc*1.5,vec3(.82),.55-.55*hBand), holoHm*.78*smoothstep(0.,.22,m)); } holoLobe=max(holoLobe,holoGlow*.6); }
       if(holoA>.01) diffuseColor.rgb*=mix(1.,mix(.55,1.,holoW),min(1.,holoA*1.25)); /* 縫隙壓暗收斂 */ /* 圖紋之間的縫隙＝暗鏡面，不是銀色 */ }`)
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    totalEmissiveRadiance+=holoHm*holoCol*holoLobe*holoI*.24*hSpec;`); };
+    totalEmissiveRadiance+=holoHm*(holoCol*holoLobe*.17*hSpec+vec3(.92,.96,1.)*holoStreak*.07*hSpec)*holoI; /* r119：繞射自發光 .24→.17；加方向性高光條 */`); };
   let edge=new THREE.MeshStandardMaterial({color:new THREE.Color(M.paperColor).multiplyScalar(.74),roughness:.95});
   const back=new THREE.MeshPhysicalMaterial({map:tex(M.pbase,true),roughness:.9,bumpMap:tex(M.pbump),bumpScale:2.4,sheen:.3,sheenRoughness:.8});
   if(M.cut){ mat.alphaMap=tex(M.cut); mat.alphaTest=.5; mat.needsUpdate=true; back.alphaMap=mat.alphaMap; back.alphaTest=.5; back.needsUpdate=true; } /* 刀模：依外形挖空（側邊不畫） */
@@ -5369,7 +5378,7 @@ function st3Select(k){ ST3E.sel=k; const st=ST3; if(!st||!st.tc) return; st.tc.s
 
 /* ===== 光暈後製（r118）：HDR 高光（雷射繞射、燙箔反光）往外溢出的柔和散射（Unreal Bloom：多層高斯模糊疊加）。
    卡片模式、3D 攝影棚與匯出共用；可在工具列關閉（設定存在本機）。 */
-const GLOW=window.GLOW={on:(()=>{ try{ return localStorage.getItem('fp.glow')!=='0'; }catch(e){ return true; } })(), mods:null, loading:null, strength:.28, radius:.32, threshold:1.15};
+const GLOW=window.GLOW={on:(()=>{ try{ return localStorage.getItem('fp.glow')!=='0'; }catch(e){ return true; } })(), mods:null, loading:null, strength:.16, radius:.3, threshold:1.35}; /* r119：反光減弱 */
 function glowLoad(){ if(GLOW.mods) return Promise.resolve(GLOW.mods); return GLOW.loading||(GLOW.loading=Promise.all(['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','ShaderPass'].map(n=>import('three/addons/postprocessing/'+n+'.js'))).then(a=>{ GLOW.mods=Object.assign({},...a); return GLOW.mods; })); }
 function glowMake(R,scene,cam){ const M=GLOW.mods, T=ST3.THREE; if(!M) return null; const sz=R.getDrawingBufferSize(new T.Vector2());
   const comp=new M.EffectComposer(R,new T.WebGLRenderTarget(Math.max(1,sz.x),Math.max(1,sz.y),{type:T.HalfFloatType})); const rp=new M.RenderPass(scene,cam); rp.clearAlpha=0; comp.addPass(rp);
