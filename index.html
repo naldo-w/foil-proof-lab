@@ -4901,15 +4901,20 @@ ${HOLO_GLSL}`)
         vec4 pt=holoPat(pid,(huv-.5)/hsc+.5); holoW=pt.w<0.?1.:pt.w; pt.w=abs(pt.w); g=vec2(cos(pt.x),sin(pt.x)); dS=holoD*(.2+1.6*pt.y); holoHm*=pt.w; normal=perturbNormalArb(-vViewPosition,normal,vec2(dFdx(pt.z),dFdy(pt.z))*1.4,faceDirection); }
         vec3 Nn=normal; vec3 T=normalize(Tu)*g.x-normalize(Tv)*g.y; T=normalize(T-Nn*dot(T,Nn)+1e-6); vec3 Bg=cross(Nn,T);
         vec3 Sv=Lv+V; float uu=abs(dot(T,Sv)), bb=dot(Bg,Sv); holoLobe=exp(-bb*bb*3.);
-        for(int n=1;n<=3;n++){ holoCol+=spectral(dS*uu/float(n))/float(n); }
+        for(int n=1;n<=3;n++){ float w0=dS*uu/float(n); holoCol+=(spectral(w0)*.5+spectral(w0*1.035)*.25+spectral(w0*.965)*.25)/float(n); } /* 光柵間距有微小分布 → 光譜略為暈開（繞射光暈），不是銳利的彩虹帶 */
+        float holoGlow=exp(-bb*bb*.7)*exp(-pow(max(0.,uu*dS-560.)/260.,2.)); /* 主光附近較寬的繞射光暈 */
         /* 第二道光：棚頂的環境光（固定在上前方），滑鼠在正中央時也有彩虹，同實物在室內隨處可見色帶 */
         vec3 L2=normalize((viewMatrix*vec4(0.,1.,.35,0.)).xyz), S2=L2+V; float u2=abs(dot(T,S2)), b2=dot(Bg,S2), l2=exp(-b2*b2*3.)*.7;
         for(int n=1;n<=3;n++){ holoCol+=spectral(dS*u2/float(n))/float(n)*l2; } holoLobe=max(holoLobe,l2);
         vec3 L3=normalize((viewMatrix*vec4(-.9,.25,.45,0.)).xyz), S3=L3+V; float u3=abs(dot(T,S3)), b3=dot(Bg,S3), l3=exp(-b3*b3*3.)*.55; /* 第三道：側面窗光 */
         for(int n=1;n<=3;n++){ holoCol+=spectral(dS*u3/float(n))/float(n)*l3; } holoLobe=max(holoLobe,l3);
         { float aa=fwidth(dS*abs(dot(T,Sv))); holoCol=mix(holoCol,vec3(dot(holoCol,vec3(.33))),smoothstep(90.,320.,aa)); } /* 一個像素內波長變化太大＝看起來是雜訊：改成平均色 */
-        float m=max(max(holoCol.r,holoCol.g),holoCol.b); if(m>.001){ vec3 sat=holoCol/m; /* 反射本身帶光譜色（雷射膜的鏡面反射就是彩虹），不是另外疊一層亮光 */
-          diffuseColor.rgb=mix(diffuseColor.rgb, mix(sat,vec3(.82),.6-.6*hBand), holoHm*.78*smoothstep(0.,.22,m)); } }
+        /* 薄膜干涉：鍍鋁 PET 上的透明塗層（n≈1.45，厚度 280～460nm、隨位置緩慢起伏），反射率隨波長與入射角改變 → 柔和的虹彩，角度一變色相就整片偏移 */
+        { float cI=clamp(abs(dot(Nn,V)),0.,1.), cT=sqrt(max(0.,1.-(1.-cI*cI)/2.1025)), th=370.+90.*hnzT(huv*1000./max(hsc,.3),vec2(300.,240.)); vec3 tf=vec3(0.), ws=vec3(0.);
+          for(int i=0;i<8;i++){ float lam=410.+float(i)*40.; vec3 sp=spectral(lam); ws+=sp; tf+=sp*(.5-.5*cos(4.*3.1416*1.45*th*cT/lam)); } tf/=max(ws,vec3(1e-3));
+          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.45+1.1*tf),holoHm*.55); }
+        float m=max(max(holoCol.r,holoCol.g),holoCol.b); if(m>.001){ vec3 hc=holoCol/(.35+holoCol); /* 保留繞射能量的強弱（不再一律拉到最飽和的彩虹） */
+          diffuseColor.rgb=mix(diffuseColor.rgb, mix(hc*1.5,vec3(.82),.55-.55*hBand), holoHm*.78*smoothstep(0.,.22,m)); } holoLobe=max(holoLobe,holoGlow*.6); }
       if(holoA>.01) diffuseColor.rgb*=mix(1.,mix(.55,1.,holoW),min(1.,holoA*1.25)); /* 縫隙壓暗收斂 */ /* 圖紋之間的縫隙＝暗鏡面，不是銀色 */ }`)
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     totalEmissiveRadiance+=holoHm*holoCol*holoLobe*holoI*.24*hSpec;`); };
