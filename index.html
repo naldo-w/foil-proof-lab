@@ -4730,15 +4730,21 @@ float hd2(vec2 v){ return dot(v,v); }
 float sdHeart(vec2 p){ p.x=abs(p.x); if(p.y+p.x>1.) return sqrt(hd2(p-vec2(.25,.75)))-.35355; return sqrt(min(hd2(p-vec2(0.,1.)),hd2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y); }
 float sdStar5(vec2 p, float r, float rf){ const vec2 k1=vec2(.809017,-.587785); const vec2 k2=vec2(-.809017,-.587785); p.x=abs(p.x); p-=2.*max(dot(k1,p),0.)*k1; p-=2.*max(dot(k2,p),0.)*k2; p.x=abs(p.x); p.y-=r;
   vec2 ba=rf*vec2(-k1.y,k1.x)-vec2(0.,1.); float h=clamp(dot(p,ba)/dot(ba,ba),0.,r); return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y); }
-vec4 hShapesW(vec2 p, float N, float kind){ /* 愛心／星形（r113）：大小、角度、位置全隨機鋪滿；每顆內部是同心環反光，隨觀看角度由外往內／由內往外流動（形狀本身不變） */
-  float cs=HT/N, pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx(p.y))+abs(dFdy(p.y)))*.5+1e-4; vec2 n=floor(p/cs); float best=-1.; vec4 o=vec4(hnzT(p,vec2(160.))*.6,.5,0.,-.05);
-  for(int L=0;L<3;L++) for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ float fl=float(L); vec2 c=n+vec2(float(i),float(j)), cm=mod(c,N)+fl*17.; /* 第 0 層：每格一個大形狀（覆蓋整格與鄰格）保證鋪滿、不露底；第 1、2 層隨機大小位置疊在上面 */
-    vec2 ctr=(c+(fl<.5?.35+.3*h22(cm):.1+.8*h22(cm)))*cs; float sz=cs*(fl<.5?2.1+.5*h21(cm+9.):fl<1.5?.7+.6*h21(cm+9.):.35+.35*h21(cm+9.)), rot=h21(cm+5.)*6.2832;
-    vec2 q=hrot(p-ctr,rot)/sz; float d=kind<.5?sdHeart(vec2(q.x,-q.y)+vec2(0.,.55)):sdStar5(q,.5,.42), aa=pw/sz*1.3; if(d>aa) continue;
-    float z=h21(cm+11.); if(z<=best) continue; best=z;
-    float t=clamp(-d/(kind<.5?.45:.22),0.,1.), ph=t*(1.6*sz/cs+.8)-hAng*1.6+h21(cm+3.)*.3, /* 環的寬度一致：大形狀環多、小形狀環少 */ band=pow(htri(ph),1.4), m=1.-smoothstep(-aa,aa,d), edge=1.-smoothstep(.0,.06+aa,-d);
-    o=vec4(atan(q.y,q.x)+rot,.3+.5*fract(ph*.5),(1.-t)*.04*m,mix(-.05,.1+.9*max(band,edge*.7),m)); }
-  return o; }
+vec4 hShapesW(vec2 p, float N, float kind){ /* 愛心／星形（r115，依實拍）：銀底上密集散布、大小角度全隨機。
+     愛心＝外框＋內小框的空心愛心；星形＝淡淡的壓紋星形鋪滿，其中隨角度輪流亮起彩色實心星。亮起的位置隨觀看角度由大到小、由小到大移動 */
+  float cs=HT/N, pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx(p.y))+abs(dFdy(p.y)))*.5+1e-4; vec2 n=floor(p/cs); float bi=0., ba=0., bz=0., ghost=0.; vec2 bq=vec2(0.);
+  for(int L=0;L<2;L++) for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ float fl=float(L); vec2 c=n+vec2(float(i),float(j)), cm=mod(c,N)+fl*17.;
+    vec2 ctr=(c+.15+.7*h22(cm))*cs; float sz=kind<.5?cs*(fl<.5?.5+.35*h21(cm+9.):.25+.2*h21(cm+9.)):cs*(fl<.5?.9+.6*h21(cm+9.):.22+.2*h21(cm+9.)), rot=h21(cm+5.)*6.2832, ph=h21(cm+3.);
+    if(fl>.5&&h21(cm+21.)>(kind<.5?.3:.9)) continue; /* 第二層只放一部分 */
+    vec2 q=hrot(p-ctr,rot)/sz; float aa=pw/sz*1.3, it=0.;
+    if(kind<.5){ float d=sdHeart(vec2(q.x,-q.y)+vec2(0.,.55)), d2=sdHeart(vec2(q.x,-q.y)*1.9+vec2(0.,.55))/1.9;
+      float o1=1.-smoothstep(.055-aa,.055+aa,abs(d)), o2=(1.-smoothstep(.05-aa,.05+aa,abs(d2)))*step(.5,h21(cm+23.));
+      it=max(o1*(.45+.55*pow(htri(hAng*1.4+ph),2.)), o2*(.45+.55*pow(htri(hAng*1.4+ph+.35),2.))); }
+    else { float d=sdStar5(q,.5,.42), m=1.-smoothstep(-aa,aa,d), lit=fl>.5?smoothstep(.35,.75,htri(hAng*1.4+ph)):0., ed=1.-smoothstep(.06-aa,.06+aa,abs(d)); /* 大星只是淡壓紋，小星隨角度亮起 */
+      ghost=max(ghost,m*.5); it=max(m,ed)*lit; }
+    if(it>bi){ bi=it; bq=q; ba=ph*6.2832+(rot+atan(q.y,q.x))*.1; bz=ph; } } /* 每顆一個主色，沿輪廓略有變化 */ /* 光柵沿輪廓切線：朝向光的那段亮，其餘淡 → 一段段的彩色弧線 */
+  if(bi<.04) return vec4(hnzT(p,vec2(160.))*.6,.5,ghost*.06,-.05); /* 未亮起：銀底上的淡壓紋 */
+  return vec4(ba,.3+.45*bz,(ghost+bi)*.02,kind<.5?.35+.65*bi:.4+.6*bi); }
 /* 雷射圖紋（向量公式、無縫平鋪）：回傳 光柵角度、間距倍率、高度、繞射強度（負值＝不壓暗底色的銀底） */
 /* 點類共用：方格／交錯／隨機三種排列；回傳 (到點中心的向量（格單位）, 格雜湊)。交錯排列的列數取偶數才能無縫 */
 vec3 hDotCell(vec2 p, float N, float arr){ float n=arr<1.5?2.*floor(N*.5+.5):N, cs=HT/n;
@@ -4793,18 +4799,26 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
       float ray=hline(a/6.2832*(16.+floor(h21(cm+6.)*10.)),.13)*smoothstep(r*.15,r*.3,d)*(1.-smoothstep(r*.85,r,d)); float tip=(1.-smoothstep(pw*1.5,pw*3.,abs(d-r*.92)))*hline(a/6.2832*(16.+floor(h21(cm+6.)*10.)),.2);
       float m=max(ray*.8,tip); if(m>o.w) o=vec4(a+1.5708,.45+.3*h21(cm),0.,m); }
     return vec4(o.xyz,o.w>.05?.25+.75*o.w:-.04); }
-  if(k==28.){ /* 閃星（r112）：四角星鋪滿，大星在格心、小星在格角交錯 */
-    float N=16., cs=HT/N; vec2 g=p/cs; float best=0.; vec2 bq=vec2(0.); float bh=0.;
-    for(int L=0;L<2;L++){ float fl=float(L); vec2 c=floor(g-fl*.5), f=g-fl*.5-c-.5, cm=mod(c,N); float sz=fl<.5?.52:.32, rot=0.; vec2 q=hrot(f,rot)/sz;
-      float m=sqrt(abs(q.x))+sqrt(abs(q.y)), aa=fwidth(m)*1.2+1e-3, st=1.-smoothstep(1.-aa,1.+aa,m); if(st>best){ best=st; bq=q; bh=h21(cm+fl*7.); } }
-    return best>.02?vec4(atan(bq.y,bq.x)*.5+bh*3.1416,.42+.3*bh,0.,.25+.75*best):vec4(0.,.5,0.,-.05); }
-  if(k==29.){ /* 菱形（LB9518，r113）：45° 大小方塊交錯鋪滿（大在格心、小在格角、角落微疊）；每塊內部是同心方環反光，隨觀看角度由大到小、由小到大流動 */
-    float N=16.; vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071/(HT*1.4142/N); float aa=pw*.7071/(HT*1.4142/N)*1.2; float lb=.5*hpv(hp1,1.), ls=.24*hpv(hp2,1.), lw=hpv(hp3,1.); /* 大方塊佔滿整格（鋪滿不露底），小方塊疊在格角 */
-    vec2 c=floor(q), f=fract(q)-.5, c2=floor(q+.5), f2=fract(q+.5)-.5;
-    vec2 d1=abs(f)-vec2(lb-.02); float s1=length(max(d1,0.))+min(max(d1.x,d1.y),0.)-.02; vec2 d2=abs(f2)-vec2(ls-.03); float s2=length(max(d2,0.))+min(max(d2.x,d2.y),0.)-.03;
-    float sm=s2<aa?1.:0.; vec2 ff=sm>.5?f2:f; float sd=sm>.5?s2:s1, hs=sm>.5?ls:lb; if(sd>aa) return vec4(hnzT(p,vec2(120.))*.5,.5,0.,-.07);
-    float hc=h21(mod(sm>.5?c2:c,N*.5)+sm*7.), t=clamp(-sd/hs,0.,1.), ph=t*(sm>.5?1.8:3.4)-hAng*1.6+sm*.5+hc*.15, band=pow(htri(ph),1.6), m=1.-smoothstep(-aa,aa,sd), edge=1.-smoothstep(0.,.035*lw+aa,-sd);
-    return vec4(atan(ff.y,ff.x)*.5+.785+hc,.38+.38*fract(ph*.5),(1.-t)*.03*m,mix(-.07,.18+.82*max(band,edge*.8),m)); }
+  if(k==28.){ /* 閃星（r115，依 LB9516 實拍）：銀底上散布小圓圈、小亮點、四角星芒與帶放射細線的小花火；亮度隨觀看角度輪流變化 */
+    float N=18., cs=HT/N; vec2 n=floor(p/cs); float bi=0., ba=0., bz=0.;
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 c=n+vec2(float(i),float(j)), cm=mod(c,N); vec2 ctr=(c+.15+.7*h22(cm+3.))*cs, d=(p-ctr)/cs; float ty=h21(cm+8.), ph=h21(cm+4.), r=length(d), a=atan(d.y,d.x), aa=pw/cs*1.3, v=0.;
+      if(ty<.55){ float R=.1+.14*h21(cm+9.); v=1.-smoothstep(.018-aa,.018+aa,abs(r-R)); }                                   /* 小圓圈 */
+      else if(ty<.88){ float R=.035+.05*h21(cm+9.); v=1.-smoothstep(R-aa,R+aa,r); }                                         /* 小亮點 */
+      else if(ty<.96){ vec2 q=hrot(d,h21(cm+5.)*.8)/(.22+.2*h21(cm+9.)); float m=sqrt(abs(q.x))+sqrt(abs(q.y)), am=fwidth(m)+1e-3; v=1.-smoothstep(.55-am,.55+am,m); v=max(v,(1.-smoothstep(0.,.015+aa,min(abs(q.x),abs(q.y))))*step(max(abs(q.x),abs(q.y)),1.)*(1.-max(abs(q.x),abs(q.y)))); } /* 四角星芒 */
+      else { float R=.22+.1*h21(cm+9.), tick=step(.55,fract(a/6.2832*36.)); v=max(1.-smoothstep(.02-aa,.02+aa,abs(r-R*.45)),tick*(1.-smoothstep(.0,.02+aa,abs(r-R*.8)-R*.18))); v=max(v,1.-smoothstep(.06-aa,.06+aa,r)); } /* 小花火 */
+      v*=.3+.7*pow(htri(hAng*1.4+ph),2.); if(v>bi){ bi=v; ba=ph*6.2832+a*.15; bz=h21(cm+6.); } }
+    return bi>.04?vec4(ba,.35+.4*bz,0.,-(.15+.85*bi)):vec4(hnzT(p,vec2(180.))*.6,.5,0.,-.05); } /* 負值：銀底不壓暗，只疊淡彩 */
+  if(k==29.){ /* 菱形（LB9518，r115 依實拍）：45° 方格，大格、小格棋盤交錯，邊角微疊；每格是 2～3 層同心細方框、框內暗；
+       亮起的框隨觀看角度由外往內、由內往外移動 */
+    float N=12.; vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071/(HT*1.4142/N); float aa=pw*.7071/(HT*1.4142/N)*1.2; float lb=hpv(hp1,1.), ls=hpv(hp2,1.), lw=hpv(hp3,1.);
+    vec2 c0=floor(q); float bi=0., ba=0., inside=0.;
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 c=c0+vec2(float(i),float(j)), f=q-c-.5; float big=1.-mod(c.x+c.y,2.), hc=h21(mod(c,N*.5)+big*3.);
+      float R0=big>.5?.41*lb:.31*ls; int nr=2;
+      for(int r=0;r<3;r++){ if(r>=nr) break; float rr=R0*(1.-float(r)*.55); vec2 dq=abs(f)-vec2(rr-.03); float sd=length(max(dq,0.))+min(max(dq.x,dq.y),0.)-.03;
+        if(r==0&&sd<0.) inside=1.; float ln=1.-smoothstep(.024*lw-aa,.024*lw+aa,abs(sd)); float br=.4+.6*pow(htri(hAng*1.4+hc*.3+float(r)*.33+big*.5),2.); float v=ln*br;
+        if(v>bi){ bi=v; ba=atan(f.y,f.x)*.5+.785+hc*2.+float(r); } } }
+    if(bi<.04) return vec4(hnzT(p,vec2(140.))*.5,.5,0.,inside>.5?.1:.16); /* 框內與框間都是暗面（實拍是深色鏡面底） */
+    return vec4(ba,.38+.3*fract(ba*.37),bi*.012,.2+.8*bi); }
   if(k==30.) return vec4(hnzT(p,vec2(700.,500.))*1.4,.5+.28*hnzT(p+vec2(17.),vec2(600.)),0.,-.75);                       /* 閃銀：大片柔和彩虹暈染、銀底 */
   return vec4(0.,.5,0.,1.); }
 vec4 holoPat(float id, vec2 uv){ vec2 p=vec2(uv.x*holoAR,1.-uv.y)/max(holoAR,1.)*1000.; if(hRot!=0.){ float cr=cos(hRot), sr=sin(hRot); p=vec2(500.)+mat2(cr,sr,-sr,cr)*(p-vec2(500.)); } /* 圖紋旋轉 */ return holoPatP(floor(id+.5),p); }
