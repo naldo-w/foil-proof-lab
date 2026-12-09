@@ -4730,12 +4730,14 @@ float hd2(vec2 v){ return dot(v,v); }
 float sdHeart(vec2 p){ p.x=abs(p.x); if(p.y+p.x>1.) return sqrt(hd2(p-vec2(.25,.75)))-.35355; return sqrt(min(hd2(p-vec2(0.,1.)),hd2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y); }
 float sdStar5(vec2 p, float r, float rf){ const vec2 k1=vec2(.809017,-.587785); const vec2 k2=vec2(-.809017,-.587785); p.x=abs(p.x); p-=2.*max(dot(k1,p),0.)*k1; p-=2.*max(dot(k2,p),0.)*k2; p.x=abs(p.x); p.y-=r;
   vec2 ba=rf*vec2(-k1.y,k1.x)-vec2(0.,1.); float h=clamp(dot(p,ba)/dot(ba,ba),0.,r); return length(p-ba*h)*sign(p.y*ba.x-p.x*ba.y); }
-vec4 hShapesW(vec2 p, float N, float kind){ /* 愛心／星形（r112）：大、小兩組交錯鋪滿，角落微疊；大小隨觀看角度循環縮放，每顆相位不同 */
-  float cs=HT/N, pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx(p.y))+abs(dFdy(p.y)))*.5+1e-4; vec2 n=floor(p/cs); float best=-1.; vec4 o=vec4(0.,.5,0.,-.04);
-  for(int L=0;L<2;L++) for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ float fl=float(L); vec2 c=n+vec2(float(i),float(j)), cm=mod(c,N);
-    float ph=h21(cm+fl*13.)*.45+(c.x+c.y)/N*2.; float sz=cs*(fl<.5?.46+.36*htri(hAng+ph):.28+.3*htri(hAng+ph+.5)), rot=(h21(cm+5.+fl)-.5)*.5, hollow=step(.5,h21(cm+2.+fl*3.));
-    vec2 q=hrot(p-(c+.5+fl*.5)*cs,rot)/sz; float d=kind<.5?sdHeart(vec2(q.x,-q.y)+vec2(0.,.55)):sdStar5(q,.5,.42); float aa=pw/sz*1.3;
-    float m=hollow>.5?1.-smoothstep(.1-aa,.1+aa,abs(d)):1.-smoothstep(-aa,aa,d); float z=fl*.5+h21(cm+11.+fl)*.5; if(m>.02&&z>best){ best=z; o=vec4(h21(cm+fl)*3.1416+atan(q.y,q.x)*.3,.4+.4*h21(cm+3.+fl),m*.06,mix(-.04,1.,m)); } }
+vec4 hShapesW(vec2 p, float N, float kind){ /* 愛心／星形（r113）：大小、角度、位置全隨機鋪滿；每顆內部是同心環反光，隨觀看角度由外往內／由內往外流動（形狀本身不變） */
+  float cs=HT/N, pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx(p.y))+abs(dFdy(p.y)))*.5+1e-4; vec2 n=floor(p/cs); float best=-1.; vec4 o=vec4(hnzT(p,vec2(160.))*.6,.5,0.,-.05);
+  for(int L=0;L<3;L++) for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ float fl=float(L); vec2 c=n+vec2(float(i),float(j)), cm=mod(c,N)+fl*17.; /* 三層（大、中、小）各自隨機，確保鋪滿 */
+    vec2 ctr=(c+.1+.8*h22(cm))*cs; float sz=cs*(fl<.5?.62+.58*h21(cm+9.):fl<1.5?.42+.35*h21(cm+9.):.25+.22*h21(cm+9.)), rot=h21(cm+5.)*6.2832;
+    vec2 q=hrot(p-ctr,rot)/sz; float d=kind<.5?sdHeart(vec2(q.x,-q.y)+vec2(0.,.55)):sdStar5(q,.5,.42), aa=pw/sz*1.3; if(d>aa) continue;
+    float z=h21(cm+11.); if(z<=best) continue; best=z;
+    float t=clamp(-d/(kind<.5?.45:.22),0.,1.), ph=t*3.2-hAng*1.6+h21(cm+3.)*.3, band=pow(htri(ph),1.4), m=1.-smoothstep(-aa,aa,d), edge=1.-smoothstep(.0,.06+aa,-d);
+    o=vec4(atan(q.y,q.x)+rot,.3+.5*fract(ph*.5),(1.-t)*.04*m,mix(-.05,.1+.9*max(band,edge*.7),m)); }
   return o; }
 /* 雷射圖紋（向量公式、無縫平鋪）：回傳 光柵角度、間距倍率、高度、繞射強度（負值＝不壓暗底色的銀底） */
 /* 點類共用：方格／交錯／隨機三種排列；回傳 (到點中心的向量（格單位）, 格雜湊)。交錯排列的列數取偶數才能無縫 */
@@ -4796,14 +4798,13 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
     for(int L=0;L<2;L++){ float fl=float(L); vec2 c=floor(g-fl*.5), f=g-fl*.5-c-.5, cm=mod(c,N); float sz=fl<.5?.52:.32, rot=0.; vec2 q=hrot(f,rot)/sz;
       float m=sqrt(abs(q.x))+sqrt(abs(q.y)), aa=fwidth(m)*1.2+1e-3, st=1.-smoothstep(1.-aa,1.+aa,m); if(st>best){ best=st; bq=q; bh=h21(cm+fl*7.); } }
     return best>.02?vec4(atan(bq.y,bq.x)*.5+bh*3.1416,.42+.3*bh,0.,.25+.75*best):vec4(0.,.5,0.,-.05); }
-  if(k==29.){ /* 菱形（LB9518，r110）：45° 斜方框，大框在格心、小框在格角，大小交錯、角落互相疊一點；彩虹沿框繞 */
-    float N=16.; vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071/(HT*1.4142/N); float aa=pw*.7071/(HT*1.4142/N)*1.2;
+  if(k==29.){ /* 菱形（LB9518，r113）：45° 大小方塊交錯鋪滿（大在格心、小在格角、角落微疊）；每塊內部是同心方環反光，隨觀看角度由大到小、由小到大流動 */
+    float N=16.; vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071/(HT*1.4142/N); float aa=pw*.7071/(HT*1.4142/N)*1.2; float lb=.36*hpv(hp1,1.), ls=.2*hpv(hp2,1.), lw=hpv(hp3,1.);
     vec2 c=floor(q), f=fract(q)-.5, c2=floor(q+.5), f2=fract(q+.5)-.5;
-    float lb=hpv(hp1,1.), ls=hpv(hp2,1.), lw=hpv(hp3,1.); float hb0=h21(mod(c,N*.5)), hs0=h21(mod(c2,N*.5)+7.); vec2 d1=abs(f)-vec2(.29*lb*(.62+.5*htri(hAng+hb0*.35+(c.x+c.y)/N))); /* 大小隨觀看角度循環縮放 */ float s1=length(max(d1,0.))+min(max(d1.x,d1.y),0.)-.05; vec2 d2=abs(f2)-vec2(.19*ls*(.55+.75*htri(hAng+.5+hs0*.35+(c2.x+c2.y)/N))); float s2=length(max(d2,0.))+min(max(d2.x,d2.y),0.)-.03;
-    float fb=1.-smoothstep(.04*lw-aa,.04*lw+aa,abs(s1)), fs=(1.-smoothstep(.034*lw-aa,.034*lw+aa,abs(s2)))*.9; float hb=h21(mod(c,N*.5)), hs=h21(mod(c2,N*.5)+7.);
-    if(fb>=fs&&fb>.05) return vec4(atan(f.y,f.x)*.5+hb*1.2,.42+.22*hb,fb*.015,.3+.7*fb);
-    if(fs>.05) return vec4(atan(f2.y,f2.x)*.5+hs*1.2+1.,.5+.2*hs,fs*.012,.3+.7*fs);
-    return vec4(hnzT(p,vec2(120.))*.5,.5,0.,-.07); }
+    vec2 d1=abs(f)-vec2(lb-.04); float s1=length(max(d1,0.))+min(max(d1.x,d1.y),0.)-.04; vec2 d2=abs(f2)-vec2(ls-.03); float s2=length(max(d2,0.))+min(max(d2.x,d2.y),0.)-.03;
+    float sm=s2<aa?1.:0.; vec2 ff=sm>.5?f2:f; float sd=sm>.5?s2:s1, hs=sm>.5?ls:lb; if(sd>aa) return vec4(hnzT(p,vec2(120.))*.5,.5,0.,-.07);
+    float hc=h21(mod(sm>.5?c2:c,N*.5)+sm*7.), t=clamp(-sd/hs,0.,1.), ph=t*3.-hAng*1.6+sm*.5+hc*.15, band=pow(htri(ph),1.6), m=1.-smoothstep(-aa,aa,sd), edge=1.-smoothstep(0.,.035*lw+aa,-sd);
+    return vec4(atan(ff.y,ff.x)*.5+.785+hc,.38+.38*fract(ph*.5),(1.-t)*.03*m,mix(-.07,.18+.82*max(band,edge*.8),m)); }
   if(k==30.) return vec4(hnzT(p,vec2(700.,500.))*1.4,.5+.28*hnzT(p+vec2(17.),vec2(600.)),0.,-.75);                       /* 閃銀：大片柔和彩虹暈染、銀底 */
   return vec4(0.,.5,0.,1.); }
 vec4 holoPat(float id, vec2 uv){ vec2 p=vec2(uv.x*holoAR,1.-uv.y)/max(holoAR,1.)*1000.; if(hRot!=0.){ float cr=cos(hRot), sr=sin(hRot); p=vec2(500.)+mat2(cr,sr,-sr,cr)*(p-vec2(500.)); } /* 圖紋旋轉 */ return holoPatP(floor(id+.5),p); }
