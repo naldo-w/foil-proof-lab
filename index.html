@@ -1845,6 +1845,17 @@ html[data-ui="dark"] .modal .box .presets button.on{background:rgba(255,255,255,
 #st3insp .si-h.si-hl+.si-tri.si-hl{border-radius:0 0 6px 6px;margin-top:0}
 #st3insp .si-tri.si-hl{padding:4px 4px 4px 8px}
 #st3insp .si-r.si-hl{padding-left:8px}
+
+/* r107 ─ 左側清單：單張卡片 */
+#sceneOutline details.so-cards{border:0!important;margin:0!important;padding:0!important}
+#sceneOutline details.so-cards>summary{list-style:none;cursor:default;padding-left:20px!important;min-height:30px!important;font-size:12px!important;color:var(--fg2,rgba(127,127,127,.9))!important;background:none!important}
+#sceneOutline details.so-cards>summary::-webkit-details-marker{display:none}
+#sceneOutline details.so-cards>summary::before{content:"";width:8px;height:8px;flex:none;margin-right:-2px;background:currentColor;opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3 1.5 7.5 5 3 8.5z'/%3E%3C/svg%3E") center/8px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3 1.5 7.5 5 3 8.5z'/%3E%3C/svg%3E") center/8px no-repeat;transition:transform .15s}
+#sceneOutline details.so-cards[open]>summary::before{transform:rotate(90deg)}
+#sceneOutline details.so-cards>summary em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;opacity:.55;font-size:11px}
+#sceneOutline .so-card{padding-left:44px!important;min-height:26px}
+#sceneOutline .so-card.on .so-dot{background:#fff}
+#sceneOutline .so-card .so-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:auto}
 </style>
 <div class="app">
   <header class="topbar">
@@ -4678,7 +4689,7 @@ async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(a
   { const ray=new THREE.Raycaster(), m=new THREE.Vector2(); let d=null; R.domElement.addEventListener('pointerdown',e=>{ if(e.button===0) d=[e.clientX,e.clientY]; });
     R.domElement.addEventListener('pointerup',e=>{ if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>4||tc.dragging) return; d=null; const r=R.domElement.getBoundingClientRect(); m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(m,ST3.cam);
       const pg=ST3.pathG&&ST3.pathG.visible?ray.intersectObjects([ST3.pathG.userData.A,ST3.pathG.userData.B,...(ST3.pathG.userData.O.visible?[ST3.pathG.userData.O]:[])],false):[]; if(pg.length){ st3PathPick(pg[0].object); return; }
-      const h=ray.intersectObjects([grab,panel,...(ST3.camBody?[ST3.camBody]:[]),...(ST3.cards||[])],false); if(h.length){ const o=h[0].object; const k=o===grab?'key':o===panel?'refl':o===ST3.camBody?'camera':null; if(k){ try{ SOBJ_SEL=k; renderOutliner(); applySceneObj(); }catch(e){ st3Select(k); } } else if(ST3.cards&&ST3.cards.includes(o)){ ST3E.cardI=ST3.cards.indexOf(o); ST3E.sel='card'; tc.attach(o); st3Inspector(); try{ st3PathGuide(); }catch(e){} } else tc.attach(o); } }); }
+      const h=ray.intersectObjects([grab,panel,...(ST3.camBody?[ST3.camBody]:[]),...(ST3.cards||[])],false); if(h.length){ const o=h[0].object; const k=o===grab?'key':o===panel?'refl':o===ST3.camBody?'camera':null; if(k){ try{ SOBJ_SEL=k; renderOutliner(); applySceneObj(); }catch(e){ st3Select(k); } } else if(ST3.cards&&ST3.cards.includes(o)){ ST3E.cardI=ST3.cards.indexOf(o); ST3E.sel='card'; tc.attach(o); st3Inspector(); try{ st3PathGuide(); renderOutliner(); }catch(e){} } else tc.attach(o); } }); }
   const resize=()=>{ const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return; R.setSize(w,h); const e=ST3.edit||ST3.cam; e.aspect=w/h; e.updateProjectionMatrix(); try{ st3FitShot(); }catch(x){} }; new ResizeObserver(resize).observe(host);
   Object.assign(ST3,{env:scene,THREE,SVGLoader,R,scene,cam,orbit,lamp,reflG,refl,key,sh,amb,tc,target,host,cards:[]});
   { const t=new THREE.Object3D(); t.position.set(0,0,.5); reflG.add(t); ST3.reflT=t; } /* 反光板不對準目標時：光照向板子正面 */
@@ -4724,11 +4735,11 @@ vec4 hShapesW(vec2 p, float N, float kind){ float cs=HT/N, pw=(abs(dFdx(p.x))+ab
 vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx(p.y))+abs(dFdy(p.y)))*.5+1e-4; /* 反鋸齒寬度用位置微分：格子交界不會出現直線 */
   if(k==1.||k==25.) return vec4(hnzT(p,vec2(420.))*.9,.5+.22*hnzT(p+vec2(37.,91.),vec2(300.)),0.,1.);                       /* 01 彩虹／透明 */
   if(k==2.){ float N=14., cs=HT/N; vec2 c=floor(p/cs), f=fract(p/cs)-.5, cm=mod(c,N); float tri=step(0.,f.x-f.y)+2.*step(0.,f.x+f.y); float lit=mod(tri+mod(c.x+c.y,2.),2.); /* 05 風車 */
-    return vec4(tri*1.5708+h21(cm)*.6,.45+.3*h21(cm+tri),0.,.5+.5*lit); }
+    return vec4(tri*1.5708+h21(cm)*.6,.48+.18*h21(cm+tri),0.,.7+.3*lit); } /* r107：降低明暗與色相跳動 */
   if(k==3.){ vec2 cp; vec4 v=hvorW(p/(HT/4.),4.,cp); float sec=floor((atan(cp.y,cp.x)+3.1416)/2.0944); return vec4(h21(vec2(v.x,sec))*3.1416,.35+.25*h21(vec2(sec,v.y)),-length(cp)*.35,.35+.65*h21(vec2(v.y,sec+1.))); } /* 07 碎石 */
   if(k==4.){ vec2 cp; vec4 v=hvorW(p/(HT/43.),43.,cp); float dd=length(cp), r=.22+.12*v.y, aa=pw/(HT/43.), disc=1.-smoothstep(r-aa,r+aa,dd); return vec4(v.x*3.1416,.4+.45*v.y,disc*.05,.08+.92*disc); } /* 10 圓點 */
   if(k==5.||k==8.){ float R=k==5.?10.:24.; vec2 q=vec2((k==5.?2.:3.)*p.x+p.y,p.y)/(HT/R); vec2 cp; vec4 v=hvorW(q,R,cp); /* 11 碎玻璃／17 碎鑽：整數斜切晶格，仍可無縫 */
-    float gap=smoothstep(0.,.05,v.z); float dark=step(k==5.?.75:.7,v.y); return vec4(v.x*3.1416,.45+v.y*.5,dot((v.xy-.5),-cp)*.3,.45+.55*gap*(1.-dark*.6)); }
+    float gap=smoothstep(0.,.05,v.z); float dark=step(k==5.?.75:.7,v.y); return vec4(v.x*3.1416,.47+v.y*.3,dot((v.xy-.5),-cp)*.3,.62+.38*gap*(1.-dark*.3)); }
   if(k==6.){ float N=167.; vec2 c=mod(floor(p/(HT/N)),N); float lit=step(.42,h21(c)); return vec4(h21(c+1.)*3.1416+hnzT(p,vec2(250.))*.8,.45+.4*h21(c+2.),0.,.1+.9*lit); } /* 13 沙點 */
   if(k==7.){ vec2 cp; vec4 v=hvorW(p/(HT/27.),27.,cp); float dd=length(cp), r=.35+.15*v.y, aa=pw/(HT/27.)*1.2, ring=(1.-smoothstep(r-aa,r+aa,dd))*smoothstep(r*.45-aa,r*.45+aa,dd); return vec4(v.x*3.1416,.4+.4*v.y,ring*.05,.35+.65*ring); } /* 15 圓圈圈 */
   if(k==9.){ float N=40., cs=HT/N, iy=floor(p.y/cs), ox=mod(iy,2.)*cs*.5; vec2 o=vec2(floor((p.x-ox)/cs)*cs+cs*.5+ox,(iy+.5)*cs); float dd=length(p-o), aa=pw, disc=1.-smoothstep(cs*.3-aa,cs*.3+aa,dd); /* 62 珍珠 */
@@ -4739,12 +4750,16 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
   if(k==14.) return hShapesW(p,14.,0.);                                                                                   /* 愛心 */
   if(k==15.) return hShapesW(p,14.,1.);                                                                                   /* 星形 */
   if(k==16.){ vec2 cp, cp2; vec4 v=hvorW(p/(HT/25.),25.,cp), v2=hvorW(vec2(p.x+p.y,p.y-p.x)/(HT/40.),40.,cp2); float lit=step(.38,v.y)*step(.25,v2.y)*smoothstep(0.,.08,min(v.z,v2.z)*1.5); /* 馬賽克 */
-    return vec4((v.x+v2.x)*1.5708+hnzT(p,vec2(300.)),.4+.4*v2.y,0.,.45+.55*lit); }
+    return vec4((v.x+v2.x)*1.5708+hnzT(p,vec2(300.)),.45+.25*v2.y,0.,.65+.35*lit); }
   if(k==17.){ float r=hW(vec2(floor(p.y/(HT/333.)),3.),333.); return vec4(0.,.38+.3*r+.08*sin(p.x/HT*6.2832*2.+r*9.),(r-.5)*.05,1.); } /* 髮絲紋 */
   if(k==18.){ float r=hW(vec2(floor(p.y/(HT/500.)),5.),500.); return vec4(1.5708,.5,(r-.5)*.04,-.1); }                       /* 拉絲銀 */
-  if(k==19.){ float best=0., ang=0.; for(int i=0;i<10;i++){ float fi=float(i); vec2 v=vec2(floor(h21(vec2(fi,11.))*6.)+1.,floor(h21(vec2(fi,12.))*9.)-4.); if(abs(v.y)<.5) v.y=1.; /* 電音（LB9513）：多方向極細刮痕，成片出現 */
-      float m=3.+floor(h21(vec2(fi,13.))*5.), l=hline(dot(p,v)/HT*m*6.,.012); float pt9=smoothstep(.15,.55,.5+.5*hnzT(p+vec2(fi*37.,fi*91.),vec2(120.+fi*13.)));
-      l*=pt9; if(l>best){ best=l; ang=atan(v.y,v.x)+1.5708; } } return vec4(ang,.5,0.,best>.05?.3+.7*best:-.04); }
+  if(k==19.){ /* 電音（LB9513，r107 重做）：隨機方向的細長刮痕線段，互相交錯；線段跨格用 3×3 鄰格檢查，格子雜湊取模 → 無縫 */
+    float N=6., cs=HT/N; vec2 c=floor(p/cs); float best=0., ang=0., w=max(pw*.75,cs*.0035);
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 cc=c+vec2(float(i),float(j)), cm=mod(cc,N);
+      for(int sI=0;sI<9;sI++){ float fs=float(sI); vec2 a=(cc+vec2(h21(cm+vec2(fs*3.1,1.7)),h21(cm+vec2(fs*5.3,9.2))))*cs; float th=h21(cm+vec2(fs*7.7,4.4))*3.1416, L=cs*(.6+1.3*h21(cm+vec2(fs*2.2,8.8)));
+        vec2 d=vec2(cos(th),sin(th)), pa=p-a; float t=clamp(dot(pa,d),-L*.5,L*.5), dist=length(pa-d*t); float l=(1.-smoothstep(w*.5,w*1.6,dist))*(1.-smoothstep(L*.32,L*.5,abs(dot(pa,d))));
+        if(l>best){ best=l; ang=th+1.5708; } } }
+    return vec4(ang,.4+.3*h21(mod(c,N)+.5),0.,best>.3?.3+.7*best:-.05); }
   if(k==20.){ float th=.9+.6*sin(p.x/HT*6.2832)+.35*hnzT(p,vec2(150.)); float w=p.y+25.*hnzT(p,vec2(120.,80.))+40.*sin(p.x/HT*6.2832); float f=hW(vec2(floor(w/(HT/270.)),7.),270.); return vec4(th,.35+.3*f,(f-.5)*.04,.35+.65*f); } /* 羽絲紋 */
   if(k==21.){ float q=(p.x+p.y)/HT*6.2832*2.+1.4*hnzT(p,vec2(60.,200.)); return vec4(sin(q)*1.2+.4,.5+.36*sin(q*1.+hnzT(p,vec2(90.))),0.,1.); } /* 火焰紋 */
   if(k==22.) return vec4(hnzT(p,vec2(70.,55.))*2.2,.5+.32*hnzT(p+vec2(23.,7.),vec2(110.,90.)),0.,1.);                    /* 浮油 */
@@ -4759,9 +4774,11 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
     return vec4(o.xyz,o.w>.05?.25+.75*o.w:-.04); }
   if(k==28.){ float N=64.; vec2 c=floor(p/(HT/N)), cm=mod(c,N), f=fract(p/(HT/N))-.5; float lit=step(.8,h21(cm)), dd=length(f), aa=pw/(HT/N), disc=(1.-smoothstep(.4-aa,.4+aa,dd))*lit; /* 閃星：疏落亮點 */
     return disc>.02?vec4(h21(cm+1.)*3.1416,.45+.4*h21(cm+2.),0.,.2+.8*disc):vec4(0.,.5,0.,-.04); }
-  if(k==29.){ float N=10.; vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071/(HT*1.4142/N); vec2 c=floor(q), f=fract(q)-.5; float m=max(abs(f.x),abs(f.y)), aa=pw*.7071/(HT*1.4142/N)*1.5; /* 菱形（LB9518）：斜 45° 方框格，外框＋內框 */
-    float fr=(1.-smoothstep(.45-aa,.45+aa,m))*smoothstep(.38-aa,.38+aa,m), fr2=(1.-smoothstep(.24-aa,.24+aa,m))*smoothstep(.19-aa,.19+aa,m), mm=max(fr,fr2);
-    return vec4(.785+step(.5,h21(mod(c,N)))*1.5708,.45+.25*hW(c,N),0.,mm>.05?.3+.7*mm:-.06); }
+  if(k==29.){ /* 菱形（LB9518，r107 重做）：45° 密排圓角方框，框線為主、框內淡彩、框間銀底；彩虹沿框繞一圈 */
+    float N=18.; vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071/(HT*1.4142/N); vec2 c=floor(q), f=fract(q)-.5; float aa=pw*.7071/(HT*1.4142/N)*1.5;
+    vec2 dq=abs(f)-vec2(.27); float sd=length(max(dq,0.))+min(max(dq.x,dq.y),0.)-.12; float fr=1.-smoothstep(.05-aa,.05+aa,abs(sd)), in2=1.-smoothstep(-aa,aa,sd);
+    float hc=h21(mod(c,N*.5)); if(fr>.03) return vec4(atan(f.y,f.x)+.785,.45+.2*hc,fr*.02,.35+.65*fr);
+    return in2>.5?vec4(atan(f.y,f.x)*.5+.785+hc*1.5708,.48,0.,.55):vec4(0.,.5,0.,-.06); }
   if(k==30.) return vec4(hnzT(p,vec2(700.,500.))*1.4,.5+.28*hnzT(p+vec2(17.),vec2(600.)),0.,-.75);                       /* 閃銀：大片柔和彩虹暈染、銀底 */
   return vec4(0.,.5,0.,1.); }
 vec4 holoPat(float id, vec2 uv){ vec2 p=vec2(uv.x*holoAR,1.-uv.y)/max(holoAR,1.)*1000.; return holoPatP(floor(id+.5),p); }
@@ -4889,7 +4906,7 @@ function stFloat(c,prev){ if(!prev.length) return; const T=ST3.THREE, y0=c.posit
   const clash=()=>{ c.updateMatrix(); const ec=edges(c); for(const o of prev){ o.updateMatrix(); const pad=(t+o.userData.dim.t)/2+.0002; if(ec.some(s=>hitOBB(s,o,pad))||edges(o).some(s=>hitOBB(s,c,pad))) return true; } return false; };
   const minY=()=>{ let m=1e9; for(const [a] of edges(c)) m=Math.min(m,a.y); return m; };
   for(let n=0;n<400;n++){ const dy=(n%2?1:-1)*Math.ceil(n/2)*step; c.position.y=y0+dy; c.updateMatrix(); if(minY()<.004) continue; if(!clash()) return; } c.position.y=y0; }
-function stPlaceCards(){ stPlaceCards0(); try{ st3PathGuide(); }catch(e){ console.warn('[foil-proof] 路徑標記',e); } }
+function stPlaceCards(){ stPlaceCards0(); try{ st3PathGuide(); }catch(e){ console.warn('[foil-proof] 路徑標記',e); } try{ if(document.body.classList.contains('scene-ui')) renderOutliner(); }catch(e){} }
 function stPlaceCards0(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9,maxY=0; stStackReset();
   st.cards.forEach((c,i)=>{ const sl=c.userData.slot, t=c.userData.dim.t, h=c.userData.dim.h, x=(sl.x-C.W/2)*k, z=(sl.y-C.H/2)*k, lift=(sl.z||0)*k;
     if(ST3P.pose==='stand'){ const rb=sl.rB||0; /* 立在地上：扇形方位角只取 15%（大致朝前），其餘旋轉（統一、逐張遞增、隨機）與高度照指定值；最低點貼地 */
@@ -4900,7 +4917,10 @@ function stPlaceCards0(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; 
     if(ST3P.pose==='stand'&&sl.side==='back') c.rotation.z+=Math.PI;
     minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);maxY=Math.max(maxY,c.position.y); });
   /* 單張微調（第幾張的位移／旋轉差值）：重排後照樣套用 */
-  { const O=C.cardOff||{}, T=st.THREE; st.cards.forEach((c,i)=>{ c.userData.bp=c.position.clone(); c.userData.br=[c.rotation.x,c.rotation.y,c.rotation.z]; const o=O[i]; if(!o) return; if(o.p) c.position.add(new T.Vector3(...o.p)); if(o.r) c.rotation.set(c.rotation.x+o.r[0]*D,c.rotation.y+o.r[1]*D,c.rotation.z+o.r[2]*D,'YXZ'); }); }
+  { const O=C.cardOff||{}, T=st.THREE, cnt={}; /* 以「檔案＋該檔第幾張」辨識卡片：改張數、勾選其他檔案時，調整仍跟著同一張 */
+    st.cardKeys=st.cards.map(c=>{ const d=(c.userData.slot&&c.userData.slot.doc)||S.docId; cnt[d]=(cnt[d]||0)+1; return d+'#'+cnt[d]; });
+    Object.keys(O).forEach(k=>{ if(/^\d+$/.test(k)){ const nk=st.cardKeys[+k]; if(nk&&!O[nk]) O[nk]=O[k]; delete O[k]; } }); /* 舊版以序號記錄 → 轉換 */
+    st.cards.forEach((c,i)=>{ c.userData.bp=c.position.clone(); c.userData.br=[c.rotation.x,c.rotation.y,c.rotation.z]; const o=O[st.cardKeys[i]]; if(!o) return; if(o.p) c.position.add(new T.Vector3(...o.p)); if(o.r) c.rotation.set(c.rotation.x+o.r[0]*D,c.rotation.y+o.r[1]*D,c.rotation.z+o.r[2]*D,'YXZ'); }); }
   st.cards.forEach(c=>{ c.userData.q0=c.quaternion.clone(); c.userData.p0=c.position.clone(); }); if(st._fyA) st._fyA=-1; /* 翻面動畫的基準姿勢 */
   if(!st.cards.length){ minX=maxX=minZ=maxZ=0; }
   { const h=st.cards.reduce((m,c)=>Math.max(m,c.userData.dim.h),0); const mz=minZ-h/2, R=Math.max(maxX-minX,maxZ-minZ)/2+h; if(st.bg&&(Math.abs((st.cardMinZ??0)-mz)>.02||Math.abs((st.cardR||0)-R)>.05)){ st.cardMinZ=mz; st.cardR=R; stBuildSet(); } else { st.cardMinZ=mz; st.cardR=R; } }
@@ -5103,7 +5123,7 @@ function st3PathRot(o){ const st=ST3, C=S.scene, key=o.userData.pathKey, fan=C.l
   clearTimeout(st._pgT); st._pgT=setTimeout(()=>sceneChanged(true),90); }
 function st3CardOffSave(c){ const st=ST3, C=S.scene, i=st.cards.indexOf(c); if(i<0||!c.userData.bp) return; const D=180/Math.PI, b=c.userData.bp, br=c.userData.br, r1=x=>Math.round(x*1e4)/1e4;
   const p=[c.position.x-b.x,c.position.y-b.y,c.position.z-b.z].map(r1), r=[c.rotation.x-br[0],c.rotation.y-br[1],c.rotation.z-br[2]].map(v=>Math.round(v*D*10)/10);
-  C.cardOff=C.cardOff||{}; if(p.every(v=>!v)&&r.every(v=>!v)) delete C.cardOff[i]; else C.cardOff[i]={p,r}; c.userData.q0=c.quaternion.clone(); c.userData.p0=c.position.clone(); try{ ST3_POKE(); }catch(e){} saveSoon(); }
+  C.cardOff=C.cardOff||{}; const key=(st.cardKeys&&st.cardKeys[i])||String(i), had=!!C.cardOff[key]; if(p.every(v=>!v)&&r.every(v=>!v)) delete C.cardOff[key]; else C.cardOff[key]={p,r}; if(had!==!!C.cardOff[key]) try{ renderOutliner(); }catch(e){} c.userData.q0=c.quaternion.clone(); c.userData.p0=c.position.clone(); try{ ST3_POKE(); }catch(e){} saveSoon(); }
 /* 檢查器：選中起點／終點／圓心時，對應的數值列加上醒目標示 */
 function st3InspHL(){ const box=document.getElementById('st3insp'); if(!box) return; box.querySelectorAll('.si-hl').forEach(e=>e.classList.remove('si-hl'));
   const st=ST3, o=st&&st.tc&&st.tc.object, k=o&&o.userData.pathKey; if(!k||ST3E.sel!=='cards') return; const fan=S.scene.layout==='fan', rot=st.tc.mode==='rotate';
@@ -5205,7 +5225,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
   if(sel==='card'){ const c=(st.cards||[])[ST3E.cardI]; if(!c||!c.userData.bp) return [{h:'卡片',f:[{l:'',t:'btn',txt:'選取主體',s:()=>st3Select('cards')}]}];
     const cp=(i)=>({l:'XYZ'[i],u:'cm',live:1,g:()=>CM(c.position.getComponent(i)),s:v=>{ c.position.setComponent(i,FROM_CM(v)); st3CardOffSave(c); }});
     const cr=(i)=>({l:'XYZ'[i],u:'°',live:1,g:()=>DEG([c.rotation.x,c.rotation.y,c.rotation.z][i]),s:v=>{ c.rotation[['x','y','z'][i]]=RAD(v); st3CardOffSave(c); }});
-    return [{h:'位置',f:[0,1,2].map(cp)},{h:'旋轉',f:[0,1,2].map(cr)},{h:'',f:[{l:'',t:'btn',txt:'還原這張',s:()=>{ const O=C.cardOff||{}; delete O[ST3E.cardI]; stPlaceCards(); st3Inspector(); saveSoon(); }}]}]; }
+    return [{h:'位置',f:[0,1,2].map(cp)},{h:'旋轉',f:[0,1,2].map(cr)},{h:'',f:[{l:'',t:'btn',txt:'還原這張',s:()=>{ const O=C.cardOff||{}; delete O[(st.cardKeys||[])[ST3E.cardI]]; stPlaceCards(); st3Inspector(); try{ renderOutliner(); }catch(e){} saveSoon(); }}]}]; }
   if(sel==='amb') return [{h:'環境光',f:[{l:'強度',u:'×',rg:[0,1,.01,'lum'],g:()=>(C.ambK??.15).toFixed(2),s:v=>{ C.ambK=+v; sync(); }},{l:'色溫',u:'K',rg:[2000,10000,100,'kelvin'],g:()=>C.ambKelvin??6500,s:v=>{ C.ambKelvin=+v; sync(); }}]}];
   return null;
   function sync(){ stLightFromScene(); try{ syncSceneValues(); }catch(e){} saveSoon(); } }
@@ -5280,7 +5300,7 @@ function st3CamThumbs(now){ clearTimeout(_camT); _camT=setTimeout(async()=>{ con
   try{ const C=S.scene, L=st3Cams(); st3CamSave(); const out=[];
     for(let i=0;i<L.length;i++){ const [a,b]=camWH(L[i]); out[i]=await st3Render(Math.min(1,112/Math.max(a,b)),i===C.camI?null:L[i]); } st._thumbs=out; st3CamBar(); }
   catch(e){ console.warn('[foil-proof] 相機縮圖',e); } finally{ _camBusy=false; if(_camAgain) st3CamThumbs(); } }, now?60:900); }
-function st3Select(k){ ST3E.sel=k; const st=ST3; if(!st||!st.tc) return; st.tc.showX=st.tc.showY=st.tc.showZ=true; const o={camera:st.shot,key:st.lamp,lights:st.lamp,refl:st.reflG,cards:st.grp}[k]; if(o&&ST3E.view==='edit') st.tc.attach(o); else st.tc.detach(); st3Inspector(); try{ st3PathGuide(); }catch(e){} }
+function st3Select(k){ ST3E.sel=k; const st=ST3; if(!st||!st.tc) return; st.tc.showX=st.tc.showY=st.tc.showZ=true; const o={camera:st.shot,key:st.lamp,lights:st.lamp,refl:st.reflG,cards:st.grp,card:(st.cards||[])[ST3E.cardI]}[k]; if(o&&ST3E.view==='edit') st.tc.attach(o); else st.tc.detach(); st3Inspector(); try{ st3PathGuide(); }catch(e){} }
 
 /* ===== 卡片模式 WebGL 質感預覽 =====
    與 3D 攝影棚共用材質（studioMat）：燙箔金屬、雷射繞射、UV 亮油、壓凸凹、凸版。
@@ -5377,17 +5397,25 @@ const SOBJ=[
  {k:'output',label:'輸出',secs:['size','shots'],icon:'<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><path d="M8 6v4M6 8.5 8 10.5l2-2"/>'}];
 let SOBJ_SEL='cards';
 function sceneIcon(i){ return `<svg class="sfi" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${i}</svg>`; }
+/* 左側清單：主體底下列出每張卡（可收合）；有單張調整的卡片名稱後面加圓點 */
+function soCards(){ const st=window.ST3; if(!st||!st.on||!st.cards||!st.cards.length) return ''; const n=st.cards.length, open=window.__soCardsOpen??(n<=12), O=S.scene.cardOff||{}, keys=st.cardKeys||[];
+  const selI=ST3E.sel==='card'?ST3E.cardI:-1;
+  let h=`<details class="so-cards"${open?' open':''}><summary class="so-row so-sub">${sceneIcon('<rect x="3.5" y="2.5" width="9" height="11" rx="1"/>')}<span>卡片</span><em>${n}</em></summary>`;
+  for(let i=0;i<n;i++) h+=`<div class="so-row so-sub so-card${i===selI?' on':''}" data-k="cards" data-card="${i}"><span>卡片 ${i+1}</span>${O[keys[i]]?'<b class="so-dot" aria-label="已調整"></b>':''}</div>`;
+  return h+'</details>'; }
 function renderOutliner(){ const lp=$('#leftPanel'), rp=document.querySelector('aside.panel:not(.lpanel)'); let o=$('#sceneOutline'); if(!o){ o=document.createElement('div'); o.id='sceneOutline'; }
   if(lp){ if(o.parentNode!==lp) lp.appendChild(o); } else if(rp){ const top=rp.querySelector('.rp-top'); if(o.parentNode!==rp||o.previousSibling!==top) rp.insertBefore(o,top?top.nextSibling:rp.firstChild); }
   o.classList.toggle('so-compact',!lp); const cams=(window.ST3&&ST3.on)?st3Cams():[];
   const docs=(S.docs||[]).filter(d=>!d.backOf);
-  o.innerHTML=`<div class="so-head">場景</div>`+SOBJ.map(it=>`<div class="so-row${it.k===SOBJ_SEL?' on':''}" data-k="${it.k}">${sceneIcon(it.icon)}<span>${it.label}</span></div>`+
-    (it.k==='cards'?docs.map(d=>`<div class="so-row so-sub" data-k="cards" data-doc="${d.id}"><i class="so-t" style="background-image:${docThumb(d)}"></i><span>${esc(d.name||'SVG')}</span></div>`).join(''):'')+
+  o.innerHTML=`<div class="so-head">場景</div>`+SOBJ.map(it=>`<div class="so-row${it.k===SOBJ_SEL&&!(it.k==='cards'&&window.ST3E&&ST3E.sel==='card')?' on':''}" data-k="${it.k}">${sceneIcon(it.icon)}<span>${it.label}</span></div>`+
+    (it.k==='cards'?docs.map(d=>`<div class="so-row so-sub" data-k="cards" data-doc="${d.id}"><i class="so-t" style="background-image:${docThumb(d)}"></i><span>${esc(d.name||'SVG')}</span></div>`).join('')+soCards():'')+
     (it.k==='camera'&&cams.length?cams.map((c,i)=>`<div class="so-row so-sub so-cam${i===S.scene.camI?' on-cam':''}" data-k="camera" data-cam="${i}">${sceneIcon('<circle cx="8" cy="8" r="'+(i===S.scene.camI?3:2)+'"/>')}<span>${esc(c.name)}</span></div>`).join(''):'')+
     
     (it.kids?it.kids.map(c=>`<div class="so-row so-sub so-kid${c.k===SOBJ_SEL?' on':''}" data-k="${c.k}">${sceneIcon(c.icon)}<span>${c.label}</span></div>`).join(''):'')).join('');
   o.querySelectorAll('.so-sub[data-doc]').forEach(r=>docThumbLive(r.querySelector('.so-t'),r.dataset.doc));
-  o.querySelectorAll('.so-row').forEach(r=>r.onclick=()=>{ SOBJ_SEL=r.dataset.k; if(r.dataset.cam) st3CamUse(+r.dataset.cam,false); if(r.dataset.shot){ const x=S.shots[+r.dataset.shot]; if(x){ applyShot(x); sceneChanged(true,true); toast(`已套用鏡頭「${x.name}」`); } } renderOutliner(); applySceneObj(); }); }
+  { const dc=o.querySelector('details.so-cards'); if(dc) dc.addEventListener('toggle',()=>{ window.__soCardsOpen=dc.open; }); }
+  o.querySelectorAll('.so-row[data-card]').forEach(r=>r.onclick=e=>{ e.stopPropagation(); SOBJ_SEL='cards'; ST3E.cardI=+r.dataset.card; try{ st3Select('card'); }catch(x){} renderOutliner(); });
+  o.querySelectorAll('.so-row:not([data-card]):not(summary)').forEach(r=>r.onclick=()=>{ SOBJ_SEL=r.dataset.k; try{ if(window.ST3E) ST3E.sel=r.dataset.k; }catch(x){} if(r.dataset.cam) st3CamUse(+r.dataset.cam,false); if(r.dataset.shot){ const x=S.shots[+r.dataset.shot]; if(x){ applyShot(x); sceneChanged(true,true); toast(`已套用鏡頭「${x.name}」`); } } renderOutliner(); applySceneObj(); }); }
 function applySceneObj(){ try{ if(window.ST3&&ST3.shot) st3Select(SOBJ_SEL); }catch(e){} ['#sFixture','#sReflKind','#sReflK','#sReflSize','#sAmbK','#sAmbKelvin'].forEach(id=>{ const el=$(id), row=el&&el.closest('.row'), lm=row&&row.closest('details.lmore'); if(lm){ lm.parentNode.insertBefore(row,lm); } }); { const fx=$('#sFixture')?.closest('.row'), sec=fx&&fx.closest('.sec'), first=sec&&sec.querySelector(':scope>.row'); if(fx&&first&&first!==fx) sec.insertBefore(fx,first); }
   const all=SOBJ.flatMap(x=>[x,...(x.kids||[])]); const it=all.find(x=>x.k===SOBJ_SEL)||SOBJ[0]; const rp=document.querySelector('aside.panel:not(.lpanel)');
   rp.querySelectorAll('.tabpane[data-scene-pane]').forEach(pn=>{ let any=false; pn.querySelectorAll(':scope>.sec').forEach(sc=>{ const on=it.secs.includes(sc.dataset.sec); sc.style.display=on?'':'none'; any=any||on; }); pn.classList.toggle('so-show',any); }); }
