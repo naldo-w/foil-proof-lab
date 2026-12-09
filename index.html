@@ -5155,7 +5155,12 @@ window.st3BgLive=function(){ const st=ST3, C=S.scene; if(!st.bg) return; const k
   st.bg.traverse(o=>{ if(o.isMesh){ o.material.color.copy(col); o.material.roughness=gl; o.material.needsUpdate=true; } }); st.scene.background=col.clone().multiplyScalar(.45); };
 function st3View(v){ const st=ST3; ST3E.view=v; const shot=v==='shot'; st.cam=shot?st.shot:st.edit; st.orbit.object=st.cam; st.tc.camera=st.cam;
   st.camHelper.visible=!shot; st.camBody.visible=!shot; try{ st3SelHUD(); }catch(e){} if(st.grid) st.grid.visible=!shot; (st.tc.getHelper?st.tc.getHelper():st.tc).visible=!shot; ST3E.labels.forEach(o=>o.visible=!shot); try{ st3PathGuide(); }catch(e){} if(!shot&&!st._edPlaced&&st.cards&&st.cards.length){ st._edPlaced=true; st3FrameAll(); }
-  st.orbit.target.copy(shot&&!S.scene.cam3d&&st._autoT?st._autoT:st.target.position); st.edit.aspect=st.host.clientWidth/st.host.clientHeight; st.edit.updateProjectionMatrix(); st3FitShot(); st.orbit.update(); st3ExpBtn();
+  const C3=S.scene.cam3d; let keepQ=null;
+  if(shot&&C3){ /* r125：切回鏡頭視角時保留手動擺好的角度——環繞中心改用鏡頭自己的對準點，更新後還原原本的旋轉（含滾轉），不再被強制對準場景中心 */
+    stCamFromScene(); const T=st.THREE, f=new T.Vector3(0,0,-1).applyQuaternion(st.shot.quaternion), d=C3.t?st.shot.position.distanceTo(new T.Vector3().fromArray(C3.t)):st.shot.position.distanceTo(st.target.position);
+    st.orbit.target.copy(st.shot.position).addScaledVector(f,Math.max(.01,d)); keepQ=st.shot.quaternion.clone(); }
+  else st.orbit.target.copy(shot&&!C3&&st._autoT?st._autoT:st.target.position);
+  st.edit.aspect=st.host.clientWidth/st.host.clientHeight; st.edit.updateProjectionMatrix(); st3FitShot(); st.orbit.update(); if(keepQ) st.shot.quaternion.copy(keepQ); st3ExpBtn();
   document.querySelectorAll('#st3view button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 /* 拍攝鏡頭：有手動擺過（cam3d）就用；否則依場景俯角／方位自動取景 */
 function stCamFromScene(){ const st=ST3, C=S.scene, D=Math.PI/180, V=st.THREE.Vector3, cam=st.shot||st.cam; let T=st.target.position;
