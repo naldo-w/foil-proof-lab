@@ -4738,7 +4738,15 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
     return vec4(tri*1.5708+h21(cm)*.6,.48+.18*h21(cm+tri),0.,.7+.3*lit); } /* r107：降低明暗與色相跳動 */
   if(k==3.){ vec2 cp; vec4 v=hvorW(p/(HT/4.),4.,cp); float sec=floor((atan(cp.y,cp.x)+3.1416)/2.0944); return vec4(h21(vec2(v.x,sec))*3.1416,.35+.25*h21(vec2(sec,v.y)),-length(cp)*.35,.35+.65*h21(vec2(v.y,sec+1.))); } /* 07 碎石 */
   if(k==4.){ vec2 cp; vec4 v=hvorW(p/(HT/43.),43.,cp); float dd=length(cp), r=.22+.12*v.y, aa=pw/(HT/43.), disc=1.-smoothstep(r-aa,r+aa,dd); return vec4(v.x*3.1416,.4+.45*v.y,disc*.05,.08+.92*disc); } /* 10 圓點 */
-  if(k==5.||k==8.){ float R=k==5.?10.:24.; vec2 q=vec2((k==5.?2.:3.)*p.x+p.y,p.y)/(HT/R); vec2 cp; vec4 v=hvorW(q,R,cp); /* 11 碎玻璃／17 碎鑽：整數斜切晶格，仍可無縫 */
+  if(k==8.){ /* 17 鑽石／碎鑽（r109，依實拍重做）：銀灰底上散布的小三角碎片，方向、大小、亮度各自不同，約一半亮起 */
+    float N=30., cs=HT/N; vec2 c=floor(p/cs), cm=mod(c,N), f=p/cs-c; float aa=pw/cs*1.2; vec4 o=vec4(hnzT(p,vec2(90.))*2.,.5,0.,-.06);
+    for(int t=0;t<3;t++){ float ft=float(t); vec2 ce=vec2(.5)+(vec2(h21(cm+ft*7.1),h21(cm+ft*3.7+9.))-.5)*(t==2?.6:.35); float rot=h21(cm+ft*5.3+2.)*6.2832, sz=(t==2?.12:.3)+.22*h21(cm+ft*1.9+4.);
+      vec2 A=ce+sz*vec2(cos(rot),sin(rot)), B=ce+sz*(.7+.5*h21(cm+ft+11.))*vec2(cos(rot+2.2+.6*h21(cm+ft+12.)),sin(rot+2.2+.6*h21(cm+ft+12.))), Cc=ce+sz*(.6+.5*h21(cm+ft+13.))*vec2(cos(rot+4.1+.5*h21(cm+ft+14.)),sin(rot+4.1+.5*h21(cm+ft+14.)));
+      float e1=(B.x-A.x)*(f.y-A.y)-(B.y-A.y)*(f.x-A.x), e2=(Cc.x-B.x)*(f.y-B.y)-(Cc.y-B.y)*(f.x-B.x), e3=(A.x-Cc.x)*(f.y-Cc.y)-(A.y-Cc.y)*(f.x-Cc.x);
+      float sg=sign(e1+e2+e3+1e-6), d=min(min(sg*e1/length(B-A),sg*e2/length(Cc-B)),sg*e3/length(A-Cc)), tri=smoothstep(-aa,aa,d);
+      float on=step(.3,h21(cm+ft*2.3+20.)); if(tri*on>.5) o=vec4(h21(cm+ft+30.)*6.2832,.4+.35*h21(cm+ft+31.),(h21(cm+ft+32.)-.5)*.04,.55+.45*h21(cm+ft+33.)); }
+    return o; }
+  if(k==5.){ float R=10.; vec2 q=vec2(2.*p.x+p.y,p.y)/(HT/R); vec2 cp; vec4 v=hvorW(q,R,cp); /* 11 碎玻璃／17 碎鑽：整數斜切晶格，仍可無縫 */
     float gap=smoothstep(0.,.05,v.z); float dark=step(k==5.?.75:.7,v.y); return vec4(v.x*3.1416,.47+v.y*.3,dot((v.xy-.5),-cp)*.3,.62+.38*gap*(1.-dark*.3)); }
   if(k==6.){ float N=167.; vec2 c=mod(floor(p/(HT/N)),N); float lit=step(.42,h21(c)); return vec4(h21(c+1.)*3.1416+hnzT(p,vec2(250.))*.8,.45+.4*h21(c+2.),0.,.1+.9*lit); } /* 13 沙點 */
   if(k==7.){ vec2 cp; vec4 v=hvorW(p/(HT/27.),27.,cp); float dd=length(cp), r=.35+.15*v.y, aa=pw/(HT/27.)*1.2, ring=(1.-smoothstep(r-aa,r+aa,dd))*smoothstep(r*.45-aa,r*.45+aa,dd); return vec4(v.x*3.1416,.4+.4*v.y,ring*.05,.35+.65*ring); } /* 15 圓圈圈 */
@@ -4753,13 +4761,14 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
     return vec4((v.x+v2.x)*1.5708+hnzT(p,vec2(300.)),.45+.25*v2.y,0.,.65+.35*lit); }
   if(k==17.){ float r=hW(vec2(floor(p.y/(HT/333.)),3.),333.); return vec4(0.,.38+.3*r+.08*sin(p.x/HT*6.2832*2.+r*9.),(r-.5)*.05,1.); } /* 髮絲紋 */
   if(k==18.){ float r=hW(vec2(floor(p.y/(HT/500.)),5.),500.); return vec4(1.5708,.5,(r-.5)*.04,-.1); }                       /* 拉絲銀 */
-  if(k==19.){ /* 電音（LB9513，r107 重做）：隨機方向的細長刮痕線段，互相交錯；線段跨格用 3×3 鄰格檢查，格子雜湊取模 → 無縫 */
-    float N=6., cs=HT/N; vec2 c=floor(p/cs); float best=0., ang=0., w=max(pw*.75,cs*.0035);
-    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 cc=c+vec2(float(i),float(j)), cm=mod(cc,N);
-      for(int sI=0;sI<9;sI++){ float fs=float(sI); vec2 a=(cc+vec2(h21(cm+vec2(fs*3.1,1.7)),h21(cm+vec2(fs*5.3,9.2))))*cs; float th=h21(cm+vec2(fs*7.7,4.4))*3.1416, L=cs*(.6+1.3*h21(cm+vec2(fs*2.2,8.8)));
-        vec2 d=vec2(cos(th),sin(th)), pa=p-a; float t=clamp(dot(pa,d),-L*.5,L*.5), dist=length(pa-d*t); float l=(1.-smoothstep(w*.5,w*1.6,dist))*(1.-smoothstep(L*.32,L*.5,abs(dot(pa,d))));
-        if(l>best){ best=l; ang=th+1.5708; } } }
-    return vec4(ang,.4+.3*h21(mod(c,N)+.5),0.,best>.3?.3+.7*best:-.05); }
+  if(k==19.){ /* 電音（LB9513，r109 依實拍重做）：極密的細長刮痕，多數朝同一斜向、少數交叉，長度可達數格；5×5 鄰格、雜湊取模 → 無縫 */
+    float N=5., cs=HT/N; vec2 c=floor(p/cs); float best=0., ang=0., w=max(pw*.7,cs*.0028), sb=0.;
+    for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ vec2 cc=c+vec2(float(i),float(j)), cm=mod(cc,N);
+      for(int sI=0;sI<12;sI++){ float fs=float(sI), h0=h21(cm+vec2(fs*3.1,1.7)), h1=h21(cm+vec2(fs*5.3,9.2)), h2=h21(cm+vec2(fs*7.7,4.4)), h3=h21(cm+vec2(fs*2.2,8.8));
+        vec2 a=(cc+vec2(h0,h1))*cs; float th=h2<.72?-.38+(h2/.72-.5)*.45:.62+((h2-.72)/.28-.5)*.6, L=cs*(1.+1.4*h3);
+        vec2 d=vec2(cos(th),sin(th)), pa=p-a; float al=dot(pa,d), dist=length(pa-d*clamp(al,-L*.5,L*.5)); float l=(1.-smoothstep(w*.5,w*1.6,dist))*(1.-smoothstep(L*.3,L*.5,abs(al)))*(.6+.4*h21(cm+vec2(fs,3.3)));
+        if(l>best){ best=l; ang=th+1.5708; sb=h3; } } }
+    return vec4(ang,.38+.34*sb,0.,best>.25?.3+.7*best:-.05); }
   if(k==20.){ float th=.9+.6*sin(p.x/HT*6.2832)+.35*hnzT(p,vec2(150.)); float w=p.y+25.*hnzT(p,vec2(120.,80.))+40.*sin(p.x/HT*6.2832); float f=hW(vec2(floor(w/(HT/270.)),7.),270.); return vec4(th,.35+.3*f,(f-.5)*.04,.35+.65*f); } /* 羽絲紋 */
   if(k==21.){ float q=(p.x+p.y)/HT*6.2832*2.+1.4*hnzT(p,vec2(60.,200.)); return vec4(sin(q)*1.2+.4,.5+.36*sin(q*1.+hnzT(p,vec2(90.))),0.,1.); } /* 火焰紋 */
   if(k==22.) return vec4(hnzT(p,vec2(70.,55.))*2.2,.5+.32*hnzT(p+vec2(23.,7.),vec2(110.,90.)),0.,1.);                    /* 浮油 */
@@ -4775,11 +4784,11 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
     return vec4(o.xyz,o.w>.05?.25+.75*o.w:-.04); }
   if(k==28.){ float N=64.; vec2 c=floor(p/(HT/N)), cm=mod(c,N), f=fract(p/(HT/N))-.5; float lit=step(.8,h21(cm)), dd=length(f), aa=pw/(HT/N), disc=(1.-smoothstep(.4-aa,.4+aa,dd))*lit; /* 閃星：疏落亮點 */
     return disc>.02?vec4(h21(cm+1.)*3.1416,.45+.4*h21(cm+2.),0.,.2+.8*disc):vec4(0.,.5,0.,-.04); }
-  if(k==29.){ /* 菱形（LB9518，r107 重做）：45° 密排圓角方框，框線為主、框內淡彩、框間銀底；彩虹沿框繞一圈 */
-    float N=18.; vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071/(HT*1.4142/N); vec2 c=floor(q), f=fract(q)-.5; float aa=pw*.7071/(HT*1.4142/N)*1.5;
-    vec2 dq=abs(f)-vec2(.27); float sd=length(max(dq,0.))+min(max(dq.x,dq.y),0.)-.12; float fr=1.-smoothstep(.05-aa,.05+aa,abs(sd)), in2=1.-smoothstep(-aa,aa,sd);
-    float hc=h21(mod(c,N*.5)); if(fr>.03) return vec4(atan(f.y,f.x)+.785,.45+.2*hc,fr*.02,.35+.65*fr);
-    return in2>.5?vec4(atan(f.y,f.x)*.5+.785+hc*1.5708,.48,0.,.55):vec4(0.,.5,0.,-.06); }
+  if(k==29.){ /* 菱形（LB9518，r109 依實拍重做）：沿卡邊排列的方框格，外框亮、內小框淡；框間銀灰底；彩虹沿框繞一圈（卡片轉 45° 看起來就是菱形） */
+    float N=22., cs=HT/N; vec2 c=floor(p/cs), f=p/cs-c-.5; float aa=pw/cs*.8;
+    vec2 d1=abs(f)-vec2(.31); float sd1=length(max(d1,0.))+min(max(d1.x,d1.y),0.)-.05; vec2 d2=abs(f)-vec2(.14); float sd2=length(max(d2,0.))+min(max(d2.x,d2.y),0.)-.02;
+    float fr=1.-smoothstep(.035-aa,.035+aa,abs(sd1)), fi=(1.-smoothstep(.018-aa,.018+aa,abs(sd2)))*.6, mm=max(fr,fi); float hc=h21(mod(c,N));
+    return mm>.05?vec4(atan(f.y,f.x)*.5+hc*.8+hnzT(p,vec2(200.))*.6,.42+.22*hc,mm*.015,.3+.7*mm):vec4(hnzT(p,vec2(120.))*.5,.5,0.,-.07); }
   if(k==30.) return vec4(hnzT(p,vec2(700.,500.))*1.4,.5+.28*hnzT(p+vec2(17.),vec2(600.)),0.,-.75);                       /* 閃銀：大片柔和彩虹暈染、銀底 */
   return vec4(0.,.5,0.,1.); }
 vec4 holoPat(float id, vec2 uv){ vec2 p=vec2(uv.x*holoAR,1.-uv.y)/max(holoAR,1.)*1000.; return holoPatP(floor(id+.5),p); }
