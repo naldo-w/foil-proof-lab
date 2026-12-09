@@ -4104,7 +4104,7 @@ function renderLayerList(){
 /* 圖層卡：每種工法只露出最常調的幾項，其餘收進「細節調整」 */
 const LAYER_CORE={
   foil:['bright','spec','depth','ftex','texK'],
-  holo:['holo','hscale','bright','depth'],
+  holo:['holo','hscale','bright','depth','tDen','tDir','tSpr'], /* 電音的線條參數直接顯示 */
   ink:['opacity','blend','spread'],
   letterpress:['opacity','press','spread'],
   screen:['opacity','mesh','scrLpi','tone','toneAng','scrBlend','spread'],
@@ -4173,7 +4173,7 @@ function imgTileClick(L,proc){ const isImg=L.proc==='raster'||layerHasImage(L); 
 function procTileClass(k,L){ return ({foil:'foil',holo:'holo lines',ink:'ink',letterpress:'ink press',screen:'ink screen',riso:'ink screen riso',raster:'ink raster',none:'none',hide:'hide'})[k]||''; }
 function layerHasImage(L){ return Object.entries(effLayer).some(([k,id])=>id===L.id && shapes[k] && shapes[k].tag==='image'); }
 const LPI_TIER=v=>v<=100?'低':v<120?'中低':v<=150?'中':v<175?'中高':'高', MESH_TIER=v=>v<=120?'低':v<200?'中':'高';
-function fmtParam(p,v){ if(p==='lpi') return Math.round(v)+' lpi · '+LPI_TIER(+v); if(p==='mesh') return Math.round(v)+' 目 · '+MESH_TIER(+v); if(p==='inkK') return (+v||1).toFixed(2)+'×'; if(p==='gcr') return Math.round(v*100)+'%'; if(p==='regRot') return (+v).toFixed(2)+'°'; if(p==='regScale') return (+v).toFixed(2)+'%'; if(p==='fmUM') return Math.round(v)+' μm'; if(p==='spread') return (+v).toFixed(2); if(p==='scrLpi') return Math.round(v)+' lpi'; if(p==='toneAng') return Math.round(v)+'°'; if(p==='gamma') return (+v||1.8).toFixed(2); if(p==='risoSpread'||p==='grainMM') return (+v).toFixed(2)+'mm'; if(p==='uvBlur') return (+v).toFixed(1)+'px'; if(p==='uvGrainSize'||p==='glitSize') return (+v).toFixed(2)+'×'; if(p==='lpi') return v+' lpi'; if(p==='regX'||p==='regY'||p==='offX'||p==='offY') return (+v).toFixed(2)+'mm'; if(p==='rOffX'||p==='rOffY') return (+v).toFixed(1)+'%'; if(p==='rScale') return (+v).toFixed(2)+'×'; if(p==='colors') return v+' 色'; if(p==='texK') return (+v).toFixed(2)+'×'; if(p==='edgeRough'||p==='bleed') return (+v).toFixed(2)+'px'; if(['depth','press','thick','puffDepth','reliefDepth','uvDepth'].includes(p)) return (+v).toFixed(2)+'px'; if(p==='sat'||p==='hscale') return (+v).toFixed(2)+'×'; return Math.round(v*100)+'%'; }
+function fmtParam(p,v){ if(p==='tDir') return Math.round(+v)+'°'; if(p==='tDen') return (+v).toFixed(2)+'×'; if(p==='tSpr') return Math.round(+v*100)+'%'; if(p==='lpi') return Math.round(v)+' lpi · '+LPI_TIER(+v); if(p==='mesh') return Math.round(v)+' 目 · '+MESH_TIER(+v); if(p==='inkK') return (+v||1).toFixed(2)+'×'; if(p==='gcr') return Math.round(v*100)+'%'; if(p==='regRot') return (+v).toFixed(2)+'°'; if(p==='regScale') return (+v).toFixed(2)+'%'; if(p==='fmUM') return Math.round(v)+' μm'; if(p==='spread') return (+v).toFixed(2); if(p==='scrLpi') return Math.round(v)+' lpi'; if(p==='toneAng') return Math.round(v)+'°'; if(p==='gamma') return (+v||1.8).toFixed(2); if(p==='risoSpread'||p==='grainMM') return (+v).toFixed(2)+'mm'; if(p==='uvBlur') return (+v).toFixed(1)+'px'; if(p==='uvGrainSize'||p==='glitSize') return (+v).toFixed(2)+'×'; if(p==='lpi') return v+' lpi'; if(p==='regX'||p==='regY'||p==='offX'||p==='offY') return (+v).toFixed(2)+'mm'; if(p==='rOffX'||p==='rOffY') return (+v).toFixed(1)+'%'; if(p==='rScale') return (+v).toFixed(2)+'×'; if(p==='colors') return v+' 色'; if(p==='texK') return (+v).toFixed(2)+'×'; if(p==='edgeRough'||p==='bleed') return (+v).toFixed(2)+'px'; if(['depth','press','thick','puffDepth','reliefDepth','uvDepth'].includes(p)) return (+v).toFixed(2)+'px'; if(p==='sat'||p==='hscale') return (+v).toFixed(2)+'×'; return Math.round(v*100)+'%'; }
 const rowR=(L,label,p,min,max,step)=>`<div class="row"><label>${label}</label><input type="range" data-p="${p}" min="${min}" max="${max}" step="${step}" value="${L[p]}"><span class="val">${fmtParam(p,L[p])}</span></div>`;
 const edgeRows=r=>r('邊緣不規則','edgeRough',0,2,.05)+r('不規則密度','edgeDens',0,1,.05)+r('溢出','bleed',0,3,.05); // 燙箔壓力／凸版油墨沿邊緣微溢、邊緣不完全平滑
 const meshInfo=(L,lpi)=>{ const g=meshGeom(L), mo=meshMoire(L,lpi); return `<div class="row two"><label>線徑</label><span style="display:flex;gap:6px;align-items:center">${`<input type="number" data-p="threadUM" min="20" max="160" step="1" value="${Math.round(g.d)}" style="width:64px">`}<span class="note">μm</span></span></div><div class="row two"><label>網布角度</label><span style="display:flex;gap:6px;align-items:center"><input type="number" data-p="meshAng" min="0" max="45" step=".5" value="${+(L.meshAng??22.5)}" style="width:64px"><span class="note">°</span></span></div><p class="mesh-geo">開口 ${Math.round(g.a)} μm · 開孔率 ${Math.round(g.oa*100)}% · 最小網點 ${Math.round(meshLimits(L,lpi).minDot*100)}%${mo?` · 莫爾 ${mo.toFixed(1)} mm`:''}</p>`; };
@@ -4204,7 +4204,7 @@ function paramRows(L){
   if(L.proc==='foil'){ const ft=L.ftex||'smooth'; const FT={smooth:'平滑（鏡面）',paper:'透出紙紋',brushed:'髮絲拉絲',grain:'消光顆粒'};
     return r('亮度','bright',0,1,.01)+r('色帶對比','band',0,1,.01)+r('高光強度','spec',0,1,.01)+r('飽和度','sat',0,2,.01)+r('鏡面起伏','wave',0,1,.01)+r('壓痕深度','depth',0,3,.05)+r('全息','holo',0,1,.01)+r('光澤','gloss',0,1,.01)+edgeRows(r)+
       `<div class="row two"><label>箔面紋理</label><select data-p="ftex">${Object.entries(FT).map(([k,v])=>`<option value="${k}"${ft===k?' selected':''}>${v}</option>`).join('')}</select></div>`+(ft==='smooth'?'':r('紋理強度','texK',0,2,.05)); }
-  if(L.proc==='holo') return r('亮度','bright',0,1,.01)+r('色帶對比','band',0,1,.01)+r('高光強度','spec',0,1,.01)+r('雷射強度','holo',0,1,.01)+r('紋路尺寸','hscale',.3,3,.05)+r('光澤','gloss',0,1,.01)+r('壓痕深度','depth',0,3,.05)+edgeRows(r);
+  if(L.proc==='holo') return r('亮度','bright',0,1,.01)+r('色帶對比','band',0,1,.01)+r('高光強度','spec',0,1,.01)+r('雷射強度','holo',0,1,.01)+r('紋路尺寸','hscale',.3,3,.05)+((HOLO_ALIAS[L.sub]||L.sub)==='techno'?(L.tDen??=1,L.tDir??=-22,L.tSpr??=.35,r('線條密度','tDen',.3,3,.05)+r('線條方向','tDir',-90,90,1)+r('方向散開','tSpr',0,1,.01)):'')+r('光澤','gloss',0,1,.01)+r('壓痕深度','depth',0,3,.05)+edgeRows(r);
   const inkX = r('溢出','spread',0,1,.01)+r('不平均','mottle',0,1,.01)+r('墨層濃度','inkK',.5,2,.05);
   if(L.proc==='raster'){
     const sel=(label,p,map)=>`<div class="row two"><label>${label}</label><select data-p="${p}">${Object.entries(map).map(([k,v])=>`<option value="${k}"${String(L[p])===String(k)?' selected':''}>${v}</option>`).join('')}</select></div>`;
@@ -4732,21 +4732,14 @@ vec4 hShapesW(vec2 p, float N, float kind){ float cs=HT/N, pw=(abs(dFdx(p.x))+ab
     float m=hollow>.5?1.-smoothstep(.11-aa,.11+aa,abs(d)):1.-smoothstep(-aa,aa,d); float z=h21(cm+11.); if(m>.02&&z>best){ best=z; o=vec4(h21(cm)*3.1416,.4+.45*h21(cm+3.),m*.06,mix(-.04,1.,m)); } }
   return o; }
 /* 雷射圖紋（向量公式、無縫平鋪）：回傳 光柵角度、間距倍率、高度、繞射強度（負值＝不壓暗底色的銀底） */
+float hpDen=1., hpDir=-.384, hpSpr=.35; /* 電音：密度、主方向（弧度）、方向散開——每個圖層即時參數 */
 vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx(p.y))+abs(dFdy(p.y)))*.5+1e-4; /* 反鋸齒寬度用位置微分：格子交界不會出現直線 */
   if(k==1.||k==25.) return vec4(hnzT(p,vec2(420.))*.9,.5+.22*hnzT(p+vec2(37.,91.),vec2(300.)),0.,1.);                       /* 01 彩虹／透明 */
   if(k==2.){ float N=14., cs=HT/N; vec2 c=floor(p/cs), f=fract(p/cs)-.5, cm=mod(c,N); float tri=step(0.,f.x-f.y)+2.*step(0.,f.x+f.y); float lit=mod(tri+mod(c.x+c.y,2.),2.); /* 05 風車 */
     return vec4(tri*1.5708+h21(cm)*.6,.48+.18*h21(cm+tri),0.,.7+.3*lit); } /* r107：降低明暗與色相跳動 */
   if(k==3.){ vec2 cp; vec4 v=hvorW(p/(HT/4.),4.,cp); float sec=floor((atan(cp.y,cp.x)+3.1416)/2.0944); return vec4(h21(vec2(v.x,sec))*3.1416,.35+.25*h21(vec2(sec,v.y)),-length(cp)*.35,.35+.65*h21(vec2(v.y,sec+1.))); } /* 07 碎石 */
   if(k==4.){ vec2 cp; vec4 v=hvorW(p/(HT/43.),43.,cp); float dd=length(cp), r=.22+.12*v.y, aa=pw/(HT/43.), disc=1.-smoothstep(r-aa,r+aa,dd); return vec4(v.x*3.1416,.4+.45*v.y,disc*.05,.08+.92*disc); } /* 10 圓點 */
-  if(k==8.){ /* 17 鑽石／碎鑽（r109，依實拍重做）：銀灰底上散布的小三角碎片，方向、大小、亮度各自不同，約一半亮起 */
-    float N=30., cs=HT/N; vec2 c=floor(p/cs), cm=mod(c,N), f=p/cs-c; float aa=pw/cs*1.2; vec4 o=vec4(hnzT(p,vec2(90.))*2.,.5,0.,-.06);
-    for(int t=0;t<3;t++){ float ft=float(t); vec2 ce=vec2(.5)+(vec2(h21(cm+ft*7.1),h21(cm+ft*3.7+9.))-.5)*(t==2?.6:.35); float rot=h21(cm+ft*5.3+2.)*6.2832, sz=(t==2?.12:.3)+.22*h21(cm+ft*1.9+4.);
-      vec2 A=ce+sz*vec2(cos(rot),sin(rot)), B=ce+sz*(.7+.5*h21(cm+ft+11.))*vec2(cos(rot+2.2+.6*h21(cm+ft+12.)),sin(rot+2.2+.6*h21(cm+ft+12.))), Cc=ce+sz*(.6+.5*h21(cm+ft+13.))*vec2(cos(rot+4.1+.5*h21(cm+ft+14.)),sin(rot+4.1+.5*h21(cm+ft+14.)));
-      float e1=(B.x-A.x)*(f.y-A.y)-(B.y-A.y)*(f.x-A.x), e2=(Cc.x-B.x)*(f.y-B.y)-(Cc.y-B.y)*(f.x-B.x), e3=(A.x-Cc.x)*(f.y-Cc.y)-(A.y-Cc.y)*(f.x-Cc.x);
-      float sg=sign(e1+e2+e3+1e-6), d=min(min(sg*e1/length(B-A),sg*e2/length(Cc-B)),sg*e3/length(A-Cc)), tri=smoothstep(-aa,aa,d);
-      float on=step(.3,h21(cm+ft*2.3+20.)); if(tri*on>.5) o=vec4(h21(cm+ft+30.)*6.2832,.4+.35*h21(cm+ft+31.),(h21(cm+ft+32.)-.5)*.04,.55+.45*h21(cm+ft+33.)); }
-    return o; }
-  if(k==5.){ float R=10.; vec2 q=vec2(2.*p.x+p.y,p.y)/(HT/R); vec2 cp; vec4 v=hvorW(q,R,cp); /* 11 碎玻璃／17 碎鑽：整數斜切晶格，仍可無縫 */
+  if(k==5.||k==8.){ float R=k==5.?10.:24.; vec2 q=vec2((k==5.?2.:3.)*p.x+p.y,p.y)/(HT/R); vec2 cp; vec4 v=hvorW(q,R,cp); /* 11 碎玻璃／17 碎鑽：整數斜切晶格，仍可無縫 */
     float gap=smoothstep(0.,.05,v.z); float dark=step(k==5.?.75:.7,v.y); return vec4(v.x*3.1416,.47+v.y*.3,dot((v.xy-.5),-cp)*.3,.62+.38*gap*(1.-dark*.3)); }
   if(k==6.){ float N=167.; vec2 c=mod(floor(p/(HT/N)),N); float lit=step(.42,h21(c)); return vec4(h21(c+1.)*3.1416+hnzT(p,vec2(250.))*.8,.45+.4*h21(c+2.),0.,.1+.9*lit); } /* 13 沙點 */
   if(k==7.){ vec2 cp; vec4 v=hvorW(p/(HT/27.),27.,cp); float dd=length(cp), r=.35+.15*v.y, aa=pw/(HT/27.)*1.2, ring=(1.-smoothstep(r-aa,r+aa,dd))*smoothstep(r*.45-aa,r*.45+aa,dd); return vec4(v.x*3.1416,.4+.4*v.y,ring*.05,.35+.65*ring); } /* 15 圓圈圈 */
@@ -4761,12 +4754,12 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
     return vec4((v.x+v2.x)*1.5708+hnzT(p,vec2(300.)),.45+.25*v2.y,0.,.65+.35*lit); }
   if(k==17.){ float r=hW(vec2(floor(p.y/(HT/333.)),3.),333.); return vec4(0.,.38+.3*r+.08*sin(p.x/HT*6.2832*2.+r*9.),(r-.5)*.05,1.); } /* 髮絲紋 */
   if(k==18.){ float r=hW(vec2(floor(p.y/(HT/500.)),5.),500.); return vec4(1.5708,.5,(r-.5)*.04,-.1); }                       /* 拉絲銀 */
-  if(k==19.){ /* 電音（LB9513，r109 依實拍重做）：極密的細長刮痕，多數朝同一斜向、少數交叉，長度可達數格；5×5 鄰格、雜湊取模 → 無縫 */
-    float N=5., cs=HT/N; vec2 c=floor(p/cs); float best=0., ang=0., w=max(pw*.7,cs*.0028), sb=0.;
-    for(int j=-2;j<=2;j++) for(int i=-2;i<=2;i++){ vec2 cc=c+vec2(float(i),float(j)), cm=mod(cc,N);
-      for(int sI=0;sI<12;sI++){ float fs=float(sI), h0=h21(cm+vec2(fs*3.1,1.7)), h1=h21(cm+vec2(fs*5.3,9.2)), h2=h21(cm+vec2(fs*7.7,4.4)), h3=h21(cm+vec2(fs*2.2,8.8));
-        vec2 a=(cc+vec2(h0,h1))*cs; float th=h2<.72?-.38+(h2/.72-.5)*.45:.62+((h2-.72)/.28-.5)*.6, L=cs*(1.+1.4*h3);
-        vec2 d=vec2(cos(th),sin(th)), pa=p-a; float al=dot(pa,d), dist=length(pa-d*clamp(al,-L*.5,L*.5)); float l=(1.-smoothstep(w*.5,w*1.6,dist))*(1.-smoothstep(L*.3,L*.5,abs(al)))*(.6+.4*h21(cm+vec2(fs,3.3)));
+  if(k==19.){ /* 電音（LB9513，r110）：細長刮痕；密度／主方向／方向散開可調（hpDen／hpDir／hpSpr）。每格內位置分層抽樣 → 分布平均；3×3 鄰格、雜湊取模 → 無縫 */
+    float N=4., cs=HT/N; vec2 c=floor(p/cs); float best=0., ang=0., w=max(pw*.7,cs*.0022), sb=0.; int K=int(clamp(floor(22.*hpDen+.5),4.,40.)); float m=ceil(sqrt(float(K)));
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 cc=c+vec2(float(i),float(j)), cm=mod(cc,N);
+      for(int sI=0;sI<40;sI++){ if(sI>=K) break; float fs=float(sI), h0=h21(cm+vec2(fs*3.1,1.7)), h1=h21(cm+vec2(fs*5.3,9.2)), h2=h21(cm+vec2(fs*7.7,4.4)), h3=h21(cm+vec2(fs*2.2,8.8));
+        vec2 a=(cc+(vec2(mod(fs,m),floor(fs/m))+vec2(h0,h1))/m)*cs; float th=hpDir+(h2-.5)*hpSpr*3.1416, L=cs*(.9+1.*h3);
+        vec2 d=vec2(cos(th),sin(th)), pa=p-a; float al=dot(pa,d), dist=length(pa-d*clamp(al,-L*.5,L*.5)); float l=(1.-smoothstep(w*.5,w*1.6,dist))*(1.-smoothstep(L*.3,L*.5,abs(al)))*(.65+.35*h21(cm+vec2(fs,3.3)));
         if(l>best){ best=l; ang=th+1.5708; sb=h3; } } }
     return vec4(ang,.38+.34*sb,0.,best>.25?.3+.7*best:-.05); }
   if(k==20.){ float th=.9+.6*sin(p.x/HT*6.2832)+.35*hnzT(p,vec2(150.)); float w=p.y+25.*hnzT(p,vec2(120.,80.))+40.*sin(p.x/HT*6.2832); float f=hW(vec2(floor(w/(HT/270.)),7.),270.); return vec4(th,.35+.3*f,(f-.5)*.04,.35+.65*f); } /* 羽絲紋 */
@@ -4784,11 +4777,14 @@ vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx
     return vec4(o.xyz,o.w>.05?.25+.75*o.w:-.04); }
   if(k==28.){ float N=64.; vec2 c=floor(p/(HT/N)), cm=mod(c,N), f=fract(p/(HT/N))-.5; float lit=step(.8,h21(cm)), dd=length(f), aa=pw/(HT/N), disc=(1.-smoothstep(.4-aa,.4+aa,dd))*lit; /* 閃星：疏落亮點 */
     return disc>.02?vec4(h21(cm+1.)*3.1416,.45+.4*h21(cm+2.),0.,.2+.8*disc):vec4(0.,.5,0.,-.04); }
-  if(k==29.){ /* 菱形（LB9518，r109 依實拍重做）：沿卡邊排列的方框格，外框亮、內小框淡；框間銀灰底；彩虹沿框繞一圈（卡片轉 45° 看起來就是菱形） */
-    float N=22., cs=HT/N; vec2 c=floor(p/cs), f=p/cs-c-.5; float aa=pw/cs*.8;
-    vec2 d1=abs(f)-vec2(.31); float sd1=length(max(d1,0.))+min(max(d1.x,d1.y),0.)-.05; vec2 d2=abs(f)-vec2(.14); float sd2=length(max(d2,0.))+min(max(d2.x,d2.y),0.)-.02;
-    float fr=1.-smoothstep(.035-aa,.035+aa,abs(sd1)), fi=(1.-smoothstep(.018-aa,.018+aa,abs(sd2)))*.6, mm=max(fr,fi); float hc=h21(mod(c,N));
-    return mm>.05?vec4(atan(f.y,f.x)*.5+hc*.8+hnzT(p,vec2(200.))*.6,.42+.22*hc,mm*.015,.3+.7*mm):vec4(hnzT(p,vec2(120.))*.5,.5,0.,-.07); }
+  if(k==29.){ /* 菱形（LB9518，r110）：45° 斜方框，大框在格心、小框在格角，大小交錯、角落互相疊一點；彩虹沿框繞 */
+    float N=16.; vec2 q=vec2(p.x+p.y,p.x-p.y)*.7071/(HT*1.4142/N); float aa=pw*.7071/(HT*1.4142/N)*1.2;
+    vec2 c=floor(q), f=fract(q)-.5, c2=floor(q+.5), f2=fract(q+.5)-.5;
+    vec2 d1=abs(f)-vec2(.29); float s1=length(max(d1,0.))+min(max(d1.x,d1.y),0.)-.05; vec2 d2=abs(f2)-vec2(.19); float s2=length(max(d2,0.))+min(max(d2.x,d2.y),0.)-.03;
+    float fb=1.-smoothstep(.04-aa,.04+aa,abs(s1)), fs=(1.-smoothstep(.034-aa,.034+aa,abs(s2)))*.9; float hb=h21(mod(c,N*.5)), hs=h21(mod(c2,N*.5)+7.);
+    if(fb>=fs&&fb>.05) return vec4(atan(f.y,f.x)*.5+hb*1.2,.42+.22*hb,fb*.015,.3+.7*fb);
+    if(fs>.05) return vec4(atan(f2.y,f2.x)*.5+hs*1.2+1.,.5+.2*hs,fs*.012,.3+.7*fs);
+    return vec4(hnzT(p,vec2(120.))*.5,.5,0.,-.07); }
   if(k==30.) return vec4(hnzT(p,vec2(700.,500.))*1.4,.5+.28*hnzT(p+vec2(17.),vec2(600.)),0.,-.75);                       /* 閃銀：大片柔和彩虹暈染、銀底 */
   return vec4(0.,.5,0.,1.); }
 vec4 holoPat(float id, vec2 uv){ vec2 p=vec2(uv.x*holoAR,1.-uv.y)/max(holoAR,1.)*1000.; return holoPatP(floor(id+.5),p); }
@@ -4821,17 +4817,17 @@ const ST3MAT=new Map();
 const LIVEMAT=new Map();
 function liveFill(m){ const Ls=withDoc(m.docId,()=>S.layers||[]), d=m.parD; d.fill(0);
   m.lids.forEach((id,i)=>{ const L=Ls.find(x=>x.id===id); if(!L) return; const c=i+1, a=c*4, b=(256+c)*4;
-    d[a]=L.bright??.5; d[a+1]=L.band??.6; d[a+2]=L.spec??.5; d[a+3]=L.holo??.8; d[b]=Math.max(.3,Math.min(3,+L.hscale||1)); d[b+1]=L.gloss??.6; d[b+2]=L.proc==='holo'?2:1; d[b+3]=/霧|matte/i.test((L.name||'')+(L.cname||''))?1:0; });
+    d[a]=L.bright??.5; d[a+1]=L.band??.6; d[a+2]=L.spec??.5; d[a+3]=L.holo??.8; d[b]=Math.max(.3,Math.min(3,+L.hscale||1)); d[b+1]=L.gloss??.6; d[b+2]=L.proc==='holo'?2:1; d[b+3]=/霧|matte/i.test((L.name||'')+(L.cname||''))?1:0; const e=(512+c)*4; d[e]=L.tDen??1; d[e+1]=L.tDir??-22; d[e+2]=L.tSpr??.35; });
   m.parT.needsUpdate=true; }
 function liveUpdate(){ LIVEMAT.forEach(m=>liveFill(m)); if(window.CV3) CV3.ver=(CV3.ver||0)+1; ST3_POKE(); }
 var ST3_IDLE=0; function ST3_POKE(){ ST3_IDLE=0; } window.ST3_POKE=ST3_POKE;
 window.liveUpdate=liveUpdate;
-async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const mk=withDoc(docId,()=>JSON.stringify([S.paper,(S.layers||[]).map(({_count,...l})=>{ if(l.proc==='foil'||l.proc==='holo'){ const o={...l}; ['bright','band','spec','holo','hscale','gloss'].forEach(k=>delete o[k]); return o; } return l; }),S.assign]))+(docId===S.docId?'A':'P'); { const c=ST3MAT.get(docId); if(c&&c.key===mk) return c; } /* 快取要對得上：檔案內容與「是否為作用中檔案」都相同才沿用（切換檔案中途建的材質不再被並排卡片沿用） */
+async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const mk=withDoc(docId,()=>JSON.stringify([S.paper,(S.layers||[]).map(({_count,...l})=>{ if(l.proc==='foil'||l.proc==='holo'){ const o={...l}; ['bright','band','spec','holo','hscale','gloss','tDen','tDir','tSpr'].forEach(k=>delete o[k]); return o; } return l; }),S.assign]))+(docId===S.docId?'A':'P'); { const c=ST3MAT.get(docId); if(c&&c.key===mk) return c; } /* 快取要對得上：檔案內容與「是否為作用中檔案」都相同才沿用（切換檔案中途建的材質不再被並排卡片沿用） */
   const pr=(async()=>{ const M=await studioMaps(docId);
   const tex=(c,srgb)=>{ const t=new THREE.CanvasTexture(c); t.anisotropy=8; if(srgb) t.colorSpace=THREE.SRGBColorSpace; return t; };
   const mat=new THREE.MeshPhysicalMaterial({map:tex(M.base,true),metalness:1,metalnessMap:tex(M.metal),roughness:1,roughnessMap:tex(M.rough),bumpMap:tex(M.bump),bumpScale:.8,clearcoat:1,clearcoatMap:tex(M.coat),clearcoatRoughness:.05,iridescence:.55,iridescenceMap:tex(M.irid),iridescenceIOR:1.33,iridescenceThicknessRange:[250,650]});
   if(!window.HOLO_U) window.HOLO_U={key:{value:new THREE.Vector3(0,.3,.3)},I:{value:2},D:{value:2600},K:1}; const gratT=tex(M.grat); gratT.colorSpace=THREE.NoColorSpace; const lidT=new THREE.CanvasTexture(M.lid); lidT.magFilter=lidT.minFilter=THREE.NearestFilter; lidT.generateMipmaps=false; lidT.colorSpace=THREE.NoColorSpace;
-  const parD=new Float32Array(256*2*4), parT=new THREE.DataTexture(parD,256,2,THREE.RGBAFormat,THREE.FloatType); parT.needsUpdate=true; const live={docId,lids:M.lids,parD,parT}; LIVEMAT.set(mk,live); if(LIVEMAT.size>24) LIVEMAT.delete(LIVEMAT.keys().next().value); liveFill(live);
+  const parD=new Float32Array(256*3*4), parT=new THREE.DataTexture(parD,256,3,THREE.RGBAFormat,THREE.FloatType); parT.needsUpdate=true; const live={docId,lids:M.lids,parD,parT}; LIVEMAT.set(mk,live); if(LIVEMAT.size>24) LIVEMAT.delete(LIVEMAT.keys().next().value); liveFill(live);
   const pidT=new THREE.CanvasTexture(M.pid); pidT.magFilter=pidT.minFilter=THREE.NearestFilter; pidT.generateMipmaps=false; pidT.colorSpace=THREE.NoColorSpace;
   /* 雷射：光柵繞射（GPU Gems 第 8 章 Stam 的繞射模型＋Zucconi 光譜色），疊在鏡面銀箔上 */
   mat.onBeforeCompile=sh=>{ sh.uniforms.gratingMap={value:gratT}; sh.uniforms.layerMap={value:lidT}; sh.uniforms.layerPar={value:parT}; sh.uniforms.patternMap={value:pidT}; sh.uniforms.holoAR={value:M.W/M.H}; sh.uniforms.holoKey=HOLO_U.key; sh.uniforms.holoI=HOLO_U.I; sh.uniforms.holoD=HOLO_U.D;
@@ -4839,7 +4835,7 @@ async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const 
 uniform sampler2D gratingMap; uniform sampler2D layerMap; uniform sampler2D layerPar; uniform sampler2D patternMap; uniform float holoAR; uniform vec3 holoKey; uniform float holoI; uniform float holoD;
 ${HOLO_GLSL}`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    float holoHm=0.; vec3 holoCol=vec3(0.); float holoLobe=0.; float lidx=floor(texture2D(layerMap,vIridescenceMapUv).r*255.+.5); vec4 lp0=texture2D(layerPar,vec2((lidx+.5)/256.,.25)), lp1=texture2D(layerPar,vec2((lidx+.5)/256.,.75));
+    float holoHm=0.; vec3 holoCol=vec3(0.); float holoLobe=0.; float lidx=floor(texture2D(layerMap,vIridescenceMapUv).r*255.+.5); vec4 lp0=texture2D(layerPar,vec2((lidx+.5)/256.,1./6.)), lp1=texture2D(layerPar,vec2((lidx+.5)/256.,.5)), lp2=texture2D(layerPar,vec2((lidx+.5)/256.,5./6.)); if(lidx>.5){ hpDen=lp2.x; hpDir=lp2.y*.017453; hpSpr=lp2.z; }
     if(lidx>.5){ float kb=(lp0.x-.5)*1.3; diffuseColor.rgb=kb>=0.?mix(diffuseColor.rgb,vec3(1.),kb):diffuseColor.rgb*(1.+kb); /* 亮度（即時） */
       if(lp1.z<1.5){ if(lp1.w<.5) roughnessFactor=(10.+90.*(1.-clamp(lp0.z*.6+lp1.y*.4,0.,1.)))/255.;
         vec3 V2=normalize(vViewPosition), L2=normalize((viewMatrix*vec4(holoKey,1.)).xyz+vViewPosition); float sw=pow(max(dot(normalize(L2+V2),normal),0.),5.); diffuseColor.rgb*=.32+.78*sw; } /* 燙箔：朝燈的一側亮、背光一側暗的大漸層（同 CSS 版） */
