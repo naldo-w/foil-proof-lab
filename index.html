@@ -1856,6 +1856,24 @@ html[data-ui="dark"] .modal .box .presets button.on{background:rgba(255,255,255,
 #sceneOutline .so-card{padding-left:44px!important;min-height:26px}
 #sceneOutline .so-card.on .so-dot{background:#fff}
 #sceneOutline .so-card .so-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:auto}
+
+/* r122 ─ 修正：淺色外觀下工具列與分段控制的文字看不到 */
+html[data-ui="light"] .stage-tools .tb{color:rgba(0,0,0,.78)!important}
+html[data-ui="light"] .stage-tools .tb.on{background:rgba(0,0,0,.08)!important;color:#000!important}
+html[data-ui="light"] .rp-top #modeSeg button{color:rgba(60,60,67,.75)!important}
+html[data-ui="light"] .rp-top #modeSeg button.on{background:#fff!important;color:#000!important;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.15)!important}
+@media (prefers-color-scheme:light){
+ html:not([data-ui="dark"]) .stage-tools .tb{color:rgba(0,0,0,.78)!important}
+ html:not([data-ui="dark"]) .stage-tools .tb.on{background:rgba(0,0,0,.08)!important;color:#000!important}
+ html:not([data-ui="dark"]) .rp-top #modeSeg button{color:rgba(60,60,67,.75)!important}
+ html:not([data-ui="dark"]) .rp-top #modeSeg button.on{background:#fff!important;color:#000!important;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.15)!important}
+}
+.stage-tools .tb.on{background:rgba(255,255,255,.14)}
+/* 點擊範圍至少 20pt（macOS 最小值）：頂列標誌連結、小圖示按鈕 */
+.topbar a.blogo.top{display:inline-flex;align-items:center;min-height:28px;padding:0 4px}
+aside.panel button:not(.tb){min-width:20px;min-height:20px}
+/* 「請我喝杯咖啡」不再浮在畫布上（內容層保持乾淨）；入口在「關於與版權」 */
+body:not(.viewer) .stage>.bmc{display:none!important}
 </style>
 <div class="app">
   <header class="topbar">
@@ -1893,7 +1911,7 @@ html[data-ui="dark"] .modal .box .presets button.on{background:rgba(255,255,255,
     </div>
   </header>
 
-  <main class="stage" id="stage">
+  <main class="stage bg-auto" id="stage">
     <div class="stage-tools" id="stageTools">
       <div class="seg" id="zoomtools">
         <button data-z="out" title="縮小">−</button>
@@ -6094,7 +6112,7 @@ $('#docMM').addEventListener('change', e=>{ const d=activeDoc(); if(!d||d.isRast
 $('#docDpi').addEventListener('change', e=>{ const d=activeDoc(); if(!d||!d.isRaster) return; const v=Math.max(36,Math.min(1200,+e.target.value||300)); d.dpi=v; d.mmW=+((S.vb?S.vb[0]:d.vb[0])/v*25.4).toFixed(2); $('#dpiNote').textContent=`→ 寬 ${d.mmW.toFixed(1)} mm`; applyPaper(); renderFx(); save(); });
 $('#pTexDel').addEventListener('click', ()=>{ const k=S.paper.texture; if(!k.startsWith('u:')) return; const id=k.slice(2); delete S.texLib[id]; (S.docs||[]).forEach(d=>{ if(d.paper&&d.paper.texture===k) d.paper.texture='ivory'; }); S.paper.texture='ivory'; applyPaper(); save(); toast('已移除自訂紙樣'); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-swatch]'); if(!b) return; let all={}; try{ all=JSON.parse($('#swatchSvg').textContent||'{}'); }catch(x){} const t=all[b.dataset.swatch]; if(!t) return toast('這個版本沒有內建這張樣本卡');
-  const nm='樣本卡 · '+b.textContent.replace(/\s*·\s*\d+\s*格\s*$/,''); const ex=(S.docs||[]).find(d=>d.name===nm||d.name===b.dataset.swatch); if(ex){ switchDoc(ex.id); } else { addDoc(t, nm); const d=activeDoc(); if(d){ d.use=false; d.mmW=+(S.vb[0]/96*25.4).toFixed(1); sceneChanged(true,true); } } /* 樣本卡預設不進場景 */ if(viewMode!=='single') setViewMode('single'); toast('效果樣本卡：點任一格可複製該效果，切到你的檔案後在效果圖層按「貼上效果」'); }); // 每類一張，比一張 44 格省效能；已載入過就直接切換
+  const nm='樣本卡 · '+b.textContent.replace(/\s*·\s*\d+\s*格\s*$/,''); const ex=(S.docs||[]).find(d=>d.name===nm||d.name===b.dataset.swatch); if(ex){ switchDoc(ex.id); } else { addDoc(t, nm); const d=activeDoc(); if(d){ d.use=false; d.mmW=+(S.vb[0]/96*25.4).toFixed(1); sceneChanged(true,true); } } /* 樣本卡預設不進場景 */ if(viewMode!=='single') setViewMode('single'); try{ navTo('edit'); }catch(x){} /* r122：載入後直接進入編輯，右欄不再空白 */ toast('效果樣本卡：點任一格可複製該效果，切到你的檔案後在效果圖層按「貼上效果」'); }); // 每類一張，比一張 44 格省效能；已載入過就直接切換
 $('#file').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) readFile(f); e.target.value=''; });
 ['#fileAdd'].forEach(sel=>$(sel).addEventListener('change', e=>{ [...e.target.files].forEach(f=>readFile(f,true)); e.target.value=''; }));
 $('#btnCompare').addEventListener('click',()=>{ const C=S.scene; const n=Math.max(1,(S.docs||[]).filter(d=>d.use!==false && !d.backOf).length+(S.docs||[]).filter(d=>d.frontOf).length); C.layout='grid'; C.cols=n; C.rows=1; C.mix='cycle'; C.includeCurrent=true; C.size=Math.min(60, Math.floor(90/n)); sceneChanged(true); if(viewMode!=='scene') setViewMode('scene'); });
@@ -7161,3 +7179,4 @@ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;document
 </script>
 <script>(()=>{ const b=document.getElementById('btnGlow'); if(!b) return; b.classList.toggle('on',GLOW.on); b.onclick=()=>glowSet(!GLOW.on); })();</script>
 
+<script>(()=>{ if(!document.body.dataset.mode) document.body.dataset.mode='single'; })(); /* r122：一開始就是卡片模式，場景專用按鈕（鏡頭）不顯示 */</script>
