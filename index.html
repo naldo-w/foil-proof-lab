@@ -5409,7 +5409,7 @@ function st3Select(k){ ST3E.sel=k; const st=ST3; if(!st||!st.tc) return; st.tc.s
 
 /* ===== 光暈後製（r118）：HDR 高光（雷射繞射、燙箔反光）往外溢出的柔和散射（Unreal Bloom：多層高斯模糊疊加）。
    卡片模式、3D 攝影棚與匯出共用；可在工具列關閉（設定存在本機）。 */
-const GLOW=window.GLOW={on:(()=>{ try{ return localStorage.getItem('fp.glow')!=='0'; }catch(e){ return true; } })(), mods:null, loading:null, strength:.16, radius:.3, threshold:1.35}; /* r119：反光減弱 */
+const GLOW=window.GLOW={on:(()=>{ try{ return localStorage.getItem('fp.glow')!=='0'; }catch(e){ return true; } })(), mods:null, loading:null, strength:.1, radius:.22, threshold:2.4}; /* r123：修正過曝——只有極亮的繞射亮點才溢光，大面積燙箔（玫瑰金、亮銀）不再整片發霧 */
 function glowLoad(){ if(GLOW.mods) return Promise.resolve(GLOW.mods); return GLOW.loading||(GLOW.loading=Promise.all(['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','ShaderPass'].map(n=>import('three/addons/postprocessing/'+n+'.js'))).then(a=>{ GLOW.mods=Object.assign({},...a); return GLOW.mods; })); }
 function glowMake(R,scene,cam){ const M=GLOW.mods, T=ST3.THREE; if(!M) return null; const sz=R.getDrawingBufferSize(new T.Vector2());
   const comp=new M.EffectComposer(R,new T.WebGLRenderTarget(Math.max(1,sz.x),Math.max(1,sz.y),{type:T.HalfFloatType})); const rp=new M.RenderPass(scene,cam); rp.clearAlpha=0; comp.addPass(rp);
