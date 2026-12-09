@@ -445,7 +445,7 @@ body.empty .panel{visibility:visible}
 .slot .wirecard{position:absolute;inset:0;border:1.5px solid var(--accent);background:rgba(255,85,17,.05);color:#fff;box-sizing:border-box}
 .slot .wirecard small{display:block;font:11px var(--sans);color:rgba(255,255,255,.7);font-weight:400}
 .table .tguide{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.table .tguide path,.table .tguide line{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:10 8;vector-effect:non-scaling-stroke}
+.table .tguide path,.table .tguide line{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
 .table .tguide circle{fill:var(--accent)}
 .table .tbgimg{position:absolute;inset:-100%;pointer-events:none;background-repeat:no-repeat;background-position:center}
 .table .tbgtex{position:absolute;inset:-100%;mix-blend-mode:overlay;pointer-events:none;background-repeat:repeat}
@@ -1825,6 +1825,11 @@ html[data-ui="dark"] .modal .box .presets button.on{background:rgba(255,255,255,
 .modal .pa-h{font:600 13px var(--sans);margin:16px 0 8px}
 #naming .box{padding-bottom:20px!important}
 .modal .sep-ctl .row{margin:0 0 8px!important;align-items:center}
+
+/* r104 ─ 3D 檢查器：滑桿＋數值 */
+#st3insp .si-sl{display:grid!important;grid-template-columns:72px minmax(0,1fr) 76px;align-items:center;gap:8px}
+#st3insp .si-sl input[type=range]{width:100%;min-width:0;margin:0}
+#st3insp .si-sl .si-f{min-width:0}
 </style>
 <div class="app">
   <header class="topbar">
@@ -2054,7 +2059,7 @@ html[data-ui="dark"] .modal .box .presets button.on{background:rgba(255,255,255,
         <div class="row" data-for="fan"><label>圓心 Y</label><input type="range" id="sFanCy" min="-100" max="100" step="1"><span class="val"></span></div>
         <div class="row" data-for="fan"><label>單張 X 軸</label><input type="range" id="sFanRx" min="-60" max="60" step="1"><span class="val"></span></div>
         <div class="row" data-for="fan"><label>單張 Y 軸</label><input type="range" id="sFanRy" min="-60" max="60" step="1"><span class="val"></span></div>
-        <div class="row two" data-for="fan"><label>路徑</label><label class="toggle"><input type="checkbox" id="sFanGuide"> 顯示虛線路徑（不匯出）</label></div>
+        <div class="row two" data-for="fan"><label>路徑</label><label class="toggle"><input type="checkbox" id="sFanGuide"> 顯示路徑（不匯出）</label></div>
         <div class="row" data-for="x-none"><label>縱向長度</label><input type="range" id="sTossSpread" min="20" max="200" step="1"><span class="val"></span></div>
         <div class="row" data-for="x-none"><label>橫向散開</label><input type="range" id="sTossX" min="0" max="100" step="1"><span class="val"></span></div>
         <div class="row rot6"><label>X 軸統一</label><input type="range" id="sRotX" min="-90" max="90" step="1"><span class="val"></span></div><div class="row rot6"><label>X 軸隨機</label><input type="range" id="sRotXR" min="0" max="90" step="1"><span class="val"></span></div><div class="row rot6"><label>Y 軸統一</label><input type="range" id="sRotY" min="-90" max="90" step="1"><span class="val"></span></div><div class="row rot6"><label>Y 軸隨機</label><input type="range" id="sRotYR" min="0" max="90" step="1"><span class="val"></span></div><div class="row rot6"><label>Z 軸統一</label><input type="range" id="sRotZ" min="-180" max="180" step="1"><span class="val"></span></div><div class="row rot6"><label>Z 軸隨機</label><input type="range" id="sRotZR" min="0" max="180" step="1"><span class="val"></span></div>
@@ -4657,6 +4662,7 @@ async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(a
   const tc=new TransformControls(cam,R.domElement); tc.setSize(.7); scene.add(tc.getHelper?tc.getHelper():tc); /* 預設不顯示把手：左欄選「主燈／反光板」或點畫面上的燈才出現 */ tc.addEventListener('dragging-changed',e=>{ orbit.enabled=!e.value; ST3._drag=e.value; if(!e.value&&tc.object===lamp) stLightToScene(); });
   { const ray=new THREE.Raycaster(), m=new THREE.Vector2(); let d=null; R.domElement.addEventListener('pointerdown',e=>{ if(e.button===0) d=[e.clientX,e.clientY]; });
     R.domElement.addEventListener('pointerup',e=>{ if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>4||tc.dragging) return; d=null; const r=R.domElement.getBoundingClientRect(); m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(m,ST3.cam);
+      const pg=ST3.pathG&&ST3.pathG.visible?ray.intersectObjects([ST3.pathG.userData.A,ST3.pathG.userData.B,...(ST3.pathG.userData.O.visible?[ST3.pathG.userData.O]:[])],false):[]; if(pg.length){ st3PathPick(pg[0].object); return; }
       const h=ray.intersectObjects([grab,panel,...(ST3.camBody?[ST3.camBody]:[]),...(ST3.cards||[])],false); if(h.length){ const o=h[0].object; const k=o===grab?'key':o===panel?'refl':o===ST3.camBody?'camera':null; if(k){ try{ SOBJ_SEL=k; renderOutliner(); applySceneObj(); }catch(e){ st3Select(k); } } else tc.attach(o); } }); }
   const resize=()=>{ const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return; R.setSize(w,h); const e=ST3.edit||ST3.cam; e.aspect=w/h; e.updateProjectionMatrix(); try{ st3FitShot(); }catch(x){} }; new ResizeObserver(resize).observe(host);
   Object.assign(ST3,{env:scene,THREE,SVGLoader,R,scene,cam,orbit,lamp,reflG,refl,key,sh,amb,tc,target,host,cards:[]});
@@ -4867,7 +4873,8 @@ function stFloat(c,prev){ if(!prev.length) return; const T=ST3.THREE, y0=c.posit
   const clash=()=>{ c.updateMatrix(); const ec=edges(c); for(const o of prev){ o.updateMatrix(); const pad=(t+o.userData.dim.t)/2+.0002; if(ec.some(s=>hitOBB(s,o,pad))||edges(o).some(s=>hitOBB(s,c,pad))) return true; } return false; };
   const minY=()=>{ let m=1e9; for(const [a] of edges(c)) m=Math.min(m,a.y); return m; };
   for(let n=0;n<400;n++){ const dy=(n%2?1:-1)*Math.ceil(n/2)*step; c.position.y=y0+dy; c.updateMatrix(); if(minY()<.004) continue; if(!clash()) return; } c.position.y=y0; }
-function stPlaceCards(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9,maxY=0; stStackReset();
+function stPlaceCards(){ stPlaceCards0(); try{ st3PathGuide(); }catch(e){ console.warn('[foil-proof] 路徑標記',e); } }
+function stPlaceCards0(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9,maxY=0; stStackReset();
   st.cards.forEach((c,i)=>{ const sl=c.userData.slot, t=c.userData.dim.t, h=c.userData.dim.h, x=(sl.x-C.W/2)*k, z=(sl.y-C.H/2)*k, lift=(sl.z||0)*k;
     if(ST3P.pose==='stand'){ c.rotation.set(Math.PI/2,-(sl.r||0)*D*.15,0,'YXZ'); c.position.set(x,h/2,z*.3); }
     else if(ST3P.pose==='float'){ c.rotation.set((sl.rx||0)*D-.12,-(sl.r||0)*D,(sl.ry||0)*D+.05,'YXZ'); c.position.set(x,.06+lift,z); if(sl.side==='back') c.rotation.z+=Math.PI; stFloat(c,st.cards.slice(0,i)); }
@@ -4948,7 +4955,7 @@ async function st3EditorInit(){ const st=ST3; if(st.shot) return; const T=st.THR
   const lab=(obj,txt)=>{ const d=document.createElement('div'); d.className='st3-lab'; d.textContent=txt; const o=new CSS2DObject(d); o.position.set(0,.02,0); obj.add(o); ST3E.labels.push(o); };
   lab(st.shot,'鏡頭'); lab(st.lamp,'主燈'); lab(st.reflG,'反光板');
   const ro=()=>{ const w=st.host.clientWidth,h=st.host.clientHeight; if(w&&h) L.setSize(w,h); }; new ResizeObserver(ro).observe(st.host); ro();
-  st.tc.addEventListener('objectChange',()=>{ st3Store(); st3Inspector(true); });
+  st.tc.addEventListener('objectChange',()=>{ const o=st.tc.object; if(o&&o.userData.pathKey){ st3PathDrag(o); return; } st3Store(); st3Inspector(true); });
   /* 鏡頭視角下用滑鼠環繞：改回「對準目標」模式，放開時記下相機位置 */
   st.orbit.addEventListener('start',()=>{ if(ST3E.view==='shot'&&S.scene.cam3d){ delete S.scene.cam3d.q; } });
   st.orbit.addEventListener('end',()=>{ if(ST3E.view==='shot'){ st3Store(st.shot); st3Inspector(true); } });
@@ -4979,7 +4986,7 @@ function st3Guides(){ const st=ST3, T=st.THREE; if(!st.shot) return; if(!st._gd)
 window.st3Guides=st3Guides;
 /* 出圖：隱藏所有編輯輔助（鏡頭機身、視錐、外框、把手、標線、格線），以拍攝鏡頭渲染指定尺寸 */
 async function st3Render(k=1,camOv){ const st=ST3, C=S.scene; if(!camOv||camOv.hq){ try{ await window.inkReady(); }catch(e){} } if(st.building) await st.building; await new Promise(r=>setTimeout(r,60));
-  const [cw,chh]=camWH(camOv||null), W=Math.round(cw*k), H=Math.round(chh*k), hide=[st.camHelper,st.camBody,st.grid,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[])].filter(Boolean);
+  const [cw,chh]=camWH(camOv||null), W=Math.round(cw*k), H=Math.round(chh*k), hide=[st.camHelper,st.camBody,st.grid,st.pathG,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[])].filter(Boolean);
   const keep=hide.map(o=>o.visible); hide.forEach(o=>o.visible=false); const aux=[]; [st.lamp,st.reflG].forEach(g=>g.traverse(o=>{ if((o.type==='LineSegments'||o.type==='Line'||o===st.lamp.children[0]&&o.isMesh)&&o.visible){ aux.push(o); o.visible=false; } }));
   st.lamp.children.forEach(o=>{ if(o.isMesh&&o.visible){ aux.push(o); o.visible=false; } }); (st.key.children||[]).forEach(o=>o.traverse(q=>{ if(q.visible&&!q.isLight){ aux.push(q); q.visible=false; } }));
   const ps=new st.THREE.Vector2(); st.R.getSize(ps); const pr=st.R.getPixelRatio(); const was=st.on; st.on=false;
@@ -4993,7 +5000,7 @@ window.st3BgLive=function(){ const st=ST3, C=S.scene; if(!st.bg) return; const k
   const T=st.THREE, col=new T.Color(C.bg||'#3a3a3c'), gl=C.bgMat==='gloss'?.25:C.bgMat==='matte'?1:.9-(C.bgGloss??.3)*.5;
   st.bg.traverse(o=>{ if(o.isMesh){ o.material.color.copy(col); o.material.roughness=gl; o.material.needsUpdate=true; } }); st.scene.background=col.clone().multiplyScalar(.45); };
 function st3View(v){ const st=ST3; ST3E.view=v; const shot=v==='shot'; st.cam=shot?st.shot:st.edit; st.orbit.object=st.cam; st.tc.camera=st.cam;
-  st.camHelper.visible=!shot; st.camBody.visible=!shot; if(st.grid) st.grid.visible=!shot; (st.tc.getHelper?st.tc.getHelper():st.tc).visible=!shot; ST3E.labels.forEach(o=>o.visible=!shot); if(!shot&&!st._edPlaced&&st.cards&&st.cards.length){ st._edPlaced=true; st3FrameAll(); }
+  st.camHelper.visible=!shot; st.camBody.visible=!shot; if(st.grid) st.grid.visible=!shot; (st.tc.getHelper?st.tc.getHelper():st.tc).visible=!shot; ST3E.labels.forEach(o=>o.visible=!shot); try{ st3PathGuide(); }catch(e){} if(!shot&&!st._edPlaced&&st.cards&&st.cards.length){ st._edPlaced=true; st3FrameAll(); }
   st.orbit.target.copy(shot&&!S.scene.cam3d&&st._autoT?st._autoT:st.target.position); st.edit.aspect=st.host.clientWidth/st.host.clientHeight; st.edit.updateProjectionMatrix(); st3FitShot(); st.orbit.update(); st3ExpBtn();
   document.querySelectorAll('#st3view button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 /* 拍攝鏡頭：有手動擺過（cam3d）就用；否則依場景俯角／方位自動取景 */
@@ -5012,6 +5019,48 @@ function stCamFromScene(){ const st=ST3, C=S.scene, D=Math.PI/180, V=st.THREE.Ve
   { const d=cam.position.distanceTo(T); cam.near=Math.max(.005,d*.05); cam.far=d*2.5+1; cam.updateProjectionMatrix(); }
   st3FitShot();
   if(st.camHelper) st.camHelper.update(); if(ST3E.view==='shot'){ if(C.cam3d&&C.cam3d.q){ const q=cam.quaternion.clone(); st.orbit.target.copy(new V(0,0,-1).applyQuaternion(q).multiplyScalar(cam.position.distanceTo(T)).add(cam.position)); } else st.orbit.target.copy(T); } }
+
+/* ===== 鋪法路徑標記（r104）：扇形＝圓心＋起點＋終點＋弧線；階梯／灑落＝起點→終點直線。
+   選取「主體」時顯示；點標記可用三軸把手拖曳，數值與檢查器雙向同步；出圖時隱藏。 */
+function st3PathGuide(){ const st=ST3; if(!st||!st.grp||!st.THREE) return; const T=st.THREE, C=S.scene, lay=C.layout, path=lay==='cascade'||lay==='toss', fan=lay==='fan';
+  let g=st.pathG; if(!g){ g=st.pathG=new T.Group(); g.name='pathGuide';
+    const ball=(col,key)=>{ const m=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshBasicMaterial({color:col,depthTest:false,transparent:true})); m.renderOrder=1001; m.userData.pathKey=key; g.add(m); return m; };
+    g.userData.A=ball(0xffffff,'A'); g.userData.B=ball(0xff5511,'B'); g.userData.O=ball(0xff5511,'O');
+    const ln=(op)=>{ const l=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xff5511,depthTest:false,transparent:true,opacity:op})); l.renderOrder=1000; g.add(l); return l; };
+    g.userData.line=ln(.95); g.userData.spoke=ln(.45); }
+  if(g.parent!==st.grp) st.grp.add(g);
+  const drag=st.tc&&st.tc.object&&st.tc.object.userData.pathKey;
+  const on=(path||fan)&&ST3E.view==='edit'&&(ST3E.sel==='cards'||!!drag);
+  g.visible=on; if(!on){ if(drag) st.tc.detach(); return; }
+  const G=st3PathGeom(); if(!G) return; const U=g.userData, set=(m,p)=>{ if(m!==st.tc.object||!st.tc.dragging) m.position.set(p[0],p[1],p[2]); };
+  [U.A,U.B,U.O].forEach(m=>m.scale.setScalar(G.r*(m===U.O?.7:1)));
+  set(U.A,G.A); set(U.B,G.B); U.O.visible=fan; if(fan) set(U.O,G.O);
+  const geo=(l,pts)=>{ l.geometry.dispose(); l.geometry=new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p))); }; /* 點數會變：每次換新幾何 */
+  geo(U.line,G.line); U.spoke.visible=fan; if(fan) geo(U.spoke,[G.A,G.O,G.B]);
+  try{ ST3_POKE(); }catch(e){} }
+/* 目前鋪法的標記位置（主體群組座標，公尺） */
+function st3PathGeom(){ const st=ST3, C=S.scene, k=st.k||1e-3, W=C.W, H=C.H, lay=C.layout, D=Math.PI/180;
+  const zf=ST3P.pose==='stand'?.3:1, y0=ST3P.pose==='float'?.06:.002, [vw,vh]=S.vb, cw=W*C.size/100, ch=cw/(vw/vh), r=Math.max(.005,Math.min(cw,ch)*k*.07);
+  if(lay==='cascade'||lay==='toss'){ const P=pathParams(), ppc=ppcNow(), w=v=>[v[0]*ppc*k, y0+Math.max(0,v[1])*ppc*k, v[2]*ppc*k*zf]; const A=w(P.A), B=w(P.B); return {A,B,line:[A,B],r,zf,y0,k,ppc}; }
+  if(lay==='fan'){ const F=st3FanP(), w=(x,y)=>[(x-W/2)*k, y0, (y-H/2)*k*zf], pt=a=>w(F.px+F.R*Math.sin(a*D), F.py-F.R*Math.cos(a*D));
+    const N=Math.max(8,Math.ceil(Math.abs(F.a1-F.a0)/4)), line=[]; for(let i=0;i<=N;i++) line.push(pt(F.a0+(F.a1-F.a0)*i/N));
+    return {A:pt(F.a0),B:pt(F.a1),O:w(F.px,F.py),line,r,zf,y0,k}; }
+  return null; }
+function st3FanP(){ const C=S.scene, W=C.W, H=C.H, [vw,vh]=S.vb, ch=W*C.size/100/(vw/vh), D=Math.PI/180, R=Math.max(1,(C.fanD??160)/200*ch), a0=C.fanA0??-30, a1=C.fanA1??30, am=(a0+a1)/2;
+  return {R,a0,a1,am,ch,px:W/2-R*Math.sin(am*D)+(C.fanCx||0)/100*W*.5, py:H/2+R*Math.cos(am*D)+(C.fanCy||0)/100*H*.5}; }
+/* 拖曳標記 → 寫回鋪法參數（節流重建卡片） */
+function st3PathDrag(o){ const st=ST3, C=S.scene, key=o.userData.pathKey, G=st3PathGeom(); if(!G) return; const p=o.position, r1=x=>Math.round(x*10)/10, D=Math.PI/180;
+  if(C.layout==='fan'){ const W=C.W,H=C.H,F=st3FanP(), x=p.x/G.k+W/2, y=p.z/(G.k*G.zf)+H/2; o.position.y=G.y0;
+    let px=F.px, py=F.py, R=F.R, a0=F.a0, a1=F.a1;
+    if(key==='O'){ px=x; py=y; }
+    else { const near=(a,ref)=>{ let d=((a-ref)%360+540)%360-180; return ref+d; }; const a=near(Math.atan2(x-px,-(y-py))/D,key==='A'?a0:a1); R=Math.max(1,Math.hypot(x-px,y-py)); if(key==='A') a0=Math.round(a); else a1=Math.round(a); }
+    const am=(a0+a1)/2; C.fanA0=a0; C.fanA1=a1; C.fanD=Math.round(R/F.ch*200*10)/10;
+    C.fanCx=r1((px-W/2+R*Math.sin(am*D))/(W*.5)*100); C.fanCy=r1((py-H/2-R*Math.cos(am*D))/(H*.5)*100); }
+  else { const P=pathParams(); ['A','B'].forEach(K=>['X','Y','Z'].forEach((a,j)=>{ if(C['p'+K+a]===undefined) C['p'+K+a]=P[K][j]; }));
+    const u=G.ppc*G.k; C['p'+key+'X']=r1(p.x/u); C['p'+key+'Y']=r1(Math.max(0,(p.y-G.y0)/u)); C['p'+key+'Z']=r1(p.z/(u*G.zf)); if(p.y<G.y0) o.position.y=G.y0; }
+  try{ st3PathGuide(); st3Inspector(true); }catch(e){}
+  clearTimeout(st._pgT); st._pgT=setTimeout(()=>sceneChanged(true),90); }
+function st3PathPick(o){ const st=ST3; st.tc.attach(o); st.tc.setMode('translate'); const fan=S.scene.layout==='fan'; st.tc.showY=!fan; st.tc.showX=st.tc.showZ=true; ST3E.sel='cards'; st3PathGuide(); }
 function st3Store(obj){ const st=ST3, C=S.scene, o=obj||st.tc.object; if(!o) return;
   if(o===st.shot){ const t=new st.THREE.Vector3(0,0,-1).applyQuaternion(o.quaternion).multiplyScalar(o.position.distanceTo(st.target.position)).add(o.position); C.cam3d={p:o.position.toArray(),t:t.toArray(),q:o.quaternion.toArray()}; st.camHelper.update(); }
   else if(o===st.lamp){ stLightToScene(); C.lampRot=C.aim===false?o.rotation.toArray().slice(0,3):null; }
@@ -5049,12 +5098,12 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
       
       {l:'自動取景',t:'btn',txt:'依擺法重新取景',s:()=>{ delete C.cam3d; stCamFromScene(); st3Inspector(true); saveSoon(); }}]}];
   if(sel==='key'||sel==='lights'){ const ty=C.lightType||'area'; return [{h:'類型',f:[{l:'類型',t:'sel',o:[['area','面光源（柔光箱）'],['spot','聚光燈'],['point','點光源'],['sun','平行光（太陽）']],g:()=>ty,s:v=>{ st3SetLightType(v).then(()=>st3Inspector()); saveSoon(); }}]},
-      {h:'光',f:[{l:'色溫',u:'K',g:()=>C.kelvin??5500,s:v=>{ C.kelvin=+v; C.useLightColor=false; sync(); }},{l:'強度',u:'×',g:()=>(C.intensity??1).toFixed(2),s:v=>{ C.intensity=+v; sync(); }},
+      {h:'光',f:[{l:'色溫',u:'K',rg:[2000,10000,100,'kelvin'],g:()=>C.kelvin??5500,s:v=>{ C.kelvin=+v; C.useLightColor=false; sync(); }},{l:'強度',u:'×',rg:[0,4,.05,'lum'],g:()=>(C.intensity??1).toFixed(2),s:v=>{ C.intensity=+v; sync(); }},
         ...(ty==='area'?[{l:'寬',u:'cm',g:()=>CM(st.key.width),s:v=>{ C.lw3d=FROM_CM(v); sync(); }},{l:'高',u:'cm',g:()=>CM(st.key.height),s:v=>{ C.lh3d=FROM_CM(v); sync(); }}]:[]),
-        ...(ty==='spot'?[{l:'照射角',u:'°',g:()=>C.spotAngle??30,s:v=>{ C.spotAngle=+v; sync(); }},{l:'邊緣柔化',u:'',g:()=>(C.spotBlend??.4).toFixed(2),s:v=>{ C.spotBlend=+v; sync(); }}]:[])]},
+        ...(ty==='spot'?[{l:'照射角',u:'°',rg:[5,90,1],g:()=>C.spotAngle??30,s:v=>{ C.spotAngle=+v; sync(); }},{l:'邊緣柔化',u:'',rg:[0,1,.01,'soft'],g:()=>(C.spotBlend??.4).toFixed(2),s:v=>{ C.spotBlend=+v; sync(); }}]:[])]},
       xyz(st.lamp),{h:'方向',f:[{l:'對準目標',t:'chk',g:()=>C.aim!==false,s:v=>{ C.aim=!!v; st3Inspector(); saveSoon(); }}]},rot(st.lamp,C.aim!==false),
-      {h:'陰影',f:[{l:'陰影',t:'chk',g:()=>C.shadowOn!==false,s:v=>{ C.shadowOn=!!v; sync(); }},{l:'柔和度',u:'',g:()=>(C.shadowSoft??.5).toFixed(2),s:v=>{ C.shadowSoft=+v; sync(); }}]}]; }
-  if(sel==='refl') return [{h:'反光板',f:[{l:'種類',t:'sel',o:[['white','白'],['silver','銀'],['gold','金'],['off','不使用']],g:()=>C.reflKind||'white',s:v=>{ C.reflKind=v; sync(); }},{l:'強度',u:'×',g:()=>(C.reflK??.4).toFixed(2),s:v=>{ C.reflK=+v; sync(); }},
+      {h:'陰影',f:[{l:'陰影',t:'chk',g:()=>C.shadowOn!==false,s:v=>{ C.shadowOn=!!v; sync(); }},{l:'柔和度',u:'',rg:[0,1,.01,'soft'],g:()=>(C.shadowSoft??.5).toFixed(2),s:v=>{ C.shadowSoft=+v; sync(); }}]}]; }
+  if(sel==='refl') return [{h:'反光板',f:[{l:'種類',t:'sel',o:[['white','白'],['silver','銀'],['gold','金'],['off','不使用']],g:()=>C.reflKind||'white',s:v=>{ C.reflKind=v; sync(); }},{l:'強度',u:'×',rg:[0,2,.05,'refl'],g:()=>(C.reflK??.4).toFixed(2),s:v=>{ C.reflK=+v; sync(); }},
       {l:'寬',u:'cm',g:()=>CM(st.refl.width),s:v=>{ C.rw3d=FROM_CM(v); sync(); }},{l:'高',u:'cm',g:()=>CM(st.refl.height),s:v=>{ C.rh3d=FROM_CM(v); sync(); }}]},xyz(st.reflG),rot(st.reflG,true)];
   if(sel==='cards'&&st.grp){ const lay=C.layout, ch=(k,v)=>{ C[k]=v; sceneChanged(true); setTimeout(()=>st3Inspector(true),400); };
     const num=(l,k,u,min=0)=>({l,u,g:()=>C[k]??0,s:v=>ch(k,Math.max(min,+v))});
@@ -5087,14 +5136,14 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
   if(sel==='output'){ const L=st3Cams();
     return [{h:'匯出',f:[{l:'倍率',t:'sel',o:[['1','1×'],['2','2×'],['3','3×']],g:()=>String(C.exportScale||1),s:v=>{ C.exportScale=+v; saveSoon(); }},{l:'',t:'btn',txt:'匯出目前相機',s:()=>$('#btnExport').click()}]},
       {h:`相機（${L.length}）`,f:[...L.map((c,i)=>({l:c.name,t:'cam',c,i})),{l:'',t:'btn',txt:'匯出勾選的相機（ZIP）',s:()=>st3ExportCams()}]}]; }
-  if(sel==='amb') return [{h:'環境光',f:[{l:'強度',u:'×',g:()=>(C.ambK??.15).toFixed(2),s:v=>{ C.ambK=+v; sync(); }},{l:'色溫',u:'K',g:()=>C.ambKelvin??6500,s:v=>{ C.ambKelvin=+v; sync(); }}]}];
+  if(sel==='amb') return [{h:'環境光',f:[{l:'強度',u:'×',rg:[0,1,.01,'lum'],g:()=>(C.ambK??.15).toFixed(2),s:v=>{ C.ambK=+v; sync(); }},{l:'色溫',u:'K',rg:[2000,10000,100,'kelvin'],g:()=>C.ambKelvin??6500,s:v=>{ C.ambKelvin=+v; sync(); }}]}];
   return null;
   function sync(){ stLightFromScene(); try{ syncSceneValues(); }catch(e){} saveSoon(); } }
 function st3Inspector(valuesOnly){ let box=$('#st3insp'); const rp=document.querySelector('aside.panel:not(.lpanel)'); if(!rp) return;
   if(!box){ box=document.createElement('div'); box.id='st3insp'; const top=rp.querySelector('.rp-top'); rp.insertBefore(box,top?top.nextSibling:rp.firstChild); }
   { const so=rp.querySelector(':scope>#sceneOutline'); if(so&&so.nextSibling!==box) rp.insertBefore(so,box); } /* 窄視窗：物件分段列在屬性上方 */
   const F=window.ST3&&ST3.on&&ST3.shot?st3Fields():null; box.hidden=!F; document.body.classList.toggle('st3-insp',!!F); if(!F) return;
-  if(valuesOnly&&box._sel===ST3E.sel){ box.querySelectorAll('[data-i]').forEach(inp=>{ const f=box._flat[+inp.dataset.i]; if(document.activeElement!==inp&&f.g){ if(inp.type==='checkbox') inp.checked=!!f.g(); else inp.value=f.g(); } }); return; }
+  if(valuesOnly&&box._sel===ST3E.sel){ box.querySelectorAll('[data-r]').forEach(r=>{ const f=box._flat[+r.dataset.r]; if(document.activeElement!==r){ r.value=f.g(); try{ __rangeFill(r); }catch(e){} } }); box.querySelectorAll('[data-i]').forEach(inp=>{ const f=box._flat[+inp.dataset.i]; if(document.activeElement!==inp&&f.g){ if(inp.type==='checkbox') inp.checked=!!f.g(); else inp.value=f.g(); } }); return; }
   box._sel=ST3E.sel; box._flat=[]; let h='';
   F.forEach(g=>{ h+=`<div class="si-h">${g.h}</div>`; const tri=g.f.length===3&&g.f.every(f=>!f.t&&f.u&&/^[XYZ]$/.test(f.l)); if(tri) h+='<div class="si-tri">';
     g.f.forEach(f=>{ const i=box._flat.push(f)-1;
@@ -5105,9 +5154,13 @@ function st3Inspector(valuesOnly){ let box=$('#st3insp'); const rp=document.quer
       else if(f.t==='chk') h+=`<div class="si-r"><label>${f.l}</label><input type="checkbox" data-i="${i}"${f.g()?' checked':''}></div>`;
       else if(f.t==='btn') h+=`<div class="si-r"><label></label><button type="button" data-i="${i}">${f.txt}</button></div>`;
       else if(tri) h+=`<label class="si-f${f.dis?' dis':''}"><span>${f.l}</span><input data-i="${i}" value="${f.g()}"${f.dis?' disabled':''}><u>${f.u}</u></label>`;
+      else if(f.rg) h+=`<div class="si-r si-sl"><label>${f.l}</label><input type="range" data-r="${i}" min="${f.rg[0]}" max="${f.rg[1]}" step="${f.rg[2]}" value="${f.g()}"${f.rg[3]?` data-p="${f.rg[3]}"`:''}><label class="si-f"><input data-i="${i}" value="${f.g()}"><u>${f.u||''}</u></label></div>`;
       else h+=`<div class="si-r"><label>${f.l}</label><label class="si-f"><input data-i="${i}" value="${f.g()}"${f.ro?' readonly':''}><u>${f.u||''}</u></label></div>`; });
     if(tri) h+='</div>'; });
   box.innerHTML=h;
+  /* 滑桿（色溫、強度等，軌道顯示漸層）：拖曳即時套用，數字欄同步 */
+  box.querySelectorAll('[data-r]').forEach(r=>{ const f=box._flat[+r.dataset.r], num=box.querySelector(`[data-i="${r.dataset.r}"]`); try{ window.__rangeFill&&__rangeFill(r); }catch(e){}
+    r.oninput=()=>{ f.s(r.value); if(num) num.value=f.g(); }; if(num) num.addEventListener('change',()=>{ r.value=f.g(); try{ __rangeFill(r); }catch(e){} }); });
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ const x=box._flat[+b.dataset.go].x; applyShot(x); sceneChanged(true,true); toast(`已套用鏡頭「${x.name}」`); });
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const x=box._flat[+b.dataset.del].x; S.shots=S.shots.filter(y=>y!==x); save(); try{ renderShotList(); }catch(e){} st3Inspector(); });
   box.querySelectorAll('[data-cgo]').forEach(b=>b.onclick=()=>st3CamUse(+b.dataset.cgo,true));
@@ -5157,7 +5210,7 @@ function st3CamThumbs(now){ clearTimeout(_camT); _camT=setTimeout(async()=>{ con
   try{ const C=S.scene, L=st3Cams(); st3CamSave(); const out=[];
     for(let i=0;i<L.length;i++){ const [a,b]=camWH(L[i]); out[i]=await st3Render(Math.min(1,112/Math.max(a,b)),i===C.camI?null:L[i]); } st._thumbs=out; st3CamBar(); }
   catch(e){ console.warn('[foil-proof] 相機縮圖',e); } finally{ _camBusy=false; if(_camAgain) st3CamThumbs(); } }, now?60:900); }
-function st3Select(k){ ST3E.sel=k; const st=ST3; if(!st||!st.tc) return; const o={camera:st.shot,key:st.lamp,lights:st.lamp,refl:st.reflG,cards:st.grp}[k]; if(o&&ST3E.view==='edit') st.tc.attach(o); else st.tc.detach(); st3Inspector(); }
+function st3Select(k){ ST3E.sel=k; const st=ST3; if(!st||!st.tc) return; st.tc.showX=st.tc.showY=st.tc.showZ=true; const o={camera:st.shot,key:st.lamp,lights:st.lamp,refl:st.reflG,cards:st.grp}[k]; if(o&&ST3E.view==='edit') st.tc.attach(o); else st.tc.detach(); st3Inspector(); try{ st3PathGuide(); }catch(e){} }
 
 /* ===== 卡片模式 WebGL 質感預覽 =====
    與 3D 攝影棚共用材質（studioMat）：燙箔金屬、雷射繞射、UV 亮油、壓凸凹、凸版。
@@ -5704,7 +5757,7 @@ const HELP = {
   sFanD:'扇形弧線的直徑，以卡片高度的 % 計。小 = 卡片幾乎繞同一個軸心；大 = 接近平放成一排弧。',
   sFanA0:'扇形起點角度：第一張卡在弧上的方位（0° = 正上方，順時針為正）。',
   sFanA1:'扇形終點角度：最後一張卡的方位；卡片在起點與終點之間等分。',
-  sFanGuide:'在預覽畫出扇形的弧線、圓心與兩端半徑（虛線），匯出不含。',
+  sFanGuide:'在預覽畫出扇形的弧線、圓心與兩端半徑，匯出不含。',
   sShiftX:'水平位移：整個版面在畫布裡左右移動。',
   sFocusPick:'按下後，點畫布上要最清楚的位置。光圈為 0（關）時會自動開到 f/4 左右。',
   sAperture:'光圈：關 = 全景深；f 值越小景深越淺，離對焦線越遠越糊。預覽為近似，匯出逐像素計算。',
@@ -6808,6 +6861,9 @@ window.foilProof.makeShareURL=makeShareURL; window.foilProof.snapshotShot=snapsh
 function kRGB(k){ const t=Math.max(1000,Math.min(12000,k))/100; const r=t<=66?255:329.7*Math.pow(t-60,-.1332), g=t<=66?99.47*Math.log(t)-161.12:288.12*Math.pow(t-60,-.0755), b=t>=66?255:(t<=19?0:138.52*Math.log(t-10)-305.04); return [r,g,b]; }
 function rangeGrad(i){ const id=i.id, p=i.dataset.p, mn=+i.min||0, mx=+i.max||100, hex=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
   if(id==='sKelvin'||id==='sAmbKelvin'||p==='kelvin'){ const st=[]; for(let k=0;k<=6;k++){ const K=mn+(mx-mn)*k/6; st.push(hex(kRGB(K))); } return `linear-gradient(to right,${st.join(',')})`; }
+  if(p==='lum') return 'linear-gradient(to right,#141414,#fff6e8)';
+  if(p==='soft') return 'linear-gradient(to right,#2a2a2a,#9a9a9a)'; /* 銳利 → 柔和 */
+  if(p==='refl'){ const k=(typeof S!=='undefined'&&S.scene&&S.scene.reflKind)||'white', c=k==='gold'?'#e9c46a':k==='silver'?'#c9ccd2':'#ffffff'; return `linear-gradient(to right,#141414,${c})`; }
   if(p==='bright'||p==='sat'){ const L=typeof activeLayer==='function'&&activeLayer(); const c=(L&&L.tint)||'#c0c0c0'; const n=parseInt(c.slice(1),16), r=n>>16&255, g=n>>8&255, b=n&255, y=(r*.3+g*.59+b*.11);
     if(p==='bright') return `linear-gradient(to right,#111,${c},#fff)`;
     const sat=k=>hex([y+(r-y)*k,y+(g-y)*k,y+(b-y)*k]); return `linear-gradient(to right,${sat(0)},${sat(mx/2)},${sat(mx)})`; }
