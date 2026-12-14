@@ -560,7 +560,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .tn .tl.anon{color:var(--muted)}
 .tn .ts{color:var(--faint);font-size:11px}
 .tn .badge{margin-left:auto;width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.2);background:var(--c)}
-.tn .badge.inh{opacity:.45}
+.tn .badge.inh{opacity:.45}.lm-seg{margin:6px 12px 8px;display:flex}.lm-seg button{flex:1}.lm-seg button.on{background:var(--panel-2);color:var(--text)}#lmSrc .tree{max-height:none}.lm-hide{display:none!important}.tn .teye{width:18px;height:18px;display:grid;place-items:center;flex:none;border:0;background:transparent;padding:0;color:var(--muted);cursor:pointer;border-radius:4px}.tn .teye:hover{background:var(--panel-2);color:var(--text)}.tn .teye.off{color:var(--faint)}.tn .tl.hid{opacity:.45;text-decoration:line-through}.tn .tfx{margin-left:auto;display:flex;align-items:center;gap:5px;max-width:45%;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--muted);flex:none}.tn .tfx .badge{margin-left:0;display:inline-block}.tn .tfx.inh{opacity:.55}.tn .tren{flex:1;min-width:0;height:20px;font:inherit;padding:0 4px;border-radius:4px;border:1px solid var(--accent);background:var(--panel);color:var(--text)}
 .tn .badge.hide{background:repeating-linear-gradient(45deg,#2a2a2a 0 2px,#5a5a5a 2px 4px)}
 .tk{display:none}
 .tk.open{display:block}
@@ -1273,7 +1273,7 @@ aside.panel.paper-on #paperBlock>#paperBody{display:block!important}
 .app.split>.lpanel{border-left:0;border-right:1px solid var(--sep,rgba(0,0,0,.08));overflow:auto;min-height:0;--fg:rgba(0,0,0,.85);--fg2:rgba(0,0,0,.5);--sep:rgba(0,0,0,.05);--sel:#FF5511;background:#fff}
 html[data-ui="dark"] .app.split>.lpanel{--fg:rgba(255,255,255,.85);--fg2:rgba(255,255,255,.5);--sep:rgba(255,255,255,.08);background:#1e1e1e;color:var(--fg)}
 @media (prefers-color-scheme:dark){html:not([data-ui="light"]) .app.split>.lpanel{--fg:rgba(255,255,255,.85);--fg2:rgba(255,255,255,.5);--sep:rgba(255,255,255,.08);background:#1e1e1e;color:var(--fg)}}
-#leftPanel[data-nav="files"] #editHead,#leftPanel[data-nav="files"] #layerList{display:none!important}
+#leftPanel[data-nav="files"] #editHead,#leftPanel[data-nav="files"] #layerList,#leftPanel[data-nav="files"] #lmSeg,#leftPanel[data-nav="files"] #lmSrc{display:none!important}
 #leftPanel:not([data-nav="files"]) #filesPage{display:none!important}
 #leftPanel #layerList#layerList{max-height:none!important;border-bottom:0!important;margin:0!important}
 #leftPanel#leftPanel #layerList>.layer>.layer-h.layer-h{padding:8px 12px!important;gap:12px!important;min-height:42px}
@@ -1330,7 +1330,7 @@ details.bk-adv>summary::-webkit-details-marker{display:none}
 body[data-mode="scene"] .app.split{grid-template-columns:var(--left-w,260px) 1fr var(--panel-w)!important}
 body[data-mode="scene"] .app.split>.lpanel{display:block!important}
 body:not(.scene-ui) #sceneOutline{display:none}
-body.scene-ui #leftPanel>#filesPage,body.scene-ui #leftPanel>#editHead,body.scene-ui #leftPanel>#layerList{display:none!important}
+body.scene-ui #leftPanel>#filesPage,body.scene-ui #leftPanel>#editHead,body.scene-ui #leftPanel>#layerList,body.scene-ui #leftPanel>#lmSeg,body.scene-ui #leftPanel>#lmSrc{display:none!important}
 #sceneOutline .so-head{min-height:42px;display:flex;align-items:center;padding:0 12px;font:600 13px/16px -apple-system,'SF Pro','PingFang TC',sans-serif;color:var(--fg);border-bottom:1px solid var(--sep)}
 #sceneOutline .so-row{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 12px;font:510 13px/16px -apple-system,'SF Pro','PingFang TC',sans-serif;color:var(--fg);cursor:default}
 #sceneOutline .so-row:hover{background:var(--track,rgba(127,127,127,.08))}
@@ -2058,7 +2058,9 @@ body:not(.viewer) .stage>.bmc{display:none!important}
       </div>
       <div class="sec" data-sec="fx-layers">
         <div class="sec-h" data-help="sec-layers">效果圖層 <span><button class="btn small ghost" id="btnPasteFx" hidden title="把樣本卡複製的效果套到目前圖層">貼上效果</button><button class="btn small" id="btnAddLayer">＋ 新增</button></span></div>
+        <div class="seg lm-seg" id="lmSeg" role="tablist"><button type="button" data-v="fx" class="on">效果</button><button type="button" data-v="src">原始圖層</button></div>
         <div id="layerList"></div>
+        <div id="lmSrc" hidden></div>
         <div class="ph-head" id="paperBack"><button class="eh-back">‹</button><span class="eh-n">紙材設定</span></div>
         <div id="paperBlock" class="lp-grp closed"><button type="button" class="lp-h" id="paperHead"><span>紙張</span><em id="paperName"></em></button><div class="lp-b" id="paperBody"></div></div>
         <div id="fxDetail"></div>
@@ -3016,7 +3018,7 @@ function loadSVG(text, name){
 function indexShapes(){
   shapes = {}; colorIndex = {};
   svgRoot.querySelectorAll(SHAPES).forEach(el=>{
-    if(el.closest(NONRENDER)) return;
+    if(el.closest(NONRENDER)||el.closest('[data-fp-hide]')) return;
     const cs = getComputedStyle(el);
     const fill = (el.tagName==='line'||el.tagName==='polyline') ? null : toHex(cs.fill), stroke = toHex(cs.stroke); // line 類元素沒有可填色的面積
     if(!fill && !stroke && el.tagName!=='image' && el.tagName!=='use') return;
@@ -3039,9 +3041,15 @@ function detectBackground(){
    支援：工法（燙箔／燙雷射／印刷／凸版／網版／加工／不印）、色票名或色號（燙金、專色紅 185C、871C、#ff5511）、
    旗標（螢光、金屬、發泡、植絨）、加工（打凸／打凹、亮面／霧面／磨砂／立體／亮粉 UV）、雷射種類。
    例：「燙箔 · 金」「凸版 · 185C + 打凸」「網版 · 白墨 + 發泡」「印刷 · #e4002b（金屬墨）」「加工 · 打凹」「不印」 */
+/* r134 命名辨識：日文／英文工法字眼先換成中文同義詞再判斷（只用於辨識，不改圖層原名） */
+const LN_SYN=[['ホットスタンプ','燙箔'],['箔押し','燙箔'],['箔押','燙箔'],['ホログラム','雷射'],['ホロ箔','雷射'],['ホロ','雷射'],['活版印刷','凸版'],['活版','凸版'],['シルクスクリーン','網版'],['シルク','網版'],['スクリーン印刷','網版'],['オフセット','柯式'],['デジタル印刷','數位'],['リソグラフ','孔版'],['リソ','孔版'],
+ ['空押し','打凸'],['型押し','打凸'],['エンボス','打凸'],['デボス','打凹'],['抜き型','刀模'],['トムソン','刀模'],['ダイカット','刀模'],['白インク','白墨'],['インク','墨'],['用紙','紙'],['ペーパー','紙'],
+ ['マット','霧'],['グロス','亮面'],['ニス','UV'],['ゴールド','金'],['シルバー','銀'],['ローズゴールド','玫瑰金'],['ブロンズ','古銅'],['カッパー','古銅'],['黒','黑'],['赤','紅'],['青','藍'],['緑','綠'],['白','白'],['特色','專色'],['蛍光','螢光'],['発泡','發泡'],
+ ['hot foil','燙箔'],['holographic','雷射'],['printing','印刷'],['print','印刷'],['spot uv','亮面UV'],['emboss','打凸'],['deboss','打凹']];
+function layerNameNorm(n){ let t=n; for(const [a,b] of LN_SYN){ t=t.replace(new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),/^[a-z ]+$/.test(a)?'gi':'g'),b); } return t; }
 function parseLayerName(raw){
   const name=(raw||'').trim(); if(!name) return null;
-  const n=name.replace(/\s+/g,' ');
+  const n=layerNameNorm(name.replace(/\s+/g,' '));
   const has=re=>re.test(n);
   const r={proc:null, preset:null, tint:null, fluo:has(/螢光|fluo|neon/i), metallic:has(/金屬(?!箔)|metallic/i), puff:has(/發泡|puff/i), flock:has(/植絨|flock/i), relief:'none', uv:'none', sub:null};
   // 紙張：名稱含「紙／紙張／paper／卡紙／底紙」或任何紙名 → 設定紙質（與紙色），該群組不印
@@ -3064,7 +3072,7 @@ function parseLayerName(raw){
   r.print = has(/柯式|offset|平版/i) ? 'offset' : has(/數位|digital/i) ? 'digital' : has(/網版|絹印|silk|screen/i) ? 'screen' : null; // 點陣圖的印刷方式（群組含 <image> 時生效）
   { const mm=n.match(/(\d{2,3})\s*目/); if(mm) r.mesh=+mm[1]; if(/顆粒|grain/i.test(n)) r.risoMode='grain'; else if(/平滑|smooth/i.test(n)) r.risoMode='off'; else if(/網點|halftone/i.test(n)) r.risoMode='am'; const lm=n.match(/(\d{2,3})\s*(?:lpi|線)/i); if(lm) r.scrLpi=+lm[1]; const tm=n.match(/(\d{1,3})\s*[%％]/); if(tm) r.tone=+tm[1]; const am=n.match(/(\d{1,2}(?:\.\d)?)\s*(?:°|度)/); if(am) r.toneAng=+am[1]; }
   if(has(/打凸|浮凸|emboss/i)) r.relief='emboss'; else if(has(/打凹|壓凹|deboss/i)) r.relief='deboss';
-  if(has(/磨砂/)) r.uv='frost'; else if(has(/立體\s*UV|厚版|水晶膠|raised/i)) r.uv='raised'; else if(has(/亮粉\s*uv/i) || (has(/亮粉/) && !has(/雷射|holo|全息|燙/i))) r.uv='glitter'; else if(has(/霧面|霧\s*UV|matte/i)) r.uv='matte'; else if(has(/亮面|上光|UV|gloss/i)) r.uv='gloss';
+  if(has(/磨砂/)) r.uv='frost'; else if(has(/立體\s*UV|厚版|水晶膠|raised/i)) r.uv='raised'; else if(has(/亮粉\s*uv/i) || (has(/亮粉/) && !has(/雷射|holo|全息|燙/i))) r.uv='glitter'; else if(has(/霧面\s*UV|霧\s*UV|matte\s*uv/i)||(has(/霧面|matte/i)&&!['foil','holo'].includes(r.proc))) r.uv='matte'; else if(has(/亮面|上光|UV|gloss/i)) r.uv='gloss';
   // 雷射種類
   for(const [k,key] of Object.entries(HOLO_SUBS).map(([k,v])=>[k,v.replace(/雷射|膜/g,'')]).sort((a,b)=>b[1].length-a[1].length)){ if(key && n.includes(key)){ r.sub=k; break; } } // 先比長的（星塵線條 不能先被 線條 吃掉）
   if(!r.sub && has(/透明/)) r.sub='clear';
@@ -3075,6 +3083,7 @@ function parseLayerName(raw){
   for(const [k,pz] of Object.entries(PRESETS)){
     if(pz.type!=='foil' && pz.type!=='ink' && pz.type!=='holo') continue;
     if(pz.group==='特殊工藝') continue; // 發泡／植絨屬加工旗標，不當顏色比對
+    if(pz.group==='孔版 Riso' && r.proc!=='riso') continue; // r134 孔版色票只給孔版（活版_黑 不該變成孔版黑）
     if(code && new RegExp(code[1]+'\\s*'+code[2],'i').test(pz.label)){ best=k; bestLen=99; break; }
     if(pz.code && new RegExp('(^|[^A-Z0-9])'+pz.code.replace('-','[-\\s]?')+'(?![A-Z0-9])','i').test(n)){ best=k; bestLen=99; break; } // 箔廠編號（G-22、MS-03、8800…）
     const lab=pz.code ? pz.label.replace(/\s+\S+$/,'') : pz.label; // 去掉編號後綴
@@ -3104,6 +3113,7 @@ function parseLayerName(raw){
   if(!r.proc){ if(r.tint||r.fluo||r.metallic||r.puff||r.flock) r.proc='ink'; else if(r.relief!=='none'||r.uv!=='none') r.proc='none'; else return null; }
   return r;
 }
+window.__parseLayerName=n=>parseLayerName(n); window.__groupNameOf=raw=>{ const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('id',raw); return groupName(g); };
 function risoName(L){ const R=Object.keys(PRESETS).filter(k=>PRESETS[k].group==='孔版 Riso'); const t=(L.tint||'').toLowerCase(); let k=R.find(k=>PRESETS[k].tint.toLowerCase()===t); if(!k&&L.cname){ k=R.filter(k=>L.cname.includes(PRESETS[k].label)).sort((a,b)=>PRESETS[b].label.length-PRESETS[a].label.length)[0]; if(k) L.tint=PRESETS[k].tint; } if(k){ L.preset=k; L.cname=PRESETS[k].label; if(PRESETS[k].inkTr!=null) L.inkTr=PRESETS[k].inkTr; } }
 function layerFromParsed(r, name){
   if(r.proc==='hide'){ return newLayer('hide', name); }
@@ -4052,7 +4062,7 @@ function renderLayerList(){
   if(panelHold) return;
   const host=$('#layerList'); { const ts=$('#treeSec'); if(ts) $('#treeHold').appendChild(ts); } host.innerHTML='';
   /* 同步建好最終版面（不再先畫舊列表、下一拍才改寫 → 不會閃出舊按鈕） */
-  const __post=()=>{ const ac=host.querySelector('.layer.active'), ts=$('#treeSec'); if(ac&&ts){ let dt=ac.querySelector('details.adv'); if(!dt){ dt=document.createElement('details'); dt.className='adv'; dt.open=!!window.__advOpen; dt.innerHTML='<summary>進階</summary>'; dt.addEventListener('toggle',()=>{ window.__advOpen=dt.open; }); ac.appendChild(dt); } dt.appendChild(ts); } if(host.querySelector('#paperRow')) return; const p=document.createElement('button'); p.type='button'; p.id='paperRow'; p.className='paperrow'; p.title='紙張設定'; p.innerHTML=paperRowHTML(); p.addEventListener('click',()=>{ const t=document.querySelector('.tabs button[data-t="paper"]'); if(t) t.click(); }); host.appendChild(p); }; { const b=$('#btnPasteFx'); if(b){ b.hidden=!S.pickFx; if(S.pickFx) b.textContent=`貼上「${S.pickFx.label}」`; } }
+  const __post=()=>{ const ts=$('#treeSec'), hold=$('#lmSrc'); if(ts&&hold&&ts.parentNode!==hold) hold.appendChild(ts); lmView(); /* r134 原始圖層樹改為獨立分頁（不再藏在進階裡） */ if(host.querySelector('#paperRow')) return; const p=document.createElement('button'); p.type='button'; p.id='paperRow'; p.className='paperrow'; p.title='紙張設定'; p.innerHTML=paperRowHTML(); p.addEventListener('click',()=>{ const t=document.querySelector('.tabs button[data-t="paper"]'); if(t) t.click(); }); host.appendChild(p); }; { const b=$('#btnPasteFx'); if(b){ b.hidden=!S.pickFx; if(S.pickFx) b.textContent=`貼上「${S.pickFx.label}」`; } }
   S.layers.forEach((L,i)=>{
     normalizeLayer(L);
     const d=document.createElement('div'); d.className='layer'+(L.id===S.active?' active':''); d.dataset.id=L.id;
@@ -4911,7 +4921,7 @@ function liveFill(m){ const Ls=withDoc(m.docId,()=>S.layers||[]), d=m.parD; d.fi
 function liveUpdate(){ LIVEMAT.forEach(m=>liveFill(m)); if(window.CV3) CV3.ver=(CV3.ver||0)+1; ST3_POKE(); }
 var ST3_IDLE=0; function ST3_POKE(){ ST3_IDLE=0; } window.ST3_POKE=ST3_POKE;
 window.liveUpdate=liveUpdate;
-async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const mk=withDoc(docId,()=>JSON.stringify([S.paper,(S.layers||[]).map(({_count,...l})=>{ if(l.proc==='foil'||l.proc==='holo'){ const o={...l}; ['bright','band','spec','holo','hscale','gloss','tDen','tDir','tSpr','hp1','hp2','hp3','hpSub','hRot','hSeed'].forEach(k=>delete o[k]); return o; } return l; }),S.assign]))+(docId===S.docId?'A':'P'); { const c=ST3MAT.get(docId); if(c&&c.key===mk) return c; } /* 快取要對得上：檔案內容與「是否為作用中檔案」都相同才沿用（切換檔案中途建的材質不再被並排卡片沿用） */
+async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const mk=withDoc(docId,()=>JSON.stringify([S.paper,(S.layers||[]).map(({_count,...l})=>{ if(l.proc==='foil'||l.proc==='holo'){ const o={...l}; ['bright','band','spec','holo','hscale','gloss','tDen','tDir','tSpr','hp1','hp2','hp3','hpSub','hRot','hSeed'].forEach(k=>delete o[k]); return o; } return l; }),S.assign,(S.svgText||'').length,(S.svgText||'').split('data-fp-hide').length]))+(docId===S.docId?'A':'P'); /* r134 原稿改名／隱藏也要重建材質 */ { const c=ST3MAT.get(docId); if(c&&c.key===mk) return c; } /* 快取要對得上：檔案內容與「是否為作用中檔案」都相同才沿用（切換檔案中途建的材質不再被並排卡片沿用） */
   const pr=(async()=>{ const M=await studioMaps(docId);
   const tex=(c,srgb)=>{ const t=new THREE.CanvasTexture(c); t.anisotropy=8; if(srgb) t.colorSpace=THREE.SRGBColorSpace; return t; };
   const mat=new THREE.MeshPhysicalMaterial({map:tex(M.base,true),metalness:1,metalnessMap:tex(M.metal),roughness:1,roughnessMap:tex(M.rough),bumpMap:tex(M.bump),bumpScale:.8,clearcoat:1,clearcoatMap:tex(M.coat),clearcoatRoughness:.05,iridescence:.55,iridescenceMap:tex(M.irid),iridescenceIOR:1.33,iridescenceThicknessRange:[250,650]});
@@ -5418,9 +5428,10 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
   if(sel==='studio') return [{h:'棚景',f:[{l:'類型',t:'sel',o:Object.entries(SETS),g:()=>ST3P.set,s:v=>{ ST3P.set=v; stBuildSet(); st._bgKey=''; const e=$('#st3Set'); if(e) e.value=v; }},
       {l:'顏色',t:'color',g:()=>C.bg||'#3a3a3c',s:v=>{ C.bg=v; try{ syncSceneValues(); }catch(e){} saveSoon(); }},
       {l:'材質',t:'sel',o:[['solid','素色'],['matte','霧面'],['gloss','亮面']],g:()=>C.bgMat||'solid',s:v=>{ C.bgMat=v; saveSoon(); }}]}];
-  if(sel==='output'){ const L=st3Cams(), nOn=L.filter(c=>c.out!==false).length, gk=String(C.globalScale||2);
-    return [{h:`相機（${L.length}）`,f:L.map((c,i)=>({l:c.name,t:'camx',c,i}))},
-      {h:'統一倍率',f:[{l:'倍率',t:'sel',o:[['1','1×'],['2','2×'],['3','3×'],['4','4×']],g:()=>String(C.globalScale||2),s:v=>{ C.globalScale=+v; saveSoon(); }},{l:'',t:'btn',txt:'套用到勾選的相機',dis:!nOn,s:()=>{ const k=+(C.globalScale||2); L.forEach(c=>{ if(c.out!==false) c.scale=k; }); st3Inspector(); saveSoon(); toast(`已將 ${nOn} 台相機設為 ${k}×`); }}]},
+  if(sel==='output'){ const SC=scnList(), groups=[]; let nOn=0, nAll=0;
+    SC.forEach((sc,si)=>{ const cams=scnCams(si); nAll+=cams.length; nOn+=cams.filter(c=>c.out!==false).length; groups.push({h:SC.length>1?sc.name:`相機（${cams.length}）`,f:cams.map((c,ci)=>({l:c.name,t:'camx',c,i:ci,si}))}); });
+    return [...groups,
+      {h:'統一倍率',f:[{l:'倍率',t:'sel',o:[['1','1×'],['2','2×'],['3','3×'],['4','4×']],g:()=>String(C.globalScale||2),s:v=>{ C.globalScale=+v; saveSoon(); }},{l:'',t:'btn',txt:'套用到勾選的相機',dis:!nOn,s:()=>{ const k=+(C.globalScale||2); SC.forEach((sc,si)=>scnCams(si).forEach(c=>{ if(c.out!==false) c.scale=k; })); st3Inspector(); saveSoon(); toast(`已將 ${nOn} 台相機設為 ${k}×`); }}]},
       {h:'',f:[{l:'',t:'btn',txt:`匯出勾選的相機（${nOn}）`,dis:!nOn,s:()=>st3ExportCams()}]}]; }
   if(sel==='card'){ const c=(st.cards||[])[ST3E.cardI]; if(!c||!c.userData.bp) return [{h:'卡片',f:[{l:'',t:'btn',txt:'選取主體',s:()=>st3Select('cards')}]}];
     const cp=(i)=>({l:'XYZ'[i],u:'cm',live:1,g:()=>CM(c.position.getComponent(i)),s:v=>{ c.position.setComponent(i,FROM_CM(v)); st3CardOffSave(c); }});
@@ -5443,8 +5454,8 @@ function st3Inspector(valuesOnly){ let box=$('#st3insp'); const rp=document.quer
       else if(f.t==='color') h+=`<div class="si-r"><label>${f.l}</label><label class="si-f"><input type="color" data-i="${i}" value="${f.g()}" style="width:18px;flex:none"><input data-i="${i}" value="${f.g()}"></label></div>`;
       else if(f.t==='chk') h+=`<div class="si-r"><label>${f.l}</label><input type="checkbox" data-i="${i}"${f.g()?' checked':''}></div>`;
       else if(f.t==='btn') h+=`<div class="si-r"><label></label><button type="button" data-i="${i}"${f.dis?' disabled':''}>${f.txt}</button></div>`;
-      else if(f.t==='camx'){ const c=f.c, [cw,ch]=camWH(c); h+=`<div class="si-cx${f.i===S.scene.camI?' on':''}"><div class="si-r si-shot"><input type="checkbox" data-i="${i}"${c.out!==false?' checked':''}><span>${esc(c.name)}<u>${cw}×${ch}</u></span><button type="button" data-cgo="${f.i}">切換</button></div>
-        <div class="si-r si-cxo"><label class="si-f"><input data-cf="${f.i}" value="${esc(camFile(c))}" spellcheck="false"><u>-${camK(c)}x.png</u></label><select data-ck="${f.i}">${[1,2,3,4].map(k=>`<option value="${k}"${camK(c)===k?' selected':''}>${k}×</option>`).join('')}</select><button type="button" data-cex="${f.i}">匯出</button></div></div>`; }
+      else if(f.t==='camx'){ const c=f.c, K=`${f.si??S.sceneI}:${f.i}`, cw=c.W||S.scene.W, ch=c.H||S.scene.H, here=(f.si??S.sceneI)===S.sceneI; h+=`<div class="si-cx${here&&f.i===S.scene.camI?' on':''}"><div class="si-r si-shot"><input type="checkbox" data-i="${i}"${c.out!==false?' checked':''}><span>${esc(c.name)}<u>${cw}×${ch}</u></span><button type="button" data-cgo="${K}">切換</button></div>
+        <div class="si-r si-cxo"><label class="si-f"><input data-cf="${K}" value="${esc(camFile(c))}" spellcheck="false"><u>-${camK(c)}x.png</u></label><select data-ck="${K}">${[1,2,3,4].map(k=>`<option value="${k}"${camK(c)===k?' selected':''}>${k}×</option>`).join('')}</select><button type="button" data-cex="${K}">匯出</button></div></div>`; }
       else if(tri) h+=`<label class="si-f${f.dis?' dis':''}"><span>${f.l}</span><input data-i="${i}" value="${f.g()}"${f.dis?' disabled':''}><u>${f.u}</u></label>`;
       else if(f.rg) h+=`<div class="si-r si-sl"><label>${f.l}</label><input type="range" data-r="${i}" min="${f.rg[0]}" max="${f.rg[1]}" step="${f.rg[2]}" value="${f.g()}"${f.rg[3]?` data-p="${f.rg[3]}"`:''}><label class="si-f"><input data-i="${i}" value="${f.g()}"><u>${f.u||''}</u></label></div>`;
       else h+=`<div class="si-r" data-gh="${g.h}#" data-fl="${f.l}"><label>${f.l}</label><label class="si-f"><input data-i="${i}" value="${f.g()}"${f.ro?' readonly':''}><u>${f.u||''}</u></label></div>`; });
@@ -5455,11 +5466,11 @@ function st3Inspector(valuesOnly){ let box=$('#st3insp'); const rp=document.quer
     r.oninput=()=>{ f.s(r.value); if(num) num.value=f.g(); }; if(num) num.addEventListener('change',()=>{ r.value=f.g(); try{ __rangeFill(r); }catch(e){} }); });
   box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ const x=box._flat[+b.dataset.go].x; applyShot(x); sceneChanged(true,true); toast(`已套用鏡頭「${x.name}」`); });
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const x=box._flat[+b.dataset.del].x; S.shots=S.shots.filter(y=>y!==x); save(); try{ renderShotList(); }catch(e){} st3Inspector(); });
-  box.querySelectorAll('[data-cgo]').forEach(b=>b.onclick=()=>st3CamUse(+b.dataset.cgo,true));
-  box.querySelectorAll('[data-cf]').forEach(el=>{ el.onchange=()=>{ const c=st3Cams()[+el.dataset.cf]; c.file=camSlug(el.value); el.value=camFile(c); saveSoon(); }; });
-  box.querySelectorAll('[data-ck]').forEach(el=>{ el.onchange=()=>{ const c=st3Cams()[+el.dataset.ck]; c.scale=+el.value; const u=el.previousElementSibling.querySelector('u'); if(u) u.textContent=`-${c.scale}x.png`; saveSoon(); }; });
-  box.querySelectorAll('[data-cex]').forEach(b=>b.onclick=()=>st3ExportCams(+b.dataset.cex));
-  box.querySelectorAll('[data-i]').forEach(el=>{ const f=box._flat[+el.dataset.i]; if(f.t==='cam'||f.t==='camx'){ el.onchange=()=>{ const c=st3Cams()[f.i]||f.c; c.out=el.checked; saveSoon(); if(f.t==='camx') st3Inspector(); }; return; } if(f.t==='shot'){ el.onchange=()=>{ f.x.on=el.checked; save(); }; return; }
+  box.querySelectorAll('[data-cgo]').forEach(b=>b.onclick=()=>{ const v=String(b.dataset.cgo); if(v.includes(':')){ const [si,ci]=v.split(':').map(Number); if(si!==S.sceneI) scnUse(si); st3CamUse(ci,true); } else st3CamUse(+v,true); });
+  box.querySelectorAll('[data-cf]').forEach(el=>{ el.onchange=()=>{ const c=camByKey(el.dataset.cf); c.file=camSlug(el.value); el.value=camFile(c); saveSoon(); }; });
+  box.querySelectorAll('[data-ck]').forEach(el=>{ el.onchange=()=>{ const c=camByKey(el.dataset.ck); c.scale=+el.value; const u=el.previousElementSibling.querySelector('u'); if(u) u.textContent=`-${c.scale}x.png`; saveSoon(); }; });
+  box.querySelectorAll('[data-cex]').forEach(b=>b.onclick=()=>st3ExportCams(b.dataset.cex));
+  box.querySelectorAll('[data-i]').forEach(el=>{ const f=box._flat[+el.dataset.i]; if(f.t==='cam'||f.t==='camx'){ el.onchange=()=>{ const c=(f.t==='camx'&&f.si!=null?camByKey(f.si+':'+f.i):st3Cams()[f.i])||f.c; c.out=el.checked; saveSoon(); if(f.t==='camx') st3Inspector(); }; return; } if(f.t==='shot'){ el.onchange=()=>{ f.x.on=el.checked; save(); }; return; }
     if(el.type==='color'){ el.oninput=()=>{ f.s(el.value); el.nextElementSibling.value=el.value; }; return; } if(el.tagName==='BUTTON') el.onclick=()=>f.s(); else if(el.type==='checkbox') el.onchange=()=>f.s(el.checked); else if(el.tagName==='SELECT') el.onchange=()=>f.s(el.value);
     else { el.onchange=()=>{ f.s&&f.s(el.value); st3Inspector(true); }; if(f.live&&f.s) el.oninput=()=>{ if(el.value!==''&&isFinite(+el.value)) f.s(el.value); }; /* 位置／旋轉：邊打邊預覽 */ /* 數字欄：上下拖曳調整（同 Blender） */
       const lb=el.closest('.si-f')?.querySelector('span'); if(lb&&f.s) lb.onpointerdown=e=>{ const x0=e.clientX, v0=+el.value; lb.setPointerCapture(e.pointerId); lb.onpointermove=m=>{ el.value=(v0+(m.clientX-x0)*(f.u==='°'?.5:.1)).toFixed(1); f.s(el.value); }; lb.onpointerup=()=>{ lb.onpointermove=null; }; }; } }); }
@@ -5479,13 +5490,26 @@ function st3FitShot(){ const st=ST3; if(!st||!st.shot||!st.host) return; const C
   const w=st.host.clientWidth, h=st.host.clientHeight; if(!w||!h) return; const ha=w/h, hh=(ha>=fa?h:w/fa)*.9, ww=hh*fa; /* 鏡頭視角：畫面外框置中，外面壓暗（同 Blender 的 passepartout） */
   st.shot.aspect=ha; st.shot.fov=2*Math.atan(Math.tan(f0*Math.PI/360)*h/hh)*180/Math.PI; st.shot.updateProjectionMatrix();
   if(!m){ m=document.createElement('div'); m.id='st3frame'; st.host.appendChild(m); } m.hidden=false; Object.assign(m.style,{left:(w-ww)/2+'px',top:(h-hh)/2+'px',width:ww+'px',height:hh+'px'}); }
-async function st3ExportCams(only){ const C=S.scene, L=st3Cams(); st3CamSave(); const sel=only!=null?[[L[only],only]]:L.map((c,i)=>[c,i]).filter(([c])=>c.out!==false); if(!sel.length) return toast('沒有勾選的相機');
-  const one=sel.length===1; let zip=null; if(!one){ try{ const JZ=await loadJSZip(); zip=new JZ(); }catch(e){ toast('無法載入 ZIP 程式庫，改成逐張下載'); } }
-  const base=camSlug(S.name||'proof'), outs=[], used=new Set(), fail=[];
-  for(let j=0;j<sel.length;j++){ const [c,i]=sel[j]; try{ toast(one?`「${c.name}」渲染中…`:`相機 ${j+1}/${sel.length}「${c.name}」渲染中…`,true); const cv=await st3Render(camK(c),i===C.camI?null:c); const blob=await new Promise(r=>cv.toBlob(r,'image/png')); if(!blob) throw new Error('PNG 編碼失敗');
-      const f=camFname(c,used); if(zip) zip.file(f,blob); else outs.push([f,blob]); }catch(e){ fail.push(c.name); console.warn('[foil-proof] 相機匯出',c.name,e); } }
-  try{ if(zip&&(outs.length||Object.keys(zip.files).length)){ toast('打包 ZIP…',true); await saveBlob(await zip.generateAsync({type:'blob'}),`${base}-cameras.zip`); } else { for(const [f,b] of outs) await saveBlob(b,f); }
-    const ok=sel.length-fail.length; toast(fail.length?`已匯出 ${ok} 台，失敗：${fail.join('、')}`:(one?`已匯出 ${camFname(sel[0][0])}`:`已匯出 ${ok} 台相機`)); }
+/* r134 跨場景輸出：輸出清單列出所有場景的相機，可混選；批次匯出時逐一切到各相機所屬的場景（完整狀態）渲染，完成後切回原場景 */
+function scnCams(si){ const SC=scnList(); if(si===S.sceneI) return st3Cams(); const sc=SC[si]; sc.data=sc.data||{}; const d=sc.data;
+  if(!Array.isArray(d.cams)||!d.cams.length){ d.cams=[{name:'相機 1',cam3d:d.cam3d||null,fov3d:d.fov3d||35,W:d.W||S.scene.W,H:d.H||S.scene.H}]; d.camI=0; } return d.cams; }
+function camByKey(key){ const [si,ci]=String(key).split(':').map(Number); return (scnCams(si)||[])[ci]; }
+async function scnReady(){ await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,350))); for(let n=0;n<20;n++){ const b=ST3.building; if(b){ try{ await b; }catch(e){} } await new Promise(r=>setTimeout(r,250)); if(ST3.building===b) break; } }
+async function st3ExportCams(only){ if(window.__expBusy) return; const SC=scnList(), cur=S.sceneI; try{ st3CamSave(); scnCapture(); }catch(e){}
+  const jobs=[]; SC.forEach((sc,si)=>scnCams(si).forEach((c,ci)=>{ const key=si+':'+ci; if(only!=null?key===String(only):c.out!==false) jobs.push({si,ci}); }));
+  if(!jobs.length) return toast('沒有勾選的相機');
+  jobs.sort((a,b)=>((a.si===cur?0:1)-(b.si===cur?0:1))||(a.si-b.si)||(a.ci-b.ci)); window.__expBusy=true;
+  const one=jobs.length===1; let zip=null; if(!one){ try{ const JZ=await loadJSZip(); zip=new JZ(); }catch(e){ toast('無法載入 ZIP 程式庫，改成逐張下載'); } }
+  const base=camSlug(S.name||'proof'), outs=[], used=new Set(), fail=[]; let n=0;
+  try{ for(const j of jobs){ let label='';
+      try{ if(S.sceneI!==j.si){ toast(`切換到「${SC[j.si].name}」…`,true); scnUse(j.si); await scnReady(); }
+        const c=st3Cams()[j.ci]; label=(SC.length>1?SC[j.si].name+'・':'')+c.name; toast(`${++n}/${jobs.length}「${label}」渲染中…`,true);
+        const cv=await st3Render(camK(c),j.ci===S.scene.camI?null:c); const blob=await new Promise(r=>cv.toBlob(r,'image/png')); if(!blob) throw new Error('PNG 編碼失敗');
+        const f=camFname(c,used); if(zip) zip.file(f,blob); else outs.push([f,blob]); }
+      catch(e){ fail.push(label||`${SC[j.si]&&SC[j.si].name} #${j.ci+1}`); console.warn('[foil-proof] 相機匯出',e); } } }
+  finally{ if(S.sceneI!==cur){ scnUse(cur); try{ await scnReady(); }catch(e){} } window.__expBusy=false; }
+  try{ if(zip&&Object.keys(zip.files).length){ toast('打包 ZIP…',true); await saveBlob(await zip.generateAsync({type:'blob'}),`${base}-cameras.zip`); } else { for(const [f,b] of outs) await saveBlob(b,f); }
+    const ok=jobs.length-fail.length; toast(fail.length?`已匯出 ${ok} 張，失敗：${fail.join('、')}`:(one?`已匯出 ${camFname(camByKey(jobs[0].si+':'+jobs[0].ci))}`:`已匯出 ${ok} 張`)); }
   catch(e){ toast('匯出失敗：'+(e.message||e)); } }
 window.st3ExportCams=st3ExportCams;
 function st3FocusPick(){ const st=ST3; if(!st||!st.R) return; if(ST3E.view!=='shot') st3View('shot'); st._fpick=true; st.R.domElement.style.cursor='crosshair'; st3Inspector();
@@ -5745,7 +5769,7 @@ applyThumbSize();
 /* ===== 左右分欄（同 Figma）：左＝檔案／圖層，右＝設定；寬度不足時退回單欄 ===== */
 (function splitLayout(){ const app=document.querySelector('.app'), right=document.querySelector('aside.panel:not(.lpanel)'), stage=$('#stage'); if(!app||!right||!stage) return;
   const lp=document.createElement('aside'); lp.className='panel lpanel'; lp.id='leftPanel'; const ph=document.createElement('div'); ph.id='lpHold'; ph.hidden=true; document.body.appendChild(ph);
-  const ids=['filesPage','editHead','layerList'], home={}; ids.forEach(id=>{ const el=$('#'+id); if(el){ home[id]=[el.parentNode,el.nextSibling]; } });
+  const ids=['filesPage','editHead','lmSeg','layerList','lmSrc'], home={}; ids.forEach(id=>{ const el=$('#'+id); if(el){ home[id]=[el.parentNode,el.nextSibling]; } });
   const mq=matchMedia('(min-width:1000px)');
   const apply=()=>{ const on=mq.matches;
     if(on){ if(!lp.isConnected) app.insertBefore(lp,stage); ids.forEach(id=>{ const el=$('#'+id); if(el&&el.parentNode!==lp) lp.appendChild(el); }); }
@@ -5789,6 +5813,28 @@ function paperLayerRow(host){ host.querySelector('.layer.paper-layer')?.remove()
 function paperSelect(on,quiet){ PAPER_SEL=on; const a=document.querySelector('aside.panel:not(.lpanel)'); a.classList.toggle('paper-on',on); $('#leftPanel')?.classList.toggle('paper-on',on);
   document.querySelectorAll('#layerList>.layer').forEach(r=>r.classList.toggle('active', on ? r.classList.contains('paper-layer') : (!r.classList.contains('paper-layer') && r.dataset.id===S.active)));
   if(on){ const b=$('#paperBlock'); b&&b.classList.remove('closed'); try{ paperColorField(); }catch(e){} } }
+/* r134 圖層管理：原始 SVG／AI 圖層（群組）樹，可顯示／隱藏、改名（改名後重新辨識效果）；
+   改名與隱藏直接寫回原稿的群組屬性，元素順序不變，所以內部編號（data-k）與效果指派都不受影響 */
+function svgEditK(k,fn){ const clean=S.svgText.replace(/<!DOCTYPE[^>]*(\[[\s\S]*?\])?>/i,'').replace(/<\?xml[^>]*\?>/,''); const doc=new DOMParser().parseFromString(clean,'image/svg+xml'); const root=doc.documentElement; if(doc.querySelector('parsererror')) return false;
+  const all=[root,...root.querySelectorAll('*')].filter(el=>el.nodeName.toLowerCase()!=='script'); /* 與 parseSVGRoot 相同的編號規則 */ let el=null; { let i=0; if(String(k)==='0') el=root; else { root.querySelectorAll('script').forEach(n=>n.remove()); let j=1; for(const x of root.querySelectorAll('*')){ if(String(j)===String(k)){ el=x; break; } j++; } } }
+  if(!el) return false; fn(el); S.svgText=new XMLSerializer().serializeToString(root); return true; }
+function lmReload(){ const keepMode=viewMode; try{ syncDocFromS(); }catch(e){} start(S.svgText,S.name,false); try{ if(keepMode!==viewMode) setViewMode(keepMode); }catch(e){} }
+function lmToggleHide(k){ const g=svgRoot.querySelector(`[data-k="${k}"]`); const hid=g&&g.hasAttribute('data-fp-hide');
+  if(!svgEditK(k,el=>{ if(hid){ el.removeAttribute('data-fp-hide'); if(el.getAttribute('display')==='none') el.removeAttribute('display'); } else { el.setAttribute('data-fp-hide','1'); el.setAttribute('display','none'); } })) return; lmReload(); toast(hid?'已顯示':'已隱藏'); }
+function lmRename(k,nm){ nm=String(nm||'').trim(); if(!nm) return;
+  if(!svgEditK(k,el=>{ if(el.hasAttribute('serif:id')) el.setAttribute('serif:id',nm); else if(el.hasAttribute('inkscape:label')) el.setAttribute('inkscape:label',nm); else el.setAttribute('data-name',nm); })) return;
+  const g0=svgRoot.querySelector(`[data-k="${k}"]`); if(g0) g0.setAttribute('data-name',nm);
+  const r=parseLayerName(nm), old=S.assign[k]; let msg='已改名';
+  if(r&&!['paper','diecut','hide'].includes(r.proc)){ const L=layerFromParsed(r,null); S.assign[k]=L.id; msg=`已改名，辨識為「${L.name}」`; }
+  else if(r&&r.proc==='hide'){ const H=S.layers.find(l=>l.proc==='hide')||newLayer('hide','不印'); S.assign[k]=H.id; msg='已改名，設為不印'; }
+  else if(r&&r.proc==='diecut'){ S.diecut={k}; S._dc=undefined; const H=S.layers.find(l=>l.proc==='hide')||newLayer('hide','不印'); S.assign[k]=H.id; msg='已改名，設為刀模'; }
+  else if(r&&r.proc==='paper') msg='已改名（紙張設定請重新載入檔案套用）';
+  if(S.diecut&&String(S.diecut.k)===String(k)&&!(r&&r.proc==='diecut')){ S.diecut=null; S._dc=undefined; } /* 原本是刀模、改名後不是 → 取消刀模 */
+  if(old&&old!==S.assign[k]&&!Object.values(S.assign).includes(old)){ const i=S.layers.findIndex(l=>l.id===old&&l.proc!=='hide'); if(i>=0) S.layers.splice(i,1); } /* 舊效果沒人用了就移除；圖層 ID 不變 */
+  if(!S.layers.some(l=>l.id===S.active)) S.active=S.layers[0]&&S.layers[0].id;
+  lmReload(); try{ renderLayerList(); }catch(e){} toast(msg); }
+function lmView(v){ if(v) window.__lmView=v; v=window.__lmView||'fx'; const L=$('#layerList'), H=$('#lmSrc'), sg=$('#lmSeg'); if(!L||!H) return; const src=v==='src'; L.hidden=src; H.hidden=!src; ['#paperBack','#paperBlock','#fxDetail'].forEach(q=>{ const e=$(q); if(e) e.classList.toggle('lm-hide',src); });
+  if(sg){ sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); if(!sg.dataset.b){ sg.dataset.b=1; sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ lmView(b.dataset.v); if(b.dataset.v==='src') renderTree(); }); } } }
 function renderTree(){
   const host=$('#tree'); host.innerHTML='';
   const byId = Object.fromEntries(S.layers.map(l=>[l.id,l]));
@@ -5801,8 +5847,11 @@ function renderTree(){
     const isOpen = treeOpen.has(k) ? treeOpen.get(k) : depth<2;
     const n=document.createElement('div'); n.className='tn'+(k===treeSel?' sel':''); n.style.paddingLeft=(6+depth*14)+'px'; n.title='點一下指派到目前圖層';
     const L = eff&&byId[eff];
-    n.innerHTML=`<button class="tw${kidsG.length?'':' leaf'}" title="展開／收合">${isOpen?'▼':'▶'}</button><span class="tl${id?(isLay?' layer':''):' anon'}">${id?esc(id):(el===svgRoot?'svg':'g')}</span><span class="ts">${summary}</span>${L?`<span class="badge${own?'':' inh'}${L.type==='hide'?' hide':''}" style="--c:${L.tint||'#888'}" title="${esc(L.name)}"></span>`:''}`;
+    const hid=el.hasAttribute('data-fp-hide')||el.closest('[data-fp-hide]');
+    n.innerHTML=`<button class="tw${kidsG.length?'':' leaf'}" title="展開／收合">${isOpen?'▼':'▶'}</button>${el!==svgRoot?`<button class="teye${hid?' off':''}" title="${hid?'顯示':'隱藏'}" aria-label="${hid?'顯示':'隱藏'}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">${hid?'<path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z" opacity=".35"/><path d="M3 13 13 3"/>':'<path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z"/><circle cx="8" cy="8" r="1.8"/>'}</svg></button>`:''}<span class="tl${id?(isLay?' layer':''):' anon'}${hid?' hid':''}" title="${el!==svgRoot?'雙擊改名':''}">${id?esc(id):(el===svgRoot?'svg':'g')}</span><span class="ts">${summary}</span>${L?`<span class="tfx${own?'':' inh'}" title="${esc(L.name)}"><i class="badge${L.type==='hide'?' hide':''}" style="--c:${L.tint||'#888'}"></i>${esc(L.name)}</span>`:''}`;
     n.querySelector('.tw').addEventListener('click', e=>{ e.stopPropagation(); treeOpen.set(k,!isOpen); renderTree(); });
+    { const eye=n.querySelector('.teye'); if(eye) eye.addEventListener('click',e=>{ e.stopPropagation(); lmToggleHide(k); }); }
+    { const tl=n.querySelector('.tl'); if(el!==svgRoot&&el.tagName==='g') tl.addEventListener('dblclick',e=>{ e.stopPropagation(); const inp=document.createElement('input'); inp.className='tren'; inp.value=id||''; tl.replaceWith(inp); inp.focus(); inp.select(); let done=false; const fin=ok=>{ if(done) return; done=true; if(ok&&inp.value.trim()&&inp.value.trim()!==id) lmRename(k,inp.value); else renderTree(); }; inp.addEventListener('keydown',ev=>{ if(ev.key==='Enter') fin(true); else if(ev.key==='Escape') fin(false); ev.stopPropagation(); }); inp.addEventListener('blur',()=>fin(true)); inp.addEventListener('click',ev=>ev.stopPropagation()); }); }
     n.addEventListener('click', ()=>assignKey(k, el));
     container.appendChild(n);
     if(kidsG.length){ const box=document.createElement('div'); box.className='tk'+(isOpen?' open':''); container.appendChild(box); kidsG.forEach(c=>build(c,depth+1,eff,box)); }
