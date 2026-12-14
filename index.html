@@ -1337,7 +1337,7 @@ body.scene-ui #leftPanel>#filesPage,body.scene-ui #leftPanel>#editHead,body.scen
 #sceneOutline .so-row.on{background:var(--sel,#FF5511);color:#fff}
 #sceneOutline .so-sub{padding-left:38px;min-height:32px;font-size:12px;color:var(--fg2)}
 #sceneOutline .so-row.on~.so-sub[data-k="cards"]{background:transparent}
-#sceneOutline .so-kid{padding-left:34px;color:var(--fg)}#sceneOutline .so-kid.on{color:#fff}
+#sceneOutline .so-kid{padding-left:34px;color:var(--fg)}.so-row .so-add{flex:none;width:22px;height:22px;margin-right:-4px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--fg2,#888);cursor:pointer}.so-row .so-add:hover{background:var(--track,rgba(127,127,127,.15));color:var(--fg)}.so-row .so-add .sfi{width:14px;height:14px}.so-off span{opacity:.45}#sceneOutline .so-kid.on{color:#fff}
 #table .tfill,#table .tamb{position:absolute;inset:-100%;pointer-events:none;mix-blend-mode:screen}
 #sceneOutline .so-t{width:20px;height:14px;border-radius:2px;background:#ccc center/cover no-repeat;flex:none}
 #sceneOutline .so-row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2710,7 +2710,7 @@ const SIZE_PRESETS=[['1080x1080','1:1 貼文'],['1080x1350','4:5 貼文'],['1080
 const VIEW_PRESETS=[['正上方',0,0],['俯 30°',30,0],['俯 45°',45,0],['左前 45°',45,-35],['右前 45°',45,35],['等角',55,45],['低角 65°',65,0]];
 const SCENE_BG=[['#2a2a2e','深灰'],['#141416','黑'],['#6b6b70','中灰'],['#c9c4bb','暖灰'],['#e9e4da','米白'],['#f5f5f5','白'],['#1f2a3a','深藍'],['#3d2f2a','深棕']];
 const LAYOUT_KEYS=['fanOX','fanOZ','fanRA','fanRB','fanYA','fanYB','tossRX','tossRXR','tossRY','tossRYR','tossRZ','tossRZR','layout','cols','rows','n','rn','size','gap','rot','rot2','bleed','jitter','seed','fanD','fanA0','fanA1','fanGuide','fanCx','fanCy','fanRx','fanRy','brickOff','tossSpread','tossX','tossTilt','tossAir','tossH','randRx','randRy','tilt3','pAX','pAY','pAZ','pBX','pBY','pBZ','incRX','incRY','incRZ','posRX','posRY','posRZ','gapInc','boxX','boxY','boxZ'];
-const LIGHT_KEYS=['lightType','spotAngle','spotBlend','shadowOn','shadowSoft','aim','lampRot','refl3d','lw3d','lh3d','rw3d','rh3d','fixture','reflKind','reflK','reflSize','ambK','ambKelvin','lx','ly','lz','ax','ay','lsize','intensity','spot','soft','kelvin','useLightColor','lightColor','elev','thick','shadow','contact','bg','bgMat','stoneKind','bgScale','bgTex','reflOn','bgGloss','glow','vig'];
+const LIGHT_KEYS=['xlights','lightType','spotAngle','spotBlend','shadowOn','shadowSoft','aim','lampRot','refl3d','lw3d','lh3d','rw3d','rh3d','fixture','reflKind','reflK','reflSize','ambK','ambKelvin','lx','ly','lz','ax','ay','lsize','intensity','spot','soft','kelvin','useLightColor','lightColor','elev','thick','shadow','contact','bg','bgMat','stoneKind','bgScale','bgTex','reflOn','bgGloss','glow','vig'];
 const defaultScene = () => ({W:1080,H:1350,roll:0,lx:.3,ly:.25,lz:.6,ax:.5,ay:.5,lsize:1,intensity:1,spot:.35,soft:.6,kelvin:5500,useLightColor:false,lightColor:'#ffe9c8',elev:8,thick:2,contact:.5,tilt:2,lightMode:'merged',mix:'current',includeCurrent:true,exportScale:1,layout:'grid',cols:2,rows:3,n:7,size:44,gap:36,rot:6,bleed:15,seed:3,pitch:30,yaw:-15,fov:2200,zoom:1,shift:0,shiftX:0,bg:'#2a2a2e',glow:.35,vig:.4,shadow:.6,rn:0,fanD:160,fanA0:-30,fanA1:30,fanGuide:true,fanCx:0,fanCy:0,fanRx:0,fanRy:0,brickOff:50,tossSpread:110,tossX:25,tossTilt:25,tossAir:40,tossH:120,randRx:0,randRy:0,tilt3:3,flipRatio:50,dfx:.5,dfy:.5,aperture:0,ev:0,bgMat:'solid',stoneKind:'marble',bgScale:1,bgTex:.6,bgImgScale:1,bgImgX:0,bgImgY:0,bgImgRot:0,reflOn:true,bgGloss:.3});
 function groupName(el){ // Affinity／Illustrator 匯出的 id 會把空白換成 - 或 _ 並加底線前綴；serif:id／inkscape:label 保留原名，優先用
   const raw = el.getAttribute('serif:id') || el.getAttribute('inkscape:label') || el.getAttribute('data-name') || el.getAttribute('id') || '';
@@ -4699,7 +4699,7 @@ async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(a
   const lamp=new THREE.Group(); lamp.position.set(-.2,.3,.18); scene.add(lamp);
   const grab=new THREE.Mesh(new THREE.SphereGeometry(.012),new THREE.MeshBasicMaterial({color:0xff5511})); lamp.add(grab);
   const key=new THREE.RectAreaLight(0xffffff,6,.4,.28); key.rotation.y=Math.PI; lamp.add(key); { const hp=new RectAreaLightHelper(key); key.add(hp); hp.children.forEach(c=>c.visible=false); hp.type='LineHelper'; }
-  const sh=new THREE.SpotLight(0xffffff,1.6,0,Math.PI/2.6,1,0); sh.castShadow=true; sh.shadow.mapSize.set(2048,2048); sh.shadow.radius=10; sh.shadow.bias=-.0002; shFix(sh); sh.target=target; lamp.add(sh);
+  const sh=new THREE.SpotLight(0xffffff,1.6,0,Math.PI/2.6,1,0); sh.position.set(0,0,0); /* r132 修正：預設 position=(0,1,0) 讓主燈陰影從燈上方 1m 投下，方向錯誤 */ sh.castShadow=true; sh.shadow.mapSize.set(2048,2048); sh.shadow.radius=10; sh.shadow.bias=-.0002; shFix(sh); sh.target=target; lamp.add(sh);
   const reflG=new THREE.Group(); reflG.position.set(.22,.05,.04); scene.add(reflG); const refl=new THREE.SpotLight(0xffffff,.8,0,Math.PI/2.2,1,1.2); refl.target=target; reflG.add(refl); refl.width=.25; refl.height=.25;
   const panel=new THREE.Mesh(new THREE.PlaneGeometry(.25,.25),new THREE.MeshBasicMaterial({visible:false,side:THREE.DoubleSide})); reflG.add(panel); reflG.add(new THREE.LineSegments(new THREE.EdgesGeometry(panel.geometry),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.6})));
   const amb=new THREE.HemisphereLight(0xffffff,0x222222,.15); scene.add(amb);
@@ -4707,13 +4707,13 @@ async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(a
   { const ray=new THREE.Raycaster(), m=new THREE.Vector2(); let d=null; R.domElement.addEventListener('pointerdown',e=>{ if(e.button===0) d=[e.clientX,e.clientY]; });
     R.domElement.addEventListener('pointerup',e=>{ if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>4||tc.dragging) return; d=null; const r=R.domElement.getBoundingClientRect(); m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(m,ST3.cam);
       const pg=ST3.pathG&&ST3.pathG.visible?ray.intersectObjects([ST3.pathG.userData.A,ST3.pathG.userData.B,...(ST3.pathG.userData.O.visible?[ST3.pathG.userData.O]:[])],false):[]; if(pg.length){ st3PathPick(pg[0].object); return; }
-      const h=ray.intersectObjects([grab,panel,...(ST3.camBody?[ST3.camBody]:[]),...(ST3.cards||[])],false); if(h.length){ const o=h[0].object; const k=o===grab?'key':o===panel?'refl':o===ST3.camBody?'camera':null; if(k){ try{ SOBJ_SEL=k; renderOutliner(); applySceneObj(); }catch(e){ st3Select(k); } } else if(ST3.cards&&ST3.cards.includes(o)){ if(ST3E.sel!=='card'||ST3.cards[ST3E.cardI]!==o){ try{ SOBJ_SEL='cards'; renderOutliner(); applySceneObj(); }catch(e){ st3Select('cards'); } } } /* r129 點一下＝選整組（主體）；雙擊＝編輯單張（見 dblclick） */ else tc.attach(o); } });
+      const h=ray.intersectObjects([grab,panel,...(ST3.camBody?[ST3.camBody]:[]),...Object.values(ST3.xl||{}).map(o=>o.mk),...(ST3.cards||[])],false); if(h.length&&h[0].object.userData.xl){ try{ SOBJ_SEL='xl:'+h[0].object.userData.xl; ST3E.sel=SOBJ_SEL; renderOutliner(); applySceneObj(); }catch(e){} return; } if(h.length){ const o=h[0].object; const k=o===grab?'key':o===panel?'refl':o===ST3.camBody?'camera':null; if(k){ try{ SOBJ_SEL=k; renderOutliner(); applySceneObj(); }catch(e){ st3Select(k); } } else if(ST3.cards&&ST3.cards.includes(o)){ if(ST3E.sel!=='card'||ST3.cards[ST3E.cardI]!==o){ try{ SOBJ_SEL='cards'; renderOutliner(); applySceneObj(); }catch(e){ st3Select('cards'); } } } /* r129 點一下＝選整組（主體）；雙擊＝編輯單張（見 dblclick） */ else tc.attach(o); } });
     R.domElement.addEventListener('dblclick',e=>{ if(tc.dragging||!ST3.cards) return; const r=R.domElement.getBoundingClientRect(); m.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(m,ST3.cam);
       const h=ray.intersectObjects(ST3.cards,false); if(!h.length) return; const o=h[0].object; ST3E.cardI=ST3.cards.indexOf(o); SOBJ_SEL='cards'; try{ renderOutliner(); }catch(x){} ST3E.sel='card'; tc.attach(o); st3Inspector(); try{ st3PathGuide(); }catch(x){} }); }
   const resize=()=>{ const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return; R.setSize(w,h); const e=ST3.edit||ST3.cam; e.aspect=w/h; e.updateProjectionMatrix(); try{ st3FitShot(); }catch(x){} }; new ResizeObserver(resize).observe(host);
   Object.assign(ST3,{env:scene,THREE,SVGLoader,R,scene,cam,orbit,lamp,reflG,refl,key,sh,amb,tc,target,host,cards:[]});
   { const t=new THREE.Object3D(); t.position.set(0,0,.5); reflG.add(t); ST3.reflT=t; } /* 反光板不對準目標時：光照向板子正面 */
-  (function loop(){ requestAnimationFrame(loop); if(!ST3.on) return; { const sl=tc.object, ed=(window.ST3E&&ST3E.view==='edit'); grab.visible=ed; const K=ST3.key||key; K.children.forEach(c=>{ if(c.type!=='Mesh'){ c.visible=ed; c.traverse(o=>{ if(o.material&&o.material.color&&o.type!=='Mesh') o.material.color.setHex(sl===lamp?0xff5511:0xffffff); }); } });
+  (function loop(){ requestAnimationFrame(loop); if(!ST3.on) return; try{ const xs=JSON.stringify(S.scene.xlights||[]); if(xs!==ST3._xs){ ST3._xs=xs; xlSync(); } const ed=window.ST3E&&ST3E.view==='edit'; Object.values(ST3.xl||{}).forEach(o=>{ o.mk.visible=ed; if(o.fr) o.fr.visible=ed; if(o.lab) o.lab.visible=ed; }); }catch(e){} { const sl=tc.object, ed=(window.ST3E&&ST3E.view==='edit'); grab.visible=ed; const K=ST3.key||key; K.children.forEach(c=>{ if(c.type!=='Mesh'){ c.visible=ed; c.traverse(o=>{ if(o.material&&o.material.color&&o.type!=='Mesh') o.material.color.setHex(sl===lamp?0xff5511:0xffffff); }); } });
   reflG.children.forEach(c=>{ if(c.type==='LineSegments'){ c.visible=ed&&ST3.refl.visible; c.material.color.setHex(sl===reflG?0xff5511:0xffffff); c.material.opacity=sl===reflG?1:.6; c.scale.set((ST3.refl.width||.25)/.25,(ST3.refl.height||.25)/.25,1); } }); } /* 編輯視角：燈與反光板一律顯示外框；選取中的改成橘色 */ /* 燈／反光板的外框與把手只在選取時顯示 */ if(S.scene.aim!==false) lamp.lookAt(target.position); if(S.scene.reflAim!==false) reflG.lookAt(target.position); if(ST3.camHelper) ST3.camHelper.update(); if(window.st3Guides) st3Guides(); if(window.st3BgLive) st3BgLive(); { const c3=S.scene&&S.scene.cam3d; if(!(window.ST3E&&ST3E.view==='shot'&&c3&&c3.q)) orbit.update(); } st3FlipTick(); if(window.HOLO_U){ lamp.getWorldPosition(HOLO_U.key.value); HOLO_U.I.value=((ST3.key&&ST3.key.intensity)||5)*.5; } { const cm=ST3.cam.matrixWorld.elements, g=ST3.grp, q=ST3.cards&&ST3.cards[0]; const sig=cm.join(',')+'|'+lamp.position.toArray()+'|'+reflG.position.toArray()+'|'+(g?g.position.toArray()+g.rotation.toArray():'')+'|'+(ST3._fy||0)+'|'+(ST3.cards?ST3.cards.length:0)+'|'+(q?q.quaternion.toArray()+q.position.toArray():'')+'|'+R.domElement.width+'x'+R.domElement.height;
     if(sig!==ST3._sig){ ST3._sig=sig; ST3_IDLE=0; } if(++ST3_IDLE>4) return; } /* 3D 攝影棚：鏡頭、燈、卡片都沒動就不重畫 */
   glowRender(ST3,'G',R,scene,ST3.cam); if(ST3.labelR) ST3.labelR.render(scene,ST3.cam); })();
@@ -5142,7 +5142,7 @@ function st3Guides(){ const st=ST3, T=st.THREE; if(!st.shot) return; if(!st._gd)
 window.st3Guides=st3Guides;
 /* 出圖：隱藏所有編輯輔助（鏡頭機身、視錐、外框、把手、標線、格線），以拍攝鏡頭渲染指定尺寸 */
 async function st3Render(k=1,camOv){ const st=ST3, C=S.scene; if(!camOv||camOv.hq){ try{ await window.inkReady(); }catch(e){} } if(st.building) await st.building; await new Promise(r=>setTimeout(r,60));
-  const [cw,chh]=camWH(camOv||null), W=Math.round(cw*k), H=Math.round(chh*k), hide=[st.camHelper,st.camBody,st.grid,st.pathG,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[])].filter(Boolean);
+  const [cw,chh]=camWH(camOv||null), W=Math.round(cw*k), H=Math.round(chh*k), hide=[st.camHelper,st.camBody,st.grid,st.pathG,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[]),...xlAux()].filter(Boolean);
   const keep=hide.map(o=>o.visible); hide.forEach(o=>o.visible=false); const aux=[]; [st.lamp,st.reflG].forEach(g=>g.traverse(o=>{ if((o.type==='LineSegments'||o.type==='Line'||o===st.lamp.children[0]&&o.isMesh)&&o.visible){ aux.push(o); o.visible=false; } }));
   st.lamp.children.forEach(o=>{ if(o.isMesh&&o.visible){ aux.push(o); o.visible=false; } }); (st.key.children||[]).forEach(o=>o.traverse(q=>{ if(q.visible&&!q.isLight){ aux.push(q); q.visible=false; } }));
   const ps=new st.THREE.Vector2(); st.R.getSize(ps); const pr=st.R.getPixelRatio(); const was=st.on; st.on=false;
@@ -5265,6 +5265,7 @@ function st3PathPick(o){ const st=ST3; st.tc.attach(o); if(o.userData.pathKey===
 function st3Store(obj){ const st=ST3, C=S.scene, o=obj||st.tc.object; if(!o) return;
   if(o===st.shot){ const t=new st.THREE.Vector3(0,0,-1).applyQuaternion(o.quaternion).multiplyScalar(o.position.distanceTo(st.target.position)).add(o.position); C.cam3d={p:o.position.toArray(),t:t.toArray(),q:o.quaternion.toArray()}; st.camHelper.update(); }
   else if(o===st.lamp){ stLightToScene(); C.lampRot=C.aim===false?o.rotation.toArray().slice(0,3):null; }
+  else if(o.userData&&o.userData.xl){ const x=xlList().find(y=>y.id===o.userData.xl); if(x) x.p=o.position.toArray().map(v=>Math.round(v*1e4)/1e4); }
   else if(o===st.reflG){ C.refl3d=o.position.toArray(); C.reflRot=C.reflAim===false?o.rotation.toArray().slice(0,3):null; }
   else if(o===st.grp){ C.grp3d={p:o.position.toArray(),r:o.rotation.toArray().slice(0,3)}; }
   else if(st.cards&&st.cards.includes(o)&&o.userData.bp){ st3CardOffSave(o); }
@@ -5302,7 +5303,40 @@ async function st3SetLightType(type){ const st=ST3, T=st.THREE, C=S.scene; C.lig
   else if(type==='point'){ k=new T.PointLight(0xffffff,1,0,1.5); k.castShadow=true; k.shadow.mapSize.set(1024,1024); shFix(k); }
   else if(type==='sun'){ k=new T.DirectionalLight(0xffffff,1); k.castShadow=true; k.shadow.mapSize.set(2048,2048); shFix(k); k.target=st.target; const c=k.shadow.camera; c.left=c.bottom=-.4; c.right=c.top=.4; c.updateProjectionMatrix(); }
   else { k=new T.RectAreaLight(0xffffff,6,.4,.28); k.rotation.y=Math.PI; const {RectAreaLightHelper}=await import('three/addons/helpers/RectAreaLightHelper.js'); const hp=new RectAreaLightHelper(k); hp.children.forEach(c=>c.visible=false); k.add(hp); }
-  st.key=k; st.lamp.add(k); st.sh.intensity=type==='area'?1.6:0; st.sh.angle=Math.PI/2.6; st.sh.penumbra=1; stLightFromScene(); }
+  k.position.set(0,0,0); st.key=k; st.lamp.add(k); st.sh.intensity=type==='area'?1.6:0; st.sh.angle=Math.PI/2.6; st.sh.penumbra=1; stLightFromScene(); }
+/* ===== r132 多光源：主燈之外可新增光源（面光源／聚光燈／點光源／平行光），各自位置、對準目標、色溫、強度、大小與陰影；
+   資料存在 S.scene.xlights（跟著場景與 JSON 參數），3D 物件依資料自動同步；面光源本身不投影，另配一盞同位置的柔光投影燈（同主燈） ===== */
+const XL_TYPES=[['area','面光源（柔光箱）'],['spot','聚光燈'],['point','點光源'],['sun','平行光（太陽）']];
+function xlList(){ const C=S.scene; if(!Array.isArray(C.xlights)) C.xlights=[]; return C.xlights; }
+function xlName(){ const used=new Set(['主燈',...xlList().map(x=>x.name)]); let n=xlList().length+2; while(used.has('燈光 '+String(n).padStart(2,'0'))) n++; return '燈光 '+String(n).padStart(2,'0'); }
+function xlNew(base){ const st=ST3, lp=st&&st.lamp?st.lamp.position:{x:-.2,y:.3,z:.18}, r3=v=>Math.round(v*1e4)/1e4;
+  return Object.assign({type:'spot',on:true,p:[r3(-lp.x||.2),r3(lp.y||.3),r3(lp.z||.18)],t:[0,0,0],kelvin:5500,intensity:1,w:30,h:20,angle:35,blend:.4,shadow:true,soft:.5},base||{},{id:'xl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:xlName()}); }
+function xlAdd(base){ const x=xlNew(base); xlList().push(x); saveSoon(); xlSync(); SOBJ_SEL='xl:'+x.id; try{ ST3E.sel=SOBJ_SEL; renderOutliner(); applySceneObj(); }catch(e){} toast(`已新增「${x.name}」`); return x; }
+function xlDup(id){ const x=xlList().find(x=>x.id===id); if(!x) return; const c=JSON.parse(JSON.stringify(x)); delete c.id; delete c.name; c.p=[c.p[0]+.05,c.p[1],c.p[2]+.05]; xlAdd(c); }
+function xlFromKey(){ const st=ST3, C=S.scene, ty=C.lightType||'area', p=st.lamp.position, k=st.key;
+  xlAdd({type:ty,p:[p.x+.05,p.y,p.z+.05],t:st.target.position.toArray(),kelvin:C.kelvin??5500,intensity:C.intensity??1,w:Math.round((k.width||.3)*100),h:Math.round((k.height||.2)*100),angle:C.spotAngle??30,blend:C.spotBlend??.4,shadow:C.shadowOn!==false,soft:C.shadowSoft??.5}); }
+function xlDel(id){ const L=xlList(), i=L.findIndex(x=>x.id===id); if(i<0) return; const nm=L[i].name; L.splice(i,1); saveSoon(); xlSync(); SOBJ_SEL='key'; try{ ST3E.sel='key'; renderOutliner(); applySceneObj(); }catch(e){} toast(`已刪除「${nm}」`); }
+function xlDispose(st,o){ st.scene.remove(o.g); st.scene.remove(o.tg); if(st.tc&&st.tc.object===o.g) st.tc.detach(); o.g.traverse(n=>{ if(n.shadow&&n.shadow.map){ n.shadow.map.dispose(); n.shadow.map=null; } if(n.geometry) n.geometry.dispose(); if(n.material&&n.material.dispose) n.material.dispose(); }); if(o.lab&&o.lab.element) o.lab.element.remove(); }
+function xlSync(){ const st=ST3; if(!st||!st.scene||!st.THREE) return; const T=st.THREE, L=xlList(); st.xl=st.xl||{};
+  for(const id of Object.keys(st.xl)){ const x=L.find(y=>y.id===id); if(!x||x.type!==st.xl[id].type){ xlDispose(st,st.xl[id]); delete st.xl[id]; } }
+  L.forEach(x=>{ let o=st.xl[x.id];
+    if(!o){ o=st.xl[x.id]={type:x.type}; const g=new T.Group(), tg=new T.Object3D(); g.userData.xl=x.id; st.scene.add(g); st.scene.add(tg); o.g=g; o.tg=tg;
+      const mk=new T.Mesh(new T.SphereGeometry(.011),new T.MeshBasicMaterial({color:0xffffff})); mk.userData.xl=x.id; g.add(mk); o.mk=mk;
+      let l; if(x.type==='spot') l=new T.SpotLight(0xffffff,1,0,.6,.4,1.5); else if(x.type==='point') l=new T.PointLight(0xffffff,1,0,1.5); else if(x.type==='sun') l=new T.DirectionalLight(0xffffff,1); else { l=new T.RectAreaLight(0xffffff,6,.3,.2); l.rotation.y=Math.PI; }
+      l.position.set(0,0,0); /* three 的聚光燈／平行光預設 position=(0,1,0)，要歸零才會在標記位置 */ g.add(l); o.l=l; if('target' in l&&l.target) l.target=tg;
+      if(x.type==='area'){ const sh=new T.SpotLight(0xffffff,1.6,0,Math.PI/2.6,1,0); sh.position.set(0,0,0); sh.target=tg; g.add(sh); o.sh=sh; const fr=new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(1,1)),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.6})); fr.rotation.y=Math.PI; g.add(fr); o.fr=fr; }
+      const cs=o.sh||l; cs.castShadow=true; cs.shadow.mapSize.set(x.type==='point'?1024:2048,x.type==='point'?1024:2048); cs.shadow.bias=-.0002; shFix(cs); if(x.type==='sun'){ const c=cs.shadow.camera; c.left=c.bottom=-.4; c.right=c.top=.4; c.updateProjectionMatrix(); } o.cs=cs;
+      if(st.CSS2D){ const d=document.createElement('div'); d.className='st3-lab'; const lb=new st.CSS2D(d); lb.position.set(0,.02,0); g.add(lb); o.lab=lb; ST3E.labels.push(lb); } }
+    const on=x.on!==false, col=stKelvin(x.kelvin??5500), pw=+(x.intensity??1);
+    o.g.position.fromArray(x.p); o.tg.position.fromArray(x.t); o.g.lookAt(o.tg.position); o.g.updateMatrixWorld(true);
+    o.l.visible=on; o.l.color.copy(col);
+    if(x.type==='area'){ o.l.width=Math.max(.01,(x.w||30)/100); o.l.height=Math.max(.01,(x.h||20)/100); o.l.intensity=6*pw; o.fr.scale.set(o.l.width,o.l.height,1); o.sh.color.copy(col); o.sh.intensity=on?1.6*Math.min(pw,2):0; o.sh.visible=on; }
+    else if(x.type==='spot'){ o.l.intensity=pw*1.2; o.l.angle=Math.max(1,Math.min(89,x.angle??35))*Math.PI/180; o.l.penumbra=x.blend??.4; }
+    else if(x.type==='point') o.l.intensity=pw*.8; else o.l.intensity=pw*2.5;
+    o.cs.castShadow=on&&x.shadow!==false; o.cs.shadow.radius=2+(x.soft??.5)*20;
+    if(o.lab){ o.lab.element.textContent=x.name; } o.mk.material.color.setHex(!on?0x666666:(st.tc&&st.tc.object===o.g?0xff5511:0xffffff)); });
+  try{ ST3_POKE(); }catch(e){} }
+function xlAux(){ const st=ST3; return Object.values(st&&st.xl||{}).flatMap(o=>[o.mk,o.fr,o.lab].filter(Boolean)); }
 function stLightFromScene(){ const st=ST3, C=S.scene, k=st.k||1e-3; if(!st._drag){ st.lamp.position.set(((C.lx??.3)*C.W-C.W/2)*k, Math.max(.03,(C.lz??.6)*C.W*k), ((C.ly??.25)*C.H-C.H/2)*k); if(C.aim===false&&C.lampRot) st.lamp.rotation.set(...C.lampRot); }
   const type=C.lightType||'area', key=st.key, pw=C.intensity??1, col=C.useLightColor&&C.lightColor?new st.THREE.Color(C.lightColor):stKelvin(C.kelvin??5500);
   key.color.copy(col); st.sh.color.copy(col);
@@ -5318,6 +5352,15 @@ function stLightFromScene(){ const st=ST3, C=S.scene, k=st.k||1e-3; if(!st._drag
 const CM=v=>(v*100).toFixed(1), FROM_CM=v=>(+v)/100, DEG=r=>(r*180/Math.PI).toFixed(1), RAD=d=>(+d)*Math.PI/180;
 function camSize(w,h){ const c=st3Cams()[S.scene.camI]; c.W=w; c.H=h; stCamFromScene(); st3ExpBtn(); st3CamBar(); st3CamThumbs(); saveSoon(); }
 function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
+  if(String(sel).startsWith('xl:')){ const x=xlList().find(y=>y.id===sel.slice(3)); if(!x) return null; const up=re=>{ saveSoon(); xlSync(); if(re) st3Inspector(); else st3Inspector(true); };
+    const v3=(h,k)=>({h,f:['X','Y','Z'].map((a,i)=>({l:a,u:'cm',live:1,g:()=>CM(x[k][i]),s:v=>{ x[k][i]=FROM_CM(v); up(); }}))});
+    return [{h:'光源',f:[{l:'名稱',g:()=>x.name,s:v=>{ if(String(v).trim()){ x.name=String(v).trim(); try{ renderOutliner(); }catch(e){} up(); } }},{l:'啟用',t:'chk',g:()=>x.on!==false,s:v=>{ x.on=!!v; try{ renderOutliner(); }catch(e){} up(); }},{l:'類型',t:'sel',o:XL_TYPES,g:()=>x.type,s:v=>{ x.type=v; up(true); }}]},
+      {h:'光',f:[{l:'色溫',u:'K',rg:[2000,10000,100,'kelvin'],g:()=>x.kelvin??5500,s:v=>{ x.kelvin=+v; up(); }},{l:'強度',u:'×',rg:[0,4,.05,'lum'],g:()=>(+(x.intensity??1)).toFixed(2),s:v=>{ x.intensity=+v; up(); }},
+        ...(x.type==='area'?[{l:'寬',u:'cm',g:()=>x.w??30,s:v=>{ x.w=Math.max(1,+v||1); up(); }},{l:'高',u:'cm',g:()=>x.h??20,s:v=>{ x.h=Math.max(1,+v||1); up(); }}]:[]),
+        ...(x.type==='spot'?[{l:'照射角',u:'°',rg:[5,90,1],g:()=>x.angle??35,s:v=>{ x.angle=+v; up(); }},{l:'邊緣柔化',u:'',rg:[0,1,.01,'soft'],g:()=>(+(x.blend??.4)).toFixed(2),s:v=>{ x.blend=+v; up(); }}]:[])]},
+      v3('位置','p'),v3('對準目標','t'),
+      {h:'陰影',f:[{l:'陰影',t:'chk',g:()=>x.shadow!==false,s:v=>{ x.shadow=!!v; up(); }},{l:'柔和度',u:'',rg:[0,1,.01,'soft'],g:()=>(+(x.soft??.5)).toFixed(2),s:v=>{ x.soft=+v; up(); }}]},
+      {h:'',f:[{l:'',t:'btn',txt:'複製',s:()=>xlDup(x.id)},{l:'',t:'btn',txt:'刪除',s:()=>xlDel(x.id)}]}]; }
   const xyz=(o,lab)=>({h:lab||'位置',f:['X','Y','Z'].map((a,i)=>({l:a,u:'cm',live:1,g:()=>CM(o.position.getComponent(i)),s:v=>{ o.position.setComponent(i,FROM_CM(v)); st3Store(o); }}))});
   const rot=(o,dis)=>({h:'旋轉',f:['X','Y','Z'].map((a,i)=>({l:a,u:'°',dis,live:1,g:()=>DEG(['x','y','z'].map(k=>o.rotation[k])[i]),s:v=>{ o.rotation[['x','y','z'][i]]=RAD(v); st3Store(o); }}))});
   if(sel==='camera') return [{h:'相機',f:[{l:'名稱',g:()=>st3Cams()[S.scene.camI].name,s:v=>{ if(String(v).trim()){ st3Cams()[S.scene.camI].name=String(v).trim(); st3CamBar(); try{ renderOutliner(); }catch(e){} saveSoon(); } }},{l:'',t:'btn',txt:'＋ 從編輯視角新增相機',s:()=>st3CamAdd()}]},{h:'畫面',f:[{l:'尺寸',t:'sel',o:[['',`自訂 ${camWH().join('×')}`],...SIZE_PRESETS.map(([v,t])=>[v,`${t} ${v.replace('x','×')}`])],g:()=>{ const v=camWH().join('x'); return SIZE_PRESETS.some(p=>p[0]===v)?v:''; },s:v=>{ if(!v) return; const [w,h]=v.split('x').map(Number); camSize(w,h); st3Inspector(); }},
@@ -5335,7 +5378,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
         ...(ty==='area'?[{l:'寬',u:'cm',g:()=>CM(st.key.width),s:v=>{ C.lw3d=FROM_CM(v); sync(); }},{l:'高',u:'cm',g:()=>CM(st.key.height),s:v=>{ C.lh3d=FROM_CM(v); sync(); }}]:[]),
         ...(ty==='spot'?[{l:'照射角',u:'°',rg:[5,90,1],g:()=>C.spotAngle??30,s:v=>{ C.spotAngle=+v; sync(); }},{l:'邊緣柔化',u:'',rg:[0,1,.01,'soft'],g:()=>(C.spotBlend??.4).toFixed(2),s:v=>{ C.spotBlend=+v; sync(); }}]:[])]},
       xyz(st.lamp),{h:'方向',f:[{l:'對準目標',t:'chk',g:()=>C.aim!==false,s:v=>{ C.aim=!!v; st3Inspector(); saveSoon(); }}]},rot(st.lamp,C.aim!==false),
-      {h:'陰影',f:[{l:'陰影',t:'chk',g:()=>C.shadowOn!==false,s:v=>{ C.shadowOn=!!v; sync(); }},{l:'柔和度',u:'',rg:[0,1,.01,'soft'],g:()=>(C.shadowSoft??.5).toFixed(2),s:v=>{ C.shadowSoft=+v; sync(); }}]}]; }
+      {h:'陰影',f:[{l:'陰影',t:'chk',g:()=>C.shadowOn!==false,s:v=>{ C.shadowOn=!!v; sync(); }},{l:'柔和度',u:'',rg:[0,1,.01,'soft'],g:()=>(C.shadowSoft??.5).toFixed(2),s:v=>{ C.shadowSoft=+v; sync(); }}]},{h:'',f:[{l:'',t:'btn',txt:'複製成新光源',s:()=>xlFromKey()}]}]; }
   if(sel==='refl') return [{h:'反光板',f:[{l:'種類',t:'sel',o:[['white','白'],['silver','銀'],['gold','金'],['off','不使用']],g:()=>C.reflKind||'white',s:v=>{ C.reflKind=v; sync(); }},{l:'強度',u:'×',rg:[0,2,.05,'refl'],g:()=>(C.reflK??.4).toFixed(2),s:v=>{ C.reflK=+v; sync(); }},
       {l:'寬',u:'cm',g:()=>CM(st.refl.width),s:v=>{ C.rw3d=FROM_CM(v); sync(); }},{l:'高',u:'cm',g:()=>CM(st.refl.height),s:v=>{ C.rh3d=FROM_CM(v); sync(); }}]},xyz(st.reflG),{h:'方向',f:[{l:'對準目標',t:'chk',g:()=>C.reflAim!==false,s:v=>{ C.reflAim=!!v; if(!v) C.reflRot=st.reflG.rotation.toArray().slice(0,3); sync(); st3Inspector(); saveSoon(); }}]},rot(st.reflG,C.reflAim!==false)];
   if(sel==='cards'&&st.grp){ const lay=C.layout, ch=(k,v)=>{ C[k]=v; sceneChanged(true); setTimeout(()=>st3Inspector(true),400); };
@@ -5474,7 +5517,7 @@ function st3CamThumbs(now){ clearTimeout(_camT); _camT=setTimeout(async()=>{ con
   try{ const C=S.scene, L=st3Cams(); st3CamSave(); const out=[];
     for(let i=0;i<L.length;i++){ const [a,b]=camWH(L[i]); out[i]=await st3Render(Math.min(1,112/Math.max(a,b)),i===C.camI?null:L[i]); } st._thumbs=out; st3CamBar(); }
   catch(e){ console.warn('[foil-proof] 相機縮圖',e); } finally{ _camBusy=false; if(_camAgain) st3CamThumbs(); } }, now?60:900); }
-function st3Select(k){ ST3E.sel=k; const st=ST3; if(!st||!st.tc) return; st.tc.showX=st.tc.showY=st.tc.showZ=true; const o={camera:st.shot,key:st.lamp,lights:st.lamp,refl:st.reflG,cards:st.grp,card:(st.cards||[])[ST3E.cardI]}[k]; if(o&&ST3E.view==='edit') st.tc.attach(o); else st.tc.detach(); st3Inspector(); try{ st3PathGuide(); }catch(e){} }
+function st3Select(k){ ST3E.sel=k; const st=ST3; if(!st||!st.tc) return; st.tc.showX=st.tc.showY=st.tc.showZ=true; const o=String(k).startsWith('xl:')?((st.xl||{})[k.slice(3)]||{}).g:{camera:st.shot,key:st.lamp,lights:st.lamp,refl:st.reflG,cards:st.grp,card:(st.cards||[])[ST3E.cardI]}[k]; if(o&&String(k).startsWith('xl:')) st.tc.setMode('translate'); if(o&&ST3E.view==='edit') st.tc.attach(o); else st.tc.detach(); st3Inspector(); try{ st3PathGuide(); }catch(e){} }
 
 /* ===== 光暈後製（r118）：HDR 高光（雷射繞射、燙箔反光）往外溢出的柔和散射（Unreal Bloom：多層高斯模糊疊加）。
    卡片模式、3D 攝影棚與匯出共用；可在工具列關閉（設定存在本機）。 */
@@ -5625,17 +5668,18 @@ function renderOutliner(){ const lp=$('#leftPanel'), rp=document.querySelector('
   if(lp){ if(o.parentNode!==lp) lp.appendChild(o); } else if(rp){ const top=rp.querySelector('.rp-top'); if(o.parentNode!==rp||o.previousSibling!==top) rp.insertBefore(o,top?top.nextSibling:rp.firstChild); }
   o.classList.toggle('so-compact',!lp); const cams=(window.ST3&&ST3.on)?st3Cams():[];
   const docs=(S.docs||[]).filter(d=>!d.backOf);
-  o.innerHTML=`<div class="so-head">場景</div>`+SOBJ.map(it=>`<div class="so-row${it.k===SOBJ_SEL&&!(it.k==='cards'&&window.ST3E&&ST3E.sel==='card')?' on':''}" data-k="${it.k}">${sceneIcon(it.icon)}<span>${it.label}</span></div>`+
+  o.innerHTML=`<div class="so-head">場景</div>`+SOBJ.map(it=>`<div class="so-row${it.k===SOBJ_SEL&&!(it.k==='cards'&&window.ST3E&&ST3E.sel==='card')?' on':''}" data-k="${it.k}">${sceneIcon(it.icon)}<span>${it.label}</span>${(it.k==='lights'||it.k==='camera')&&window.ST3&&ST3.on?`<button type="button" class="so-add" data-add="${it.k}" title="${it.k==='lights'?'新增光源':'新增相機（編輯視角時從目前視角建立）'}" aria-label="${it.k==='lights'?'新增光源':'新增相機'}">${sfIcon('plus')}</button>`:''}</div>`+
     (it.k==='cards'?docs.map(d=>`<div class="so-row so-sub" data-k="cards" data-doc="${d.id}"><i class="so-t" style="background-image:${docThumb(d)}"></i><span>${esc(d.name||'SVG')}</span></div>`).join('')+soCards():'')+
     (it.k==='camera'&&cams.length?cams.map((c,i)=>`<div class="so-row so-sub so-cam${i===S.scene.camI?' on-cam':''}" data-k="camera" data-cam="${i}">${sceneIcon('<circle cx="8" cy="8" r="'+(i===S.scene.camI?3:2)+'"/>')}<span>${esc(c.name)}</span></div>`).join(''):'')+
     
-    (it.kids?it.kids.map(c=>`<div class="so-row so-sub so-kid${c.k===SOBJ_SEL?' on':''}" data-k="${c.k}">${sceneIcon(c.icon)}<span>${c.label}</span></div>`).join(''):'')).join('');
+    (it.kids?it.kids.map(c=>`<div class="so-row so-sub so-kid${c.k===SOBJ_SEL?' on':''}" data-k="${c.k}">${sceneIcon(c.icon)}<span>${c.label}</span></div>`+(c.k==='key'&&window.ST3&&ST3.on?xlList().map(x=>`<div class="so-row so-sub so-kid${'xl:'+x.id===SOBJ_SEL?' on':''}${x.on===false?' so-off':''}" data-k="xl:${x.id}">${sceneIcon(x.type==='area'?'<rect x="3" y="4" width="10" height="8" rx="1"/>':x.type==='sun'?'<circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/>':x.type==='point'?'<circle cx="8" cy="8" r="3.5"/>':'<path d="M5 3h6l2.5 10h-11z"/>')}<span>${esc(x.name)}</span></div>`).join(''):'')).join(''):'')).join('');
+  o.querySelectorAll('.so-add').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.add==='lights') xlAdd(); else { try{ st3CamAdd(); }catch(x){} } });
   o.querySelectorAll('.so-sub[data-doc]').forEach(r=>docThumbLive(r.querySelector('.so-t'),r.dataset.doc));
   { const dc=o.querySelector('details.so-cards'); if(dc) dc.addEventListener('toggle',()=>{ window.__soCardsOpen=dc.open; }); }
   o.querySelectorAll('.so-row[data-card]').forEach(r=>r.onclick=e=>{ e.stopPropagation(); SOBJ_SEL='cards'; ST3E.cardI=+r.dataset.card; try{ st3Select('card'); }catch(x){} renderOutliner(); });
   o.querySelectorAll('.so-row:not([data-card]):not(summary)').forEach(r=>r.onclick=()=>{ SOBJ_SEL=r.dataset.k; try{ if(window.ST3E) ST3E.sel=r.dataset.k; }catch(x){} if(r.dataset.cam) st3CamUse(+r.dataset.cam,false); if(r.dataset.shot){ const x=S.shots[+r.dataset.shot]; if(x){ applyShot(x); sceneChanged(true,true); toast(`已套用鏡頭「${x.name}」`); } } renderOutliner(); applySceneObj(); }); }
 function applySceneObj(){ try{ if(window.ST3&&ST3.shot) st3Select(SOBJ_SEL); }catch(e){} ['#sFixture','#sReflKind','#sReflK','#sReflSize','#sAmbK','#sAmbKelvin'].forEach(id=>{ const el=$(id), row=el&&el.closest('.row'), lm=row&&row.closest('details.lmore'); if(lm){ lm.parentNode.insertBefore(row,lm); } }); { const fx=$('#sFixture')?.closest('.row'), sec=fx&&fx.closest('.sec'), first=sec&&sec.querySelector(':scope>.row'); if(fx&&first&&first!==fx) sec.insertBefore(fx,first); }
-  const all=SOBJ.flatMap(x=>[x,...(x.kids||[])]); const it=all.find(x=>x.k===SOBJ_SEL)||SOBJ[0]; const rp=document.querySelector('aside.panel:not(.lpanel)');
+  const all=SOBJ.flatMap(x=>[x,...(x.kids||[])]); const it=String(SOBJ_SEL).startsWith('xl:')?{secs:['light']}:(all.find(x=>x.k===SOBJ_SEL)||SOBJ[0]); const rp=document.querySelector('aside.panel:not(.lpanel)');
   rp.querySelectorAll('.tabpane[data-scene-pane]').forEach(pn=>{ let any=false; pn.querySelectorAll(':scope>.sec').forEach(sc=>{ const on=it.secs.includes(sc.dataset.sec); sc.style.display=on?'':'none'; any=any||on; }); pn.classList.toggle('so-show',any); }); }
 function sceneUIOn(on){ document.body.classList.toggle('scene-ui',on); if(on){ renderOutliner(); applySceneObj(); } }
 
