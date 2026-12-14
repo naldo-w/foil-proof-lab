@@ -4684,9 +4684,9 @@ async function studioMaps(docId){
 }
 async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(async()=>{
   const THREE=await import('three'), {OrbitControls}=await import('three/addons/controls/OrbitControls.js'), {TransformControls}=await import('three/addons/controls/TransformControls.js'), {RectAreaLightUniformsLib}=await import('three/addons/lights/RectAreaLightUniformsLib.js'), {SVGLoader}=await import('three/addons/loaders/SVGLoader.js'), {RectAreaLightHelper}=await import('three/addons/helpers/RectAreaLightHelper.js');
-  RectAreaLightUniformsLib.init();
+  RectAreaLightUniformsLib.init(); pcssPatch(THREE);
   const host=document.createElement('div'); host.id='studio3d'; $('#stage').appendChild(host);
-  const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio)); R.shadowMap.enabled=true; R.shadowMap.type=THREE.VSMShadowMap; R.toneMapping=THREE.NeutralToneMapping; R.outputColorSpace=THREE.SRGBColorSpace; host.appendChild(R.domElement);
+  const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio)); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFShadowMap; /* r131 改用 PCSS（見 pcssPatch），不再用 VSM */ R.toneMapping=THREE.NeutralToneMapping; R.outputColorSpace=THREE.SRGBColorSpace; host.appendChild(R.domElement);
   const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1a1a1a);
   { const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'); const pm=new THREE.PMREMGenerator(R); scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture; scene.environmentIntensity=.22; } /* 攝影棚環境反射：鏡面箔在任何角度都反映周圍的白板與燈箱 */
   const cam=new THREE.PerspectiveCamera(35,1,.005,50); cam.position.set(.12,.32,.36);
@@ -5271,6 +5271,30 @@ function st3Store(obj){ const st=ST3, C=S.scene, o=obj||st.tc.object; if(!o) ret
   try{ st3CamThumbs(); }catch(e){} saveSoon(); }
 /* 陰影相機：預設 near=0.5m／far=500m，燈離卡片只有幾十公分 → 卡片被近裁切面切掉、深度精度不足，陰影出現方塊與斷裂；
    改成 5cm～4m（1cm 會出現條紋）；VSM 模糊取樣加到 24（預設 8 在大半徑時陰影會變成一塊塊方格） */
+/* r131 陰影改寫：VSM 遇到薄卡片層層相疊會漏光、整片糊成髒污。改為 PCSS（接觸硬化軟陰影）：
+   先在光源投影空間找遮擋物平均深度，再依「遮擋物到地面的距離 ÷ 遮擋物到光源的距離 × 光源大小」決定柔化範圍——
+   卡片貼地處邊緣清楚，離地越高陰影越柔、越淡；不漏光、不拖影。shadow.radius＝光源大小（柔和度滑桿控制） */
+function pcssPatch(T){ const SC=T.ShaderChunk; let c=SC.shadowmap_pars_fragment; if(c.includes('pcssShadow')) return;
+  const fnc=`
+	#define PCSS_N 32
+	#define PCSS_B 16
+	float pcssLin(float d){ const float n=.05, f=4.; return n*f/(f-d*(f-n)); }
+	float pcssShadow(sampler2D sm, vec2 size, float radius, vec4 sc){
+		float rot=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831853;
+		float zr=sc.z, lz=pcssLin(zr), L=radius*.006, srch=clamp(L*.4,2./size.x,.02), bs=0., bn=0.;
+		for(int i=0;i<PCSS_B;i++){ float fi=float(i), r=sqrt((fi+.5)/float(PCSS_B)), a=fi*2.39996323+rot; vec2 uv=sc.xy+vec2(cos(a),sin(a))*r*srch;
+			float d=unpackRGBAToDepth(texture2D(sm,uv)); if(d<zr){ bs+=pcssLin(d); bn+=1.; } }
+		if(bn<.5) return 1.;
+		float lb=bs/bn, pen=clamp(L*(lz-lb)/max(lb,1e-3), 1.2/size.x, .035), s=0.;
+		for(int i=0;i<PCSS_N;i++){ float fi=float(i), r=sqrt((fi+.5)/float(PCSS_N)), a=fi*2.39996323+rot; vec2 uv=sc.xy+vec2(cos(a),sin(a))*r*pen;
+			s+=step(zr,unpackRGBAToDepth(texture2D(sm,uv))); }
+		return s/float(PCSS_N); }
+`;
+  c=c.replace('float getShadow( sampler2D shadowMap,', fnc+'\n\tfloat getShadow( sampler2D shadowMap,');
+  const k='#if defined( SHADOWMAP_TYPE_PCF )', i=c.indexOf(k, c.indexOf('float getShadow( sampler2D shadowMap,'));
+  if(i<0){ console.warn('[foil-proof] PCSS 安裝失敗，保留原本陰影'); return; }
+  c=c.slice(0,i)+k+'\n\t\t\tshadow = pcssShadow( shadowMap, shadowMapSize, shadowRadius, shadowCoord );\n\t\t#elif defined( PCSS_LEGACY_PCF )'+c.slice(i+k.length);
+  SC.shadowmap_pars_fragment=c; }
 function shFix(l){ const c=l.shadow.camera; c.near=.05; c.far=4; c.updateProjectionMatrix(); l.shadow.blurSamples=24; return l; }
 /* ---- 主燈類型 ---- */
 async function st3SetLightType(type){ const st=ST3, T=st.THREE, C=S.scene; C.lightType=type; const old=st.key; st.lamp.remove(old); if(old.dispose) old.dispose();
