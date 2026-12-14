@@ -5249,7 +5249,7 @@ function st3CardOffSave(c){ const st=ST3, C=S.scene, i=st.cards.indexOf(c); if(i
 /* 檢查器：選中起點／終點／圓心時，對應的數值列加上醒目標示 */
 function st3InspHL(){ const box=document.getElementById('st3insp'); if(!box) return; box.querySelectorAll('.si-hl').forEach(e=>e.classList.remove('si-hl'));
   const st=ST3, o=st&&st.tc&&st.tc.object, k=o&&o.userData.pathKey; if(!k||ST3E.sel!=='cards') return; const fan=S.scene.layout==='fan', rot=st.tc.mode==='rotate';
-  const G=fan?{A:rot?['每張旋轉・統一']:[],B:rot?['逐張遞增・旋轉']:[],O:[]}:{A:[rot?'每張旋轉・統一':'起點・第一張'],B:[rot?'逐張遞增・旋轉':'終點・最後一張'],O:[]};
+  const G=fan?{A:rot?['每張旋轉・統一']:[],B:rot?['逐張遞增・旋轉']:[],O:[]}:{A:[rot?'起點旋轉':'起點・第一張'],B:[rot?'終點旋轉':'終點・最後一張'],O:[]};
   const L=fan&&!rot?{A:['起始角','半徑'],B:['結束角','半徑'],O:['圓心 X','圓心 Z']}:fan&&rot&&k==='O'?{O:['起始角','結束角']}:{};
   let first=null; box.querySelectorAll('[data-gh]').forEach(e=>{ if((G[k]||[]).includes(e.dataset.gh)||(L[k]||[]).includes(e.dataset.fl)){ e.classList.add('si-hl'); first=first||e; } });
   if(first) first.scrollIntoView({block:'nearest'}); }
@@ -5334,14 +5334,19 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
     const path=lay==='cascade'||lay==='toss', P=path?pathParams():null;
     const p3=(h,k)=>({h,f:['X','Y','Z'].map((a,i)=>({l:a,u:'cm',g:()=>pathParams()[k][i],s:v=>{ const P=pathParams(); /* 起點／終點：第一次修改時先把三軸都寫入，避免另一軸跟著舊換算變動 */ ['X','Y','Z'].forEach((b,j)=>{ if(C['p'+k+b]===undefined) C['p'+k+b]=P[k][j]; }); ch('p'+k+a,+v||0); }}))});
     const i3=(h,k,u)=>({h,f:['X','Y','Z'].map(a=>({l:a,u,g:()=>C[k+a]??0,s:v=>ch(k+a,+v||0)}))});
+    /* r128 起點／終點旋轉（°，X 前後傾、Y 水平轉、Z 側傾）：第一張＝起點、最後一張＝終點，中間逐張平均過渡。
+       內部沿用「統一旋轉＋逐張遞增」，所以路徑標記的旋轉把手、單張排列都一致 */
+    const pr3=(h,k)=>({h,f:['X','Y','Z'].map((a,i)=>({l:a,u:'°',live:1,g:()=>{ const v=st3PathRots()[k][i]; return Math.round(v*10)/10; },s:v=>{ const R=st3PathRots(), A=R.A.slice(), B=R.B.slice(), n=Math.max(1,C.n|0); (k==='A'?A:B)[i]=+v||0; if(n<2&&k==='B') A[i]=B[i];
+      const r2=x=>Math.round(x*1e3)/1e3; C.tossRX=r2(A[0]); C.tossRZ=r2(-A[1]); C.tossRY=r2(A[2]); if(n>1){ C.incRX=r2((B[0]-A[0])/R.n1); C.incRY=r2((B[1]-A[1])/R.n1); C.incRZ=r2((B[2]-A[2])/R.n1); }
+      sceneChanged(true); try{ st3PathGuide(); }catch(e){} setTimeout(()=>st3Inspector(true),400); }}))});
     /* 3D 座標：Y 朝上。卡片的平面旋轉（舊欄位 tossRZ）其實是繞 Y 軸，所以顯示在 Y；舊 tossRY（前後翻）顯示在 Z */
     const RK={X:['X',1],Y:['Z',-1],Z:['Y',1]};
     const r6=(h,suf,u)=>({h,f:['X','Y','Z'].map(a=>{ const [b,sg]=RK[a], k='tossR'+b+suf; return {l:a,u,g:()=>suf?Math.abs(C[k]??0):sg*(C[k]??0),s:v=>ch(k,suf?Math.abs(+v||0):sg*(+v||0))}; })});
     const docs=(S.docs||[]).filter(d=>!d.backOf).map(d=>({l:(d.name||'SVG').replace(/^樣本卡\s*·\s*/,''),t:'chk',g:()=>d.use!==false,s:v=>{ d.use=!!v; sceneChanged(true,true); }}));
     return [xyz(st.grp,'整組位置'),rot(st.grp),{h:'',f:[{l:'',t:'btn',txt:'整組歸零',s:()=>{ delete C.grp3d; stPlaceCards(); stCamFromScene(); st3Inspector(); saveSoon(); }},...(C.cardOff&&Object.keys(C.cardOff).length?[{l:'',t:'btn',txt:`還原單張調整（${Object.keys(C.cardOff).length} 張）`,s:()=>{ delete C.cardOff; stPlaceCards(); st3Inspector(); saveSoon(); }}]:[])]},
-      {h:'擺法',f:rows},...(lay==='random'&&(C.rn|0)>0?[{h:'範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>randBox()[i],s:v=>{ const b=randBox(); C.boxX=b[0]; C.boxY=b[1]; C.boxZ=b[2]; C['box'+a]=Math.abs(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }}))}]:[]),...fanInc,...(path?[p3('起點・第一張','A'),p3('終點・最後一張','B'),{h:'間隔',f:[{l:'間隔',u:'cm',ro:true,g:()=>{ const P=pathParams(), n=Math.max(1,C.n|0), d=Math.hypot(...[0,1,2].map(i=>P.B[i]-P.A[i])), g=(P.gapInc||0)/100; let tot=0; for(let i=1;i<n;i++) tot+=Math.pow(1+g,i-1); const a=d/(tot||1); return n>1?(g&&n>2?a.toFixed(1)+' → '+(a*Math.pow(1+g,n-2)).toFixed(1):a.toFixed(1)):'—'; }},{l:'間隔遞增',u:'%',g:()=>pathParams().gapInc||0,s:v=>ch('gapInc',Math.max(-90,+v||0))}]},
-        i3('逐張遞增・旋轉','incR','°'),{h:'位置・隨機範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>pathParams().posR[i],s:v=>ch('posR'+a,Math.abs(+v||0))}))}]:[]),
-      r6('每張旋轉・統一','','°'),r6('每張旋轉・隨機範圍','R','±°'),{h:'',f:[{l:'',t:'btn',txt:'重新隨機',s:()=>{ $('#sShuffle').click(); }}]},
+      {h:'擺法',f:rows},...(lay==='random'&&(C.rn|0)>0?[{h:'範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>randBox()[i],s:v=>{ const b=randBox(); C.boxX=b[0]; C.boxY=b[1]; C.boxZ=b[2]; C['box'+a]=Math.abs(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }}))}]:[]),...fanInc,...(path?[p3('起點・第一張','A'),pr3('起點旋轉','A'),p3('終點・最後一張','B'),pr3('終點旋轉','B'),{h:'間隔',f:[{l:'間隔',u:'cm',ro:true,g:()=>{ const P=pathParams(), n=Math.max(1,C.n|0), d=Math.hypot(...[0,1,2].map(i=>P.B[i]-P.A[i])), g=(P.gapInc||0)/100; let tot=0; for(let i=1;i<n;i++) tot+=Math.pow(1+g,i-1); const a=d/(tot||1); return n>1?(g&&n>2?a.toFixed(1)+' → '+(a*Math.pow(1+g,n-2)).toFixed(1):a.toFixed(1)):'—'; }},{l:'間隔遞增',u:'%',g:()=>pathParams().gapInc||0,s:v=>ch('gapInc',Math.max(-90,+v||0))}]},
+        {h:'位置・隨機範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>pathParams().posR[i],s:v=>ch('posR'+a,Math.abs(+v||0))}))}]:[]),
+      ...(path?[]:[r6('每張旋轉・統一','','°')]),r6('每張旋轉・隨機範圍','R','±°'),{h:'',f:[{l:'',t:'btn',txt:'重新隨機',s:()=>{ $('#sShuffle').click(); }}]},
       {h:'檔案',f:docs}]; }
   if(sel==='studio') return [{h:'棚景',f:[{l:'類型',t:'sel',o:Object.entries(SETS),g:()=>ST3P.set,s:v=>{ ST3P.set=v; stBuildSet(); st._bgKey=''; const e=$('#st3Set'); if(e) e.value=v; }},
       {l:'顏色',t:'color',g:()=>C.bg||'#3a3a3c',s:v=>{ C.bg=v; try{ syncSceneValues(); }catch(e){} saveSoon(); }},
