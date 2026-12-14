@@ -5456,17 +5456,35 @@ function st3Select(k){ ST3E.sel=k; const st=ST3; if(!st||!st.tc) return; st.tc.s
    卡片模式、3D 攝影棚與匯出共用；可在工具列關閉（設定存在本機）。 */
 const GLOW=window.GLOW={on:(()=>{ try{ return localStorage.getItem('fp.glow')!=='0'; }catch(e){ return true; } })(), mods:null, loading:null, strength:.1, radius:.22, threshold:2.4}; /* r123：修正過曝——只有極亮的繞射亮點才溢光，大面積燙箔（玫瑰金、亮銀）不再整片發霧 */
 function glowLoad(){ if(GLOW.mods) return Promise.resolve(GLOW.mods); return GLOW.loading||(GLOW.loading=Promise.all(['EffectComposer','RenderPass','UnrealBloomPass','OutputPass','ShaderPass','BokehPass'].map(n=>import('three/addons/postprocessing/'+n+'.js'))).then(a=>{ GLOW.mods=Object.assign({},...a); return GLOW.mods; })); }
+/* r130 景深重寫：散景圓盤取樣（黃金角螺旋 64 點＋每像素隨機旋轉），以「樣本自己的模糊圈是否蓋到此像素」加權，
+   清楚的前景不會被後方模糊吃掉、模糊的前景會自然蓋過後景；不再有 41 點固定取樣的重影。aperture＝模糊圈半徑（畫面高的比例）／距離差 */
+const DOF_MAIN=`
+float cocAt(vec2 uv){ float z=getViewZ(getDepth(uv)); return clamp((focus+z)*aperture,-maxblur,maxblur); }
+void main(){
+  float c0=cocAt(vUv), r0=abs(c0), zc=-getViewZ(getDepth(vUv));
+  vec4 base=texture2D(tColor,vUv);
+  float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  float R=maxblur; vec4 acc=base; float wsum=1.;
+  const int N=64; const float GA=2.39996323;
+  for(int i=1;i<N;i++){
+    float fi=float(i), rr=sqrt(fi/float(N))*R, th=fi*GA+ign*6.2831853;
+    vec2 o=vec2(cos(th),sin(th))*rr; vec2 uv=vUv+vec2(o.x/aspect,o.y);
+    float zs=-getViewZ(getDepth(uv)), cs=abs(cocAt(uv));
+    if(zs>zc+1e-4) cs=min(cs,r0); /* 後方的樣本最多只模糊到本像素的程度（清楚的物件邊緣不被後景滲入） */
+    float w=clamp((cs-rr)/max(R/float(N)*2.,1e-5)+.5,0.,1.);
+    acc+=texture2D(tColor,uv)*w; wsum+=w; }
+  gl_FragColor=acc/wsum; }`;
 function glowMake(R,scene,cam){ const M=GLOW.mods, T=ST3.THREE; if(!M) return null; const sz=R.getDrawingBufferSize(new T.Vector2());
   const comp=new M.EffectComposer(R,new T.WebGLRenderTarget(Math.max(1,sz.x),Math.max(1,sz.y),{type:T.HalfFloatType})); const rp=new M.RenderPass(scene,cam); rp.clearAlpha=0; comp.addPass(rp);
   /* 先清掉 NaN／Inf：單一壞像素經過模糊會擴散成整片黑 */ comp.addPass(new M.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',fragmentShader:'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c=texture2D(tDiffuse,vUv); bvec4 ok=equal(c,c); c=vec4(ok.x?c.x:0.,ok.y?c.y:0.,ok.z?c.z:0.,ok.w?c.w:0.); gl_FragColor=clamp(c,0.,64.); }'}));
   /* r127 景深：每台相機各自的光圈／對焦距離（薄透鏡公式換算模糊量）；保留透明度 */
-  let bokeh=null; if(M.BokehPass){ bokeh=new M.BokehPass(scene,cam,{focus:1,aperture:0,maxblur:.04}); const mb=bokeh.materialBokeh; mb.fragmentShader=mb.fragmentShader.replace('gl_FragColor.a = 1.0;',''); mb.needsUpdate=true; bokeh.enabled=false; comp.addPass(bokeh); }
+  let bokeh=null; if(M.BokehPass){ bokeh=new M.BokehPass(scene,cam,{focus:1,aperture:0,maxblur:.04}); const mb=bokeh.materialBokeh; mb.fragmentShader=mb.fragmentShader.slice(0,mb.fragmentShader.indexOf('void main()'))+DOF_MAIN; mb.needsUpdate=true; bokeh.enabled=false; comp.addPass(bokeh); }
   const bloom=new M.UnrealBloomPass(new T.Vector2(sz.x,sz.y),GLOW.strength,GLOW.radius,GLOW.threshold); comp.addPass(bloom);
   { const bm=bloom.blendMaterial; bm.blending=T.CustomBlending; bm.blendEquation=T.AddEquation; bm.blendSrc=T.OneFactor; bm.blendDst=T.OneFactor; bm.blendSrcAlpha=T.ZeroFactor; bm.blendDstAlpha=T.OneFactor; bm.needsUpdate=true; } /* 光暈只加在顏色、不改透明度：卡片外仍透明，但因畫布是預乘透明，光會疊加到背景上 */ comp.addPass(new M.OutputPass()); return {comp,rp,bloom,bokeh,w:0,h:0,pr:0}; }
 /* r127 每台相機的曝光（EV）與景深：只作用在拍攝鏡頭（鏡頭視角、縮圖、匯出），編輯視角不受影響 */
 function camLens(cam){ const st=window.ST3; if(!st||cam!==st.shot||!S||!S.scene) return null; const C=S.scene, N=+C.ap3d||0;
   const ev=+C.ev3d||0; if(!N) return {ev,dof:0}; const fs=Math.max(.01,camFocus()), fm=18/Math.tan((cam.fov*(st._fa?1:1))*Math.PI/360)/1000, H=.036;
-  return {ev,dof:1,focus:fs,A:1.25*fm*fm/(N*fs*Math.max(1e-4,fs-fm)*H)}; }
+  return {ev,dof:1,focus:fs,A:.5*fm*fm/(N*fs*Math.max(1e-4,fs-fm)*H)}; }
 function camFocus(){ const st=ST3, C=S.scene; if(C.fd3d>0) return C.fd3d; const cam=st&&st.shot; if(!cam) return 1; const T=st.THREE;
   let t=C.cam3d&&C.cam3d.t?new T.Vector3().fromArray(C.cam3d.t):(st._autoT||st.target.position); const v=t.clone().applyMatrix4(cam.matrixWorldInverse); return Math.max(.01,-v.z); }
 function glowRender(o,key,R,scene,cam){ const L=camLens(cam); R.toneMappingExposure=L?Math.pow(2,L.ev):1; const dof=!!(L&&L.dof);
@@ -5474,7 +5492,7 @@ function glowRender(o,key,R,scene,cam){ const L=camLens(cam); R.toneMappingExpos
   let G=o[key]; if(!G) G=o[key]=glowMake(R,scene,cam); if(!G){ R.render(scene,cam); return; } const T=ST3.THREE, s=R.getSize(new T.Vector2()), pr=R.getPixelRatio();
   if(G.w!==s.x||G.h!==s.y||G.pr!==pr){ G.comp.setPixelRatio(pr); G.comp.setSize(s.x,s.y); G.w=s.x; G.h=s.y; G.pr=pr; }
   G.bloom.enabled=GLOW.on; G.bloom.strength=GLOW.strength; G.bloom.radius=GLOW.radius; G.bloom.threshold=GLOW.threshold; G.rp.scene=scene; G.rp.camera=cam;
-  if(G.bokeh){ G.bokeh.enabled=dof; if(dof){ const u=G.bokeh.uniforms; G.bokeh.scene=scene; G.bokeh.camera=cam; u.focus.value=L.focus; u.aperture.value=L.A; u.maxblur.value=.04; u.aspect.value=s.x/s.y; } }
+  if(G.bokeh){ G.bokeh.enabled=dof; if(dof){ const u=G.bokeh.uniforms; G.bokeh.scene=scene; G.bokeh.camera=cam; u.focus.value=L.focus; u.aperture.value=L.A; u.maxblur.value=.022; u.aspect.value=s.x/s.y; } }
   G.comp.render(); }
 window.glowLoad=()=>glowLoad(); window.glowSet=on=>glowSet(on);
 function glowSet(on){ GLOW.on=on; try{ localStorage.setItem('fp.glow',on?'1':'0'); }catch(e){} document.querySelectorAll('#btnGlow,#st3Glow').forEach(b=>b.classList.toggle('on',on)); try{ ST3_POKE(); if(window.CV3) CV3._sig=''; }catch(e){} }
