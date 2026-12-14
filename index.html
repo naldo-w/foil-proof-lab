@@ -1952,12 +1952,9 @@ body:not(.viewer) .stage>.bmc{display:none!important}
     <div id="emptyState" class="empty-state" hidden>
       <div class="es-card">
         <div class="es-title">燙印打樣室 <span>Foil Proof Lab</span></div>
-        <p class="es-p">把 SVG 或圖片（PNG／JPG／TIFF）拖到這裡，或</p>
-        <button class="btn primary" id="esUpload">加入 SVG 或圖片</button>
-        <div class="es-sub">效果樣本卡</div>
-        <div class="es-swatches">
-          <button data-swatch="swatch-foil-metal.svg">燙箔金屬色</button><button data-swatch="swatch-foil-pigment.svg">燙箔純色</button><button data-swatch="swatch-holo.svg">燙雷射</button><button data-swatch="swatch-ink.svg">油墨</button><button data-swatch="swatch-finish.svg">表面處理</button><button data-swatch="swatch-riso.svg">孔版疊色</button>
-        </div>
+        <p class="es-p">把 SVG、AI 或圖片（PNG／JPG／TIFF）拖到這裡，或</p>
+        <button class="btn primary" id="esUpload">加入檔案</button>
+        
         <button class="btn ghost" id="esNaming">圖層命名規則與支援字眼</button>
         <p class="es-note">圖層命名 <b>工法_色碼+加工</b>（例：燙箔_G-22、印刷_白墨+打凸、燙雷射_碎鑽、紙_新百代 #141414）會自動套用效果。</p>
       </div>
@@ -3227,7 +3224,7 @@ function autoName(L){
   if(L.proc==='hide') return '不印';
   if(L.proc==='raster'){ let n=(L.riso?'孔版':(PRINT_SHORT[L.print]||'柯式'))+'_'+(L.srcName||'圖片'); if(L.print==='screen'&&!L.riso&&L.colors>1) n+=` ${L.mesh||120}目`; const fin=[]; if(L.relief!=='none') fin.push(RELIEFS[L.relief]); if(L.uv!=='none') fin.push(UV_SUBS[L.uv].replace('／水晶膠','')); return fin.length ? n+'+'+fin.join('+') : n; }
   const parts=[PROC_SHORT[L.proc]||L.proc];
-  if(L.proc==='holo') parts.push(HOLO_SUBS[L.sub]||'');
+  if(L.proc==='holo') parts.push((HOLO_SUBS[L.sub]||'').replace(/雷射$/,'')); /* r136 燙雷射_花火（不再「燙雷射_花火雷射」） */
   if(PROCS[L.proc].colored){ const c=colorName(L); const sub=(HOLO_SUBS[L.sub]||'').replace(/雷射|膜/g,''); if(!(L.proc==='holo' && c && (c.includes(sub)||sub.includes(c)||/^銀$/.test(c)))) parts.push(c); } // 雷射：顏色若只是重複種類名（珍珠箔 · 珍珠箔）或預設銀就省略
   let n=parts.filter(Boolean).join('_'); // 命名規則：工法_色碼+加工
   const fin=[]; if(L.relief!=='none') fin.push(RELIEFS[L.relief]); if(L.uv!=='none') fin.push(UV_SUBS[L.uv].replace('／水晶膠','')); if(L.puff) fin.push('發泡'); if(L.flock) fin.push('植絨');
@@ -7462,3 +7459,15 @@ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;document
 <script>(()=>{ const b=document.getElementById('btnGlow'); if(!b) return; b.classList.toggle('on',GLOW.on); b.onclick=()=>glowSet(!GLOW.on); })();</script>
 
 <script>(()=>{ if(!document.body.dataset.mode) document.body.dataset.mode='single'; })(); /* r122：一開始就是卡片模式，場景專用按鈕（鏡頭）不顯示 */</script>
+
+<script>
+/* r136 HIG 樣式：放在最後載入，確保覆蓋前面的規則 */
+(function(){ const st=document.createElement('style'); st.id='hig136'; st.textContent='\n/* r136 HIG：品牌橘只給主要動作（匯出）；選取狀態改用中性色；浮在畫布上的工具列統一一種材質、彈出選單統一一種材質 */\n:root{--selbg:rgba(255,255,255,.13);--selfg:#fff}\nhtml[data-ui="light"]{--selbg:rgba(0,0,0,.08);--selfg:#1d1d1f}\n@media (prefers-color-scheme: light){ html:not([data-ui="dark"]){--selbg:rgba(0,0,0,.08);--selfg:#1d1d1f} }\n.so-row.on{background:var(--selbg)!important;color:var(--selfg)!important}\n#st3view button.on{background:var(--selbg)!important;color:var(--selfg)!important}\n.c-th.on canvas,#st3cams .c-th.on i{box-shadow:0 0 0 2px var(--selfg)!important}\n#btnShotMenu{display:none!important}\n.stage-tools,.bmc,#st3bar label,#st3view,#st3tools,#st3cams,#st3sel{-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important}\n.menu,#pmPop{-webkit-backdrop-filter:blur(24px) saturate(160%)!important;backdrop-filter:blur(24px) saturate(160%)!important}\n.rp-foot{position:sticky;bottom:0;z-index:5;margin-top:auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--sep,rgba(127,127,127,.15));background:color-mix(in oklab,var(--panelbg,#1e1e1e) 85%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}\n.rp-foot #expWrap{display:flex;width:100%}\n.rp-foot #btnExport{flex:1;height:32px;border-radius:8px;font-weight:600}\n.rp-foot #btnExport{justify-content:center;text-align:center}\n.so-head .so-add{border:0!important;outline:0}\nbody.empty .rp-foot,aside.panel[data-nav=\"files\"] .rp-foot{display:none}\n#layerList#layerList>.layer.active .layer-h .name,#layerList#layerList>.layer.active .ib{color:var(--selfg)!important}\n#lmSeg.lm-seg{height:auto!important;overflow:visible!important;padding:2px;gap:2px}\n#lmSeg.lm-seg button{height:26px!important;line-height:26px;border-radius:6px}\n#layerList#layerList>.layer.active{background:var(--selbg)!important;box-shadow:none!important;color:var(--selfg)!important}\n#layerList#layerList>.layer.active .layer-h span,#layerList#layerList>.layer.active .layer-h b{color:var(--selfg)!important}\n.rp-foot .menu{top:auto!important;bottom:calc(100% + 6px);left:0;right:0;min-width:0}\n'; document.head.appendChild(st); })();
+</script>
+<script>
+/* r136 頂部「匯出」移到右側欄底部（主要動作，唯一使用品牌橘）；頂部「鏡頭」移除（已由場景／相機取代，舊鏡頭會自動轉成相機） */
+(function(){ const mv=()=>{ const rp=document.querySelector('aside.panel:not(.lpanel)'), w=document.getElementById('expWrap'); if(!rp||!w) return false;
+  let f=document.getElementById('rpFoot'); if(!f){ f=document.createElement('div'); f.id='rpFoot'; f.className='rp-foot'; rp.appendChild(f); }
+  if(w.parentNode!==f) f.appendChild(w); if(f.parentNode!==rp||rp.lastElementChild!==f) rp.appendChild(f); return true; };
+  if(!mv()) document.addEventListener('DOMContentLoaded',mv); new MutationObserver(()=>{ const rp=document.querySelector('aside.panel:not(.lpanel)'), f=document.getElementById('rpFoot'); if(rp&&f&&rp.lastElementChild!==f) rp.appendChild(f); }).observe(document.querySelector('aside.panel:not(.lpanel)')||document.body,{childList:true}); })();
+</script>
