@@ -128,7 +128,7 @@ async function test(name, fn) {
     await clickText(p, '燙箔金屬色'); await p.waitForTimeout(3000);
     assert(await openStudio(p), '攝影棚沒有建立卡片');
     const sc = () => p.evaluate(() => (FP.S.scenes || []).length + '@' + FP.S.sceneI);
-    await p.evaluate(() => document.querySelector('#sceneOutline [data-add="scene"]').click()); await p.waitForTimeout(2500); const a = await sc();
+    await p.evaluate(() => document.querySelector('#sceneOutline [data-add="scene"]').click()); await p.waitForTimeout(300); const a = await sc(); /* 新增後馬上復原：場景操作要立刻記錄，不能等延遲存檔 */
     await p.evaluate(() => document.getElementById('btnUndo').click()); await p.waitForTimeout(2500); const u = await sc();
     await p.evaluate(() => document.getElementById('btnRedo').click()); await p.waitForTimeout(2500); const r = await sc();
     assert(a === '2@1' && u === '1@0' && r === '2@1', `場景 新增 ${a}／復原 ${u}／重做 ${r}`);

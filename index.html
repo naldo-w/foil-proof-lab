@@ -5786,17 +5786,17 @@ function scnApply(){ const C=S.scene; if(C.docUse) (S.docs||[]).forEach(d=>{ if(
   try{ syncSceneValues(); }catch(e){} try{ renderOutliner(); applySceneObj(); }catch(e){} try{ st3Inspector(); }catch(e){} }
 function scnUse(i){ const L=scnList(); if(i===S.sceneI||!L[i]) return; scnCapture(); S.sceneI=i; const d=L[i].data;
   if(d){ Object.keys(S.scene).forEach(k=>delete S.scene[k]); Object.assign(S.scene,JSON.parse(JSON.stringify(d))); }
-  scnApply(); saveSoon(); }
+  scnApply(); save(); }
 function scnAdd(fromData){ const L=scnList(); scnCapture(); const C0=S.scene;
   const data=fromData?JSON.parse(JSON.stringify(fromData)):Object.assign(defaultScene(),{W:C0.W,H:C0.H,st3p:{pose:'flat',set:'cyc',light:'soft'},docUse:C0.docUse});
   if(Array.isArray(data.xlights)) data.xlights.forEach(x=>x.id='xl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)); /* 複製場景：光源換新 ID，避免衝突 */
   delete data.cams; if(fromData&&fromData.cams) data.cams=JSON.parse(JSON.stringify(fromData.cams));
   const sc={id:scnId(),name:scnName(),data}; L.splice(S.sceneI+1,0,sc); S.sceneI=S.sceneI+1;
   Object.keys(S.scene).forEach(k=>delete S.scene[k]); Object.assign(S.scene,JSON.parse(JSON.stringify(data)));
-  SOBJ_SEL='scene'; try{ ST3E.sel='scene'; }catch(e){} scnApply(); saveSoon(); toast(`已新增「${sc.name}」`); return sc; }
+  SOBJ_SEL='scene'; try{ ST3E.sel='scene'; }catch(e){} scnApply(); save(); toast(`已新增「${sc.name}」`); return sc; } /* r148 場景操作立刻記一筆復原紀錄，不等延遲存檔 */
 function scnDup(){ scnCapture(); const L=scnList(), src=L[S.sceneI]; const sc=scnAdd(src.data); sc.name=src.name+' 複本'; try{ renderOutliner(); st3Inspector(); }catch(e){} }
 function scnDel(){ const L=scnList(); if(L.length<2) return; const nm=L[S.sceneI].name; L.splice(S.sceneI,1); const i=Math.max(0,S.sceneI-1); S.sceneI=i; const d=L[i].data;
-  if(d){ Object.keys(S.scene).forEach(k=>delete S.scene[k]); Object.assign(S.scene,JSON.parse(JSON.stringify(d))); } scnApply(); saveSoon(); toast(`已刪除「${nm}」`); }
+  if(d){ Object.keys(S.scene).forEach(k=>delete S.scene[k]); Object.assign(S.scene,JSON.parse(JSON.stringify(d))); } scnApply(); save(); toast(`已刪除「${nm}」`); }
 function renderOutliner(){ const lp=$('#leftPanel'), rp=document.querySelector('aside.panel:not(.lpanel)'); let o=$('#sceneOutline'); if(!o){ o=document.createElement('div'); o.id='sceneOutline'; }
   if(lp){ if(o.parentNode!==lp) lp.appendChild(o); } else if(rp){ const top=rp.querySelector('.rp-top'); if(o.parentNode!==rp||o.previousSibling!==top) rp.insertBefore(o,top?top.nextSibling:rp.firstChild); }
   o.classList.toggle('so-compact',!lp); const cams=(window.ST3&&ST3.on)?st3Cams():[];
@@ -6751,7 +6751,8 @@ function applyState(o){
   try{
     const od=o.docs.find(x=>x.id===o.docId), svgChanged=!!(od&&(od.svgV||'0')!==(S.svgV||'0'));
     const docChanged = svgChanged || o.docId!==S.docId || JSON.stringify(o.docs.map(d=>d.id))!==JSON.stringify((S.docs||[]).map(d=>d.id));
-    S.docs=o.docs.map(d=>({...d, svgText:svgArchive[d.id+'@'+(d.svgV||'0')]||svgArchive[d.id]||''})).filter(d=>d.svgText); S.shots=o.shots||[]; const scnMoved=Array.isArray(o.scenes)&&o.scenes.length&&((o.sceneI||0)!==(S.sceneI||0)||JSON.stringify(o.scenes.map(x=>x.id))!==JSON.stringify((S.scenes||[]).map(x=>x.id))); if(Array.isArray(o.scenes)&&o.scenes.length){ S.scenes=o.scenes.map(x=>({...x,data:x.data?JSON.parse(JSON.stringify(x.data)):undefined})); S.sceneI=o.sceneI||0; } S.scene=Object.assign(defaultScene(),o.scene); S.side=o.side||'front'; if(o.preview) S.preview=o.preview;
+    S.docs=o.docs.map(d=>({...d, svgText:svgArchive[d.id+'@'+(d.svgV||'0')]||svgArchive[d.id]||''})).filter(d=>d.svgText); S.shots=o.shots||[]; if(!Array.isArray(o.scenes)||!o.scenes.length){ const s0=(S.scenes||[])[0]; o.scenes=[{id:(s0&&s0.id)||('s'+Date.now().toString(36)),name:(s0&&s0.name)||'場景 01'}]; o.sceneI=0; } /* r148 較早的紀錄沒有場景清單：視為只有一個場景（否則復原到那時會留下後來新增的場景） */
+    const scnMoved=((o.sceneI||0)!==(S.sceneI||0)||JSON.stringify(o.scenes.map(x=>x.id))!==JSON.stringify((S.scenes||[]).map(x=>x.id))); S.scenes=o.scenes.map(x=>({...x,data:x.data?JSON.parse(JSON.stringify(x.data)):undefined})); S.sceneI=o.sceneI||0; S.scene=Object.assign(defaultScene(),o.scene); S.side=o.side||'front'; if(o.preview) S.preview=o.preview;
     Object.keys(docStore).forEach(id=>{ if(!S.docs.find(d=>d.id===id)){ docStore[id].root.remove(); delete docStore[id]; } });
     const d=S.docs.find(x=>x.id===o.docId)||S.docs[0];
     if(docChanged || !d){ S.docId=null; switchDoc(d.id,false); }
