@@ -4745,7 +4745,7 @@ async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(a
     const bg=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x3a3a3c,roughness:.9,side:THREE.DoubleSide})); bg.receiveShadow=true; scene.add(bg); ST3.bg=bg; }
   const target=new THREE.Object3D(); scene.add(target);
   const lamp=new THREE.Group(); lamp.position.set(-.2,.3,.18); scene.add(lamp);
-  const grab=new THREE.Mesh(new THREE.SphereGeometry(.012),new THREE.MeshBasicMaterial({color:0xff5511})); lamp.add(grab);
+  const grab=new THREE.Mesh(new THREE.SphereGeometry(.012),new THREE.MeshBasicMaterial({color:0xffffff})); lamp.add(grab);
   const key=new THREE.RectAreaLight(0xffffff,6,.4,.28); key.rotation.y=Math.PI; lamp.add(key); { const hp=new RectAreaLightHelper(key); key.add(hp); hp.children.forEach(c=>c.visible=false); hp.type='LineHelper'; }
   const sh=new THREE.SpotLight(0xffffff,1.6,0,Math.PI/2.6,1,0); sh.position.set(0,0,0); /* r132 修正：預設 position=(0,1,0) 讓主燈陰影從燈上方 1m 投下，方向錯誤 */ sh.castShadow=true; sh.shadow.mapSize.set(2048,2048); sh.shadow.radius=10; sh.shadow.bias=-.0002; shFix(sh); sh.target=target; lamp.add(sh);
   const reflG=new THREE.Group(); reflG.position.set(.22,.05,.04); scene.add(reflG); const refl=new THREE.SpotLight(0xffffff,.8,0,Math.PI/2.2,1,1.2); refl.target=target; reflG.add(refl); refl.width=.25; refl.height=.25;
@@ -4761,8 +4761,8 @@ async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(a
   const resize=()=>{ const w=host.clientWidth,h=host.clientHeight; if(!w||!h) return; R.setSize(w,h); const e=ST3.edit||ST3.cam; e.aspect=w/h; e.updateProjectionMatrix(); try{ st3FitShot(); }catch(x){} }; new ResizeObserver(resize).observe(host);
   Object.assign(ST3,{env:scene,THREE,SVGLoader,R,scene,cam,orbit,lamp,reflG,refl,key,sh,amb,tc,target,host,cards:[]});
   { const t=new THREE.Object3D(); t.position.set(0,0,.5); reflG.add(t); ST3.reflT=t; } /* 反光板不對準目標時：光照向板子正面 */
-  (function loop(){ requestAnimationFrame(loop); if(!ST3.on||document.hidden) return; ST3._fc=(ST3._fc||0)+1; try{ if(ST3_IDLE<=4||ST3._fc%30===0){ const xs=JSON.stringify(S.scene.xlights||[]); if(xs!==ST3._xs){ ST3._xs=xs; xlSync(); } } /* r143 效能：畫面靜止時不必每幀序列化光源清單 */ const ed=window.ST3E&&ST3E.view==='edit'; Object.values(ST3.xl||{}).forEach(o=>{ o.mk.visible=ed; if(o.fr) o.fr.visible=ed; if(o.lab) o.lab.visible=ed; }); }catch(e){} { const sl=tc.object, ed=(window.ST3E&&ST3E.view==='edit'); grab.visible=ed; const K=ST3.key||key; K.children.forEach(c=>{ if(c.type!=='Mesh'){ c.visible=ed; c.traverse(o=>{ if(o.material&&o.material.color&&o.type!=='Mesh') o.material.color.setHex(sl===lamp?0xff5511:0xffffff); }); } });
-  reflG.children.forEach(c=>{ if(c.type==='LineSegments'){ c.visible=ed&&ST3.refl.visible; c.material.color.setHex(sl===reflG?0xff5511:0xffffff); c.material.opacity=sl===reflG?1:.6; c.scale.set((ST3.refl.width||.25)/.25,(ST3.refl.height||.25)/.25,1); } }); } /* 編輯視角：燈與反光板一律顯示外框；選取中的改成橘色 */ /* 燈／反光板的外框與把手只在選取時顯示 */ if(S.scene.aim!==false) lamp.lookAt(target.position); if(S.scene.reflAim!==false) reflG.lookAt(target.position); if(ST3.camHelper) ST3.camHelper.update(); if(window.st3Guides) st3Guides(); if(window.st3BgLive) st3BgLive(); { const c3=S.scene&&S.scene.cam3d; if(!(window.ST3E&&ST3E.view==='shot'&&c3&&c3.q)) orbit.update(); } st3FlipTick(); if(window.HOLO_U){ lamp.getWorldPosition(HOLO_U.key.value); HOLO_U.I.value=((ST3.key&&ST3.key.intensity)||5)*.5; } { const cm=ST3.cam.matrixWorld.elements, g=ST3.grp, q=ST3.cards&&ST3.cards[0]; const sig=cm.join(',')+'|'+lamp.position.toArray()+'|'+reflG.position.toArray()+'|'+(g?g.position.toArray()+g.rotation.toArray():'')+'|'+(ST3._fy||0)+'|'+(ST3.cards?ST3.cards.length:0)+'|'+(q?q.quaternion.toArray()+q.position.toArray():'')+'|'+R.domElement.width+'x'+R.domElement.height;
+  (function loop(){ requestAnimationFrame(loop); if(!ST3.on||document.hidden) return; ST3._fc=(ST3._fc||0)+1; try{ if(ST3_IDLE<=4||ST3._fc%30===0){ const xs=JSON.stringify(S.scene.xlights||[]); if(xs!==ST3._xs){ ST3._xs=xs; xlSync(); } } /* r143 效能：畫面靜止時不必每幀序列化光源清單 */ const ed=window.ST3E&&ST3E.view==='edit'; Object.values(ST3.xl||{}).forEach(o=>{ o.mk.visible=ed; if(o.fr) o.fr.visible=ed; if(o.lab) o.lab.visible=ed; }); }catch(e){} { const sl=tc.object, ed=(window.ST3E&&ST3E.view==='edit'); grab.visible=ed; const K=ST3.key||key; K.children.forEach(c=>{ if(c.type!=='Mesh'){ c.visible=ed; c.traverse(o=>{ if(o.material&&o.material.color&&o.type!=='Mesh') o.material.color.setHex(sl===lamp?0xffffff:0x8e8e93); }); } });
+  reflG.children.forEach(c=>{ if(c.type==='LineSegments'){ c.visible=ed&&ST3.refl.visible; c.material.color.setHex(sl===reflG?0xffffff:0x8e8e93); c.material.opacity=sl===reflG?1:.6; c.scale.set((ST3.refl.width||.25)/.25,(ST3.refl.height||.25)/.25,1); } }); } /* 編輯視角：燈與反光板一律顯示外框；選取中的改成橘色 */ /* 燈／反光板的外框與把手只在選取時顯示 */ if(S.scene.aim!==false) lamp.lookAt(target.position); if(S.scene.reflAim!==false) reflG.lookAt(target.position); if(ST3.camHelper) ST3.camHelper.update(); if(window.st3Guides) st3Guides(); if(window.st3BgLive) st3BgLive(); { const c3=S.scene&&S.scene.cam3d; if(!(window.ST3E&&ST3E.view==='shot'&&c3&&c3.q)) orbit.update(); } st3FlipTick(); if(window.HOLO_U){ lamp.getWorldPosition(HOLO_U.key.value); HOLO_U.I.value=((ST3.key&&ST3.key.intensity)||5)*.5; } { const cm=ST3.cam.matrixWorld.elements, g=ST3.grp, q=ST3.cards&&ST3.cards[0]; const sig=cm.join(',')+'|'+lamp.position.toArray()+'|'+reflG.position.toArray()+'|'+(g?g.position.toArray()+g.rotation.toArray():'')+'|'+(ST3._fy||0)+'|'+(ST3.cards?ST3.cards.length:0)+'|'+(q?q.quaternion.toArray()+q.position.toArray():'')+'|'+R.domElement.width+'x'+R.domElement.height;
     if(sig!==ST3._sig){ ST3._sig=sig; ST3_IDLE=0; } if(++ST3_IDLE>4) return; } /* 3D 攝影棚：鏡頭、燈、卡片都沒動就不重畫 */
   glowRender(ST3,'G',R,scene,ST3.cam); if(ST3.labelR) ST3.labelR.render(scene,ST3.cam); })();
   return ST3; })(); }
@@ -5157,7 +5157,7 @@ window.stPreset=o=>{ Object.assign(ST3P,o); if(o.set) stBuildSet(); stApplyPose(
 const ST3E=window.ST3E={view:'edit',sel:'key',labels:[]};
 async function st3EditorInit(){ const st=ST3; if(st.shot) return; const T=st.THREE;
   st.edit=st.cam; st.edit.far=200; st.shot=new T.PerspectiveCamera(35,(S.scene.W||1080)/(S.scene.H||1350),.005,50); st.scene.add(st.shot);
-  st.camHelper=new T.CameraHelper(st.shot); try{ const c=new T.Color(0x9aa0a6), w=new T.Color(0xffffff); st.camHelper.setColors(c,c,w,new T.Color(0xff5511),c); }catch(e){} st.scene.add(st.camHelper);
+  st.camHelper=new T.CameraHelper(st.shot); try{ const c=new T.Color(0x9aa0a6), w=new T.Color(0xffffff); st.camHelper.setColors(c,c,w,new T.Color(0xffffff),c); }catch(e){} st.scene.add(st.camHelper);
   { const body=new T.Mesh(new T.BoxGeometry(.03,.02,.04),new T.MeshBasicMaterial({color:0x444448})); body.position.z=.025; st.shot.add(body); st.camBody=body; }
   const {CSS2DRenderer,CSS2DObject}=await import('three/addons/renderers/CSS2DRenderer.js'); const L=new CSS2DRenderer(); L.domElement.className='st3-labels'; st.host.appendChild(L.domElement); st.labelR=L; st.CSS2D=CSS2DObject;
   const lab=(obj,txt)=>{ const d=document.createElement('div'); d.className='st3-lab'; d.textContent=txt; const o=new CSS2DObject(d); o.position.set(0,.02,0); obj.add(o); ST3E.labels.push(o); };
@@ -5250,11 +5250,11 @@ function stCamFromScene(){ const st=ST3, C=S.scene, D=Math.PI/180, V=st.THREE.Ve
 function st3PathGuide(){ const st=ST3; if(!st||!st.grp||!st.THREE) return; const T=st.THREE, C=S.scene, lay=C.layout, path=lay==='cascade'||lay==='toss', fan=lay==='fan';
   let g=st.pathG; if(!g){ g=st.pathG=new T.Group(); g.name='pathGuide';
     const ball=(col,key)=>{ const m=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshBasicMaterial({color:col,depthTest:false,transparent:true})); m.renderOrder=1001; m.userData.pathKey=key; g.add(m); return m; };
-    g.userData.A=ball(0xffffff,'A'); g.userData.B=ball(0xff5511,'B'); g.userData.O=ball(0xff5511,'O');
-    const ln=(op)=>{ const l=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xff5511,depthTest:false,transparent:true,opacity:op})); l.renderOrder=1000; g.add(l); return l; };
+    g.userData.A=ball(0xffffff,'A'); g.userData.B=ball(0x9aa0a6,'B'); g.userData.O=ball(0x9aa0a6,'O');
+    const ln=(op)=>{ const l=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x9aa0a6,depthTest:false,transparent:true,opacity:op})); l.renderOrder=1000; g.add(l); return l; };
     g.userData.line=ln(.95); g.userData.spoke=ln(.45);
     /* 卡片方向框：起點／終點顯示該張卡的姿勢，旋轉把手轉的就是它 */
-    [g.userData.A,g.userData.B].forEach(m=>{ m.rotation.order='YXZ'; const f=new T.LineLoop(new T.BufferGeometry().setFromPoints([[-.5,0,-.5],[.5,0,-.5],[.5,0,.5],[-.5,0,.5]].map(p=>new T.Vector3(...p))),new T.LineBasicMaterial({color:m===g.userData.A?0xffffff:0xff5511,depthTest:false,transparent:true})); f.renderOrder=1001; m.add(f); m.userData.frame=f; }); }
+    [g.userData.A,g.userData.B].forEach(m=>{ m.rotation.order='YXZ'; const f=new T.LineLoop(new T.BufferGeometry().setFromPoints([[-.5,0,-.5],[.5,0,-.5],[.5,0,.5],[-.5,0,.5]].map(p=>new T.Vector3(...p))),new T.LineBasicMaterial({color:m===g.userData.A?0xffffff:0x9aa0a6,depthTest:false,transparent:true})); f.renderOrder=1001; m.add(f); m.userData.frame=f; }); }
   if(st.CSS2D&&!g.userData.lab){ g.userData.lab=1; [['A','起點'],['B','終點'],['O','圓心']].forEach(([k,t])=>{ const d=document.createElement('div'); d.className='st3-lab st3-pg'; d.textContent=t; const o=new st.CSS2D(d); o.position.set(0,1.6,0); g.userData[k].add(o); g.userData[k].userData.label=o; }); }
   if(g.parent!==st.grp) st.grp.add(g);
   const drag=st.tc&&st.tc.object&&st.tc.object.userData.pathKey;
@@ -5393,7 +5393,7 @@ function xlSync(){ const st=ST3; if(!st||!st.scene||!st.THREE) return; const T=s
     else if(x.type==='spot'){ o.l.intensity=pw*1.2; o.l.angle=Math.max(1,Math.min(89,x.angle??35))*Math.PI/180; o.l.penumbra=x.blend??.4; }
     else if(x.type==='point') o.l.intensity=pw*.8; else o.l.intensity=pw*2.5;
     o.cs.castShadow=on&&x.shadow!==false; o.cs.shadow.radius=2+(x.soft??.5)*20;
-    if(o.lab){ o.lab.element.textContent=x.name; } o.mk.material.color.setHex(!on?0x666666:(st.tc&&st.tc.object===o.g?0xff5511:0xffffff)); });
+    if(o.lab){ o.lab.element.textContent=x.name; } o.mk.material.color.setHex(!on?0x666666:(st.tc&&st.tc.object===o.g?0xffffff:0x8e8e93)); });
   try{ ST3_POKE(); }catch(e){} }
 function xlAux(){ const st=ST3; return Object.values(st&&st.xl||{}).flatMap(o=>[o.mk,o.fr,o.lab].filter(Boolean)); }
 function stLightFromScene(){ const st=ST3, C=S.scene, k=st.k||1e-3; if(!st._drag){ st.lamp.position.set(((C.lx??.3)*C.W-C.W/2)*k, Math.max(.03,(C.lz??.6)*C.W*k), ((C.ly??.25)*C.H-C.H/2)*k); if(C.aim===false&&C.lampRot) st.lamp.rotation.set(...C.lampRot); }
@@ -7680,3 +7680,31 @@ var busy=false;new MutationObserver(function(){if(busy)return;busy=true;document
   if(w.parentNode!==f) f.appendChild(w); if(f.parentNode!==rp||rp.lastElementChild!==f) rp.appendChild(f); return true; };
   if(!mv()) document.addEventListener('DOMContentLoaded',mv); new MutationObserver(()=>{ const rp=document.querySelector('aside.panel:not(.lpanel)'), f=document.getElementById('rpFoot'); if(rp&&f&&rp.lastElementChild!==f) rp.appendChild(f); }).observe(document.querySelector('aside.panel:not(.lpanel)')||document.body,{childList:true}); })();
 </script>
+<style id="r144color">
+/* r144 色彩分工：品牌橘 #FF5511 只給主要動作（.btn.primary、匯出）；選取／啟用改中性色；錯誤改系統紅；焦點框中性可見 */
+:root{--brand:#ff5511;--brand-ink:#fff;
+  --accent:#ebebf0;--accent-ink:#1c1c1e;--accent-dim:rgba(255,255,255,.32);--accent-soft:rgba(255,255,255,.10);
+  --hm-accent-text:#ebebf0;--hm-accent-tint:rgba(255,255,255,.12);--sel:var(--selbg,rgba(255,255,255,.13));--danger:#ff453a;--focus:rgba(235,235,240,.9)}
+html[data-ui="light"]{--accent:#1d1d1f;--accent-ink:#fff;--accent-dim:rgba(0,0,0,.3);--accent-soft:rgba(0,0,0,.06);--hm-accent-text:#1d1d1f;--hm-accent-tint:rgba(0,0,0,.07);--danger:#ff3b30;--focus:rgba(29,29,31,.85)}
+@media (prefers-color-scheme: light){ html:not([data-ui="dark"]){--accent:#1d1d1f;--accent-ink:#fff;--accent-dim:rgba(0,0,0,.3);--accent-soft:rgba(0,0,0,.06);--hm-accent-text:#1d1d1f;--hm-accent-tint:rgba(0,0,0,.07);--danger:#ff3b30;--focus:rgba(29,29,31,.85)} }
+.topbar,.panel,.help-pop,.stage-tools,.bmc,.modal .box,.es-card,.toast{--accent-soft:var(--hm-accent-tint);--accent-dim:color-mix(in oklab,var(--accent) 40%,transparent)}
+.btn.primary,.topbar .btn.primary,.modal .box .btn.primary,.es-card .btn.primary,.panel .btn.primary,#btnExport,#rpFoot .btn.primary{background:var(--brand)!important;border-color:var(--brand)!important;color:var(--brand-ink)!important}
+.btn.primary:hover,.topbar .btn.primary:hover{background:color-mix(in oklab,var(--brand) 88%,#fff)!important}
+.hint .btn:not(.primary){background:var(--selbg)!important;color:inherit!important;border-color:transparent!important}
+.seg button.on,#btn3d.on,.shot-presets button.on,#st3view button.on,#btnGL.on,.stage-tools #btnGL.on,#st3tools #st3Flip.on,.stage-tools #btnFlip.primary{background:var(--selbg)!important;border-color:transparent!important;color:inherit!important}
+.topbar .menu button:hover,.menu button:hover,.menu button:focus-visible,.bindmenu button:hover,.bindmenu button:focus-visible{background:var(--selbg)!important;color:inherit!important}
+#pmPop button:hover::before{background:var(--selbg)!important}
+.fp-head .fp-edit{color:var(--text,inherit)!important;font-weight:600}
+#sceneOutline .so-row.on{background:var(--selbg)!important;color:inherit!important}
+#st3cams .c-th.on canvas,#st3cams .c-th.on i{box-shadow:0 0 0 2px var(--accent)!important}
+#st3insp .si-r input[type=checkbox],#shotList .sh-on,#fxDetail input[type=range],#paperBody input[type=range],.toggle input{accent-color:#8e8e93}
+.st3-lab.st3-pg{background:rgba(28,28,30,.88)!important;color:#fff!important}.st3-lab.st3-pg.on{background:#fff!important;color:#1c1c1e!important;box-shadow:0 0 0 2px rgba(0,0,0,.35)!important}
+.pg-safe{border-color:rgba(142,142,147,.9)!important}
+.light-handle{box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 18px 6px rgba(255,255,255,.35)!important;background:radial-gradient(circle,#fff 0%,#d0d0d5 55%,rgba(255,255,255,0) 70%)!important}
+.light-svg #lightT circle{fill:rgba(255,255,255,.12)!important}
+.slot .wirecard{background:rgba(255,255,255,.05)!important}
+:root[data-ui="dark"] .layer.active .layer-h{background:var(--selbg)!important}
+.fileinfo .warn{color:var(--danger)!important}
+:focus-visible{outline:2px solid var(--focus)!important;outline-offset:1px}
+.naming code.copied,.doc .bindtag.is-front,.seg button.on{color:var(--accent-ink)}.naming code.copied,.doc .bindtag.is-front{color:var(--accent-ink)!important}
+</style>
