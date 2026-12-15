@@ -2346,6 +2346,7 @@ const F = (label,tint,o={}) => Object.assign({label,group:'燙箔 · 金屬',typ
 const FM = (label,tint,o={}) => F(label,tint,Object.assign({matte:true,contrast:.1,holo:.02,brush:.6,gloss:.15,bright:.5},o));                      // 霧面金屬箔
 const FP = (label,tint,o={}) => F(label,tint,Object.assign({group:'燙箔 · 純色',sat:1.2,holo:.04,gloss:.8},o));                       // 亮面純色箔（顏料箔）
 const FPM= (label,tint,o={}) => F(label,tint,Object.assign({group:'燙箔 · 純色',matte:true,sat:1.1,contrast:.08,holo:.01,brush:.5,gloss:.12,bright:.5},o)); // 霧面純色箔
+const FPL= (label,tint,o={}) => F(label,tint,Object.assign({group:'燙箔 · 珍珠',pearl:true,bright:.5,contrast:.14,sat:.9,holo:.24,brush:.03,gloss:.32,depth:.45},o)); // r161 珍珠箔：低反差、柔光、淡淡虹彩、微凹
 const H = (label,sub,tint,o={}) => Object.assign({label,group:'燙雷射',type:'holo',sub,tint,bright:.55,contrast:.4,sat:1.1,holo:.8,hscale:1,brush:.1,gloss:.7,depth:.2},o);
 const I = (label,group,tint,o={}) => Object.assign({label,group,type:'ink',tint,opacity:.93,blend:'normal',gloss:.08},o);
 const PRESETS = {
@@ -2382,6 +2383,12 @@ const PRESETS = {
   'foil-matte-blue':  FPM('燙霧藍','#3b5ea8'),
   'foil-matte-teal':  FPM('燙霧湖水綠','#2d8c88'),
   'foil-matte-green': FPM('燙霧綠','#2d7a53'),
+  /* r161 燙珍珠箔：溫潤半透明的珠光，隨角度若隱若現 */
+  'foil-pearl':       FPL('燙珍珠箔','#ebe7df'),
+  'foil-pearl-rose':  FPL('燙玫瑰金珠光箔','#e2bfae'),
+  'foil-pearl-champ': FPL('燙香檳粉珠光箔','#eed5c6'),
+  'foil-pearl-aqua':  FPL('燙湖水藍珠光箔','#bcdcdf'),
+  'foil-pearl-mint':  FPL('燙薄荷綠珠光箔','#c6e2cf'),
   /* 燙雷射（參考 pokemon-cards-css 的 holo / rainbow / cosmos / glitter） */
   'holo-lines':   H('雷射銀（線條）','lines','#888888'),
   'holo-lines-gold':H('雷射金（線條）','lines','#b89858',{sat:1.15}),
@@ -2399,8 +2406,8 @@ const PRESETS = {
   'holo-secret':  H('金蔥亮粉','secret','#b8924a',{holo:.9,hscale:1,sat:1.2}),
   'holo-trainer': H('星塵線條','trainer','#888888',{holo:.85,hscale:1}),
   'holo-shiny':   H('閃鑽 V 雷射','shiny','#888888',{holo:.85,hscale:1}),
-  'holo-pearl':   H('珍珠箔','pearl','#f1eff0',{holo:.5,sat:1,contrast:.3,gloss:.55,brush:.05,hscale:1.4}),
-  'holo-pearl-pink':H('珍珠粉箔','pearl','#f3d9e0',{holo:.5,sat:1.05,contrast:.3,gloss:.55,brush:.05,hscale:1.4}),
+  'holo-pearl':   H('珍珠彩虹雷射','pearl','#f1eff0',{holo:.5,sat:1,contrast:.3,gloss:.55,brush:.05,hscale:1.4}),
+  'holo-pearl-pink':H('珍珠粉雷射','pearl','#f3d9e0',{holo:.5,sat:1.05,contrast:.3,gloss:.55,brush:.05,hscale:1.4}),
   'holo-clear':   H('透明雷射膜（疊在印刷上）','clear','#ffffff',{holo:.55,contrast:.3,gloss:.5,brush:0,depth:0,noKnock:true}),
   /* 油墨 */
   'ink-red':   I('印紅（一般紅墨）','油墨','#e0261c'),
@@ -2743,6 +2750,32 @@ function holoCalOpen(){ let p=document.getElementById('holoCalPanel'); if(p){ p.
   p.querySelector('.hc-x').onclick=()=>p.remove(); p.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); p.remove(); } });
   if(!window.HOLO_U) toast('先載入含燙雷射的檔案，就能即時看到校準效果'); setTimeout(()=>p.querySelector('input').focus(),0); }
 document.getElementById('btnHoloCal')?.addEventListener('click',()=>{ document.getElementById('moreMenu')?.setAttribute('hidden',''); holoCalOpen(); });
+/* r161 AI 匯入預覽：上排每個工作區域的縮圖與圖層（含會對應到的效果），下排兩種載入方式與載入後的結構；尺寸不同時只能分檔 */
+function aiFxName(nm){ try{ const r=parseLayerName(nm); if(!r) return ''; if(r.proc==='paper') return '紙張'; if(r.proc==='hide') return '不印'; if(r.proc==='diecut') return '刀模';
+    const keep=S.layers, kid=S.assign; S.layers=[]; try{ const L=layerFromParsed(r,nm); return L&&!L.named?L.name:autoName(L); } finally{ S.layers=keep; S.assign=kid; } }catch(e){ globalThis.fpW&&fpW(e); return ''; } }
+function askAIImport(fname,P){ return new Promise(res=>{
+  const same=P.every(x=>Math.abs(x.W-P[0].W)<.5&&Math.abs(x.H-P[0].H)<.5), mm=v=>Math.round(v*25.4/72), base=fname.replace(/\.(ai|pdf)$/i,''), ext=(fname.match(/\.(ai|pdf)$/i)||['','ai'])[1];
+  const urls=P.map(pg=>URL.createObjectURL(new Blob([pg.svg],{type:'image/svg+xml'})));
+  const lay=pg=>[...new Set(pg.names)].map(n=>{ const fx=aiFxName(n); return `<li class="${fx?'':'none'}"><i></i><span>${esc(n)}</span><em>${esc(fx)}</em></li>`; }).join('')||'<li class="none"><i></i><span>未分層</span><em></em></li>';
+  const abFx=pg=>{ for(const n of pg.names){ const fx=aiFxName(n); if(fx&&!['紙張','不印','刀模'].includes(fx)) return fx; } return ''; };
+  const ico='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/></svg>';
+  const m=document.createElement('div'); m.className='modal on'; m.id='aiImport';
+  m.innerHTML=`<div class="box about ai-imp"><h2>匯入「${esc(fname)}」</h2><div class="ai-sub">${P.length} 個工作區域${same?`・${mm(P[0].W)} × ${mm(P[0].H)} mm`:''}</div>
+    <div class="ai-h">工作區域</div><div class="ai-abs">${P.map((pg,i)=>`<div class="ai-ab"><div class="ai-th" style="aspect-ratio:${pg.W}/${pg.H}"><img alt="" src="${urls[i]}"></div><div class="ai-nm">工作區域 ${i+1}<span>${mm(pg.W)} × ${mm(pg.H)} mm</span></div><ul class="ai-ly">${lay(pg)}</ul></div>`).join('')}</div>
+    <div class="ai-h">載入方式</div><div class="ai-opts" role="radiogroup" aria-label="載入方式">
+      <button type="button" class="ai-opt" role="radio" data-v="merge"${same?'':' disabled'}><span class="ai-radio"></span><b>合併為一個檔案</b><small>${same?'疊在同一個工作區域，每個工作區域是一個效果圖層':'工作區域尺寸不同，無法合併'}</small>
+        <div class="ai-tree"><div class="ai-file">${ico}${esc(fname)}</div><ul>${P.map((pg,i)=>`<li><i></i><span>工作區域 ${i+1}</span><em>${esc(abFx(pg))}</em></li>`).join('')}</ul></div></button>
+      <button type="button" class="ai-opt" role="radio" data-v="split"><span class="ai-radio"></span><b>分成 ${P.length} 個檔案</b><small>每個工作區域一個檔案，原本的圖層放在各自檔案裡</small>
+        <div class="ai-tree">${P.map((pg,i)=>`<div class="ai-file">${ico}${esc(base)} ${i+1}.${esc(ext)}</div><ul>${[...new Set(pg.names)].map(n=>`<li class="${aiFxName(n)?'':'none'}"><i></i><span>${esc(n)}</span><em>${esc(aiFxName(n))}</em></li>`).join('')}</ul>`).join('')}</div></button>
+    </div>
+    <div class="mb"><span></span><button type="button" class="btn ghost" data-a="no">取消</button><button type="button" class="btn primary" id="aiImportGo">載入</button></div></div>`;
+  document.body.appendChild(m);
+  const opts=[...m.querySelectorAll('.ai-opt')], go=m.querySelector('#aiImportGo'); let v='split';
+  const pick=x=>{ v=x; opts.forEach(o=>{ const on=o.dataset.v===x; o.classList.toggle('on',on); o.setAttribute('aria-checked',on); }); go.textContent=x==='merge'?'合併並載入':`分成 ${P.length} 個檔案載入`; };
+  opts.forEach(o=>o.onclick=()=>{ if(!o.disabled) pick(o.dataset.v); }); pick('split');
+  const done=r=>{ m.remove(); urls.forEach(u=>URL.revokeObjectURL(u)); removeEventListener('keydown',kd,true); res(r); };
+  const kd=e=>{ if(e.key==='Escape'){ e.stopPropagation(); done(null); } else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){ e.preventDefault(); done(v); } };
+  m.querySelector('[data-a="no"]').onclick=()=>done(null); go.onclick=()=>done(v); addEventListener('keydown',kd,true); setTimeout(()=>go.focus(),0); }); }
 function askMerge(name,n){ return new Promise(res=>{ const m=document.getElementById('mergeAsk'); document.getElementById('mergeAskMsg').textContent=`「${name}」有 ${n} 個相同尺寸的工作區域。合併後疊在同一個工作區域裡，每個工作區域變成一個效果圖層。`; document.getElementById('mergeAskSplit').textContent=`分成 ${n} 頁`;
   const done=v=>{ m.classList.remove('on'); removeEventListener('keydown',kd,true); res(v); }; const kd=e=>{ if(e.key==='Escape'){ e.stopPropagation(); done(null); } if(e.key==='Enter'){ e.preventDefault(); done(true); } };
   document.getElementById('mergeAskNo').onclick=()=>done(null); document.getElementById('mergeAskSplit').onclick=()=>done(false); document.getElementById('mergeAskGo').onclick=()=>done(true);
@@ -4267,7 +4300,7 @@ function colorChipsHTML(L){
   if(!PROCS[L.proc].colored) return '';
   if(L.proc==='raster'){ if(L.print==='screen' && +L.colors===1) return `<div class="row two"><label>墨色</label><div class="colorwrap"><input type="color" data-p="tint" value="${L.tint}"><span class="hex">${L.tint}</span></div></div>`; return ''; }
   const inkLike = ['ink','letterpress','screen','riso'].includes(L.proc);
-  const groups = L.proc==='foil' ? ['燙箔 · 金屬','燙箔 · 純色'] : L.proc==='holo' ? ['燙雷射'] : L.proc==='riso' ? ['孔版 Riso'] : ['油墨','專色','金屬色','螢光色'];
+  const groups = L.proc==='foil' ? ['燙箔 · 金屬','燙箔 · 純色','燙箔 · 珍珠'] : L.proc==='holo' ? ['燙雷射'] : L.proc==='riso' ? ['孔版 Riso'] : ['油墨','專色','金屬色','螢光色'];
   let h='';
   groups.forEach(g=>{
     const items=Object.entries(PRESETS).filter(([k,p])=>p.group===g && !p.puff && !p.flock && (L.proc!=='holo' || p.sub===L.sub));
@@ -4761,7 +4794,10 @@ async function studioMaps(docId){
     const col=L.tint||'#888', p=(L.proc==='hide'||L.proc==='none')?'':L.proc, nm=(L.name||'')+(L.cname||'');
     if(L.proc==='foil'||L.proc==='holo'){ LIDS.push(L.id); lx_.drawImage(tinted(img,`rgb(${LIDS.length},0,0)`),0,0); }
     const shade=(c,b)=>{ const n=parseInt((c||'#888').replace('#','').padEnd(6,'0').slice(0,6),16), k=((b??.5)-.5)*1.3, f=v=>Math.round(k>=0?v+(255-v)*k:v*(1+k)); return `rgb(${f(n>>16&255)},${f(n>>8&255)},${f(n&255)})`; }; /* 亮度：0.5＝原色，往上變亮、往下變暗 */
-    if(p==='foil'||p==='holo'){ const matte=/霧|matte/i.test(nm);
+    if(p==='foil'&&L.pearl){ /* r161 珍珠箔：半金屬＋柔光透明塗層＋淡淡薄膜虹彩，底色不壓暗；不走雷射著色器 */
+      bx.drawImage(tinted(img,col),0,0); mx.drawImage(tinted(img,'#8c8c8c'),0,0); rx.drawImage(tinted(img,'#646464'),0,0); cx.drawImage(tinted(img,'#a0a0a0'),0,0); ix.drawImage(tinted(img,'#3e3e3e'),0,0);
+      ux.drawImage(tinted(img,'#000',Math.min(1,.15+.4*(L.depth??.5)),2),0,0); pux.drawImage(tinted(img,'#fff',.6,3),0,0); }
+    else if(p==='foil'||p==='holo'){ const matte=/霧|matte/i.test(nm);
       bx.drawImage(p==='holo'&&L.sub!=='clear'&&L.sub!=='shell'&&L.sub!=='brushed'?tinted(img,(v=>`rgb(${v},${v+2},${v+8})`)(Math.round(30+90*Math.max(0,Math.min(1,L.bright??.5))))):p==='holo'?tinted(img,L.sub==='clear'?((G.paper&&G.paper.color)||'#f4efe4'):L.sub==='shell'?'#d9d6d2':/^(brushed|heart|star|techno|xiaoyu|glitterstar|lattice|flashsilver)$/.test(L.sub)?'#b9bcc2':'#3c3e44') /* 紙博館系列是銀底 */:tinted(img,shade(col,(L.bright??.5)-.16)),0,0); /* 燙箔：金屬反射＝底色×環境光，底色略壓暗，亮色箔才不會被洗成粉色 */ /* 雷射底色偏暗：不繞射的角度看到的是暗的鏡面，彩虹才鮮 */ mx.drawImage(tinted(img,p==='holo'?(L.sub==='clear'?'#1a1a1a':'#9a9a9a'):'#fff'),0,0); rx.drawImage(tinted(img,matte?'#707070':(p==='holo'?(v=>`rgb(${v},${v},${v})`)(Math.round(20+120*(1-Math.max(0,Math.min(1,L.gloss??.6))))):(v=>`rgb(${v},${v},${v})`)(Math.round(10+90*(1-Math.max(0,Math.min(1,(L.spec??.5)*.6+(L.gloss??.6)*.4))))))),0,0); /* 雷射：反射稍降、繞射彩虹為主 */
       if(p==='holo'){ const sub0=L.sub||'plain', sub=HOLO_ALIAS[sub0]||sub0, pi=HOLO_ID[sub]??0; if(pi>=0){ /* 新圖紋：在著色器裡用向量公式算，任何縮放都銳利；這裡只記每個像素是哪一種圖紋 */ ix.drawImage(tinted(img,sub==='clear'?'#7a7a7a':sub==='shell'?'#c8c8c8':'#fff'),0,0); { const hs=Math.max(.3,Math.min(3,+L.hscale||1)), gv=Math.round((Math.log(hs)/Math.log(10)+.523)/1.0*255), bv=Math.round(Math.max(0,Math.min(1,L.holo??.8))*255); px_.drawImage(tinted(img,`rgb(${(pi+1)*8},${Math.max(1,gv)},${bv})`),0,0); } /* 圖層的紋路尺寸、雷射強度一起帶進著色器 */ gx.drawImage(tinted(img,`rgb(${Math.round(Math.max(0,Math.min(1,L.band??.6))*255)},${Math.round(Math.max(0,Math.min(1,L.spec??.5))*255)},128)`),0,0); }
       else { const hm=holoMaps(sub,W,H); ix.drawImage(tinted(img,sub==='clear'?'#7a7a7a':sub==='shell'?'#c8c8c8':'#fff'),0,0); gx.drawImage(tex(img,hm.grat),0,0); ux.globalAlpha=hm.old?.25:.8; ux.drawImage(tex(img,hm.height),0,0); ux.globalAlpha=1; } }
@@ -5017,7 +5053,7 @@ function holoPX(L){ const sub=HOLO_ALIAS[L.sub]||L.sub||'plain', sp=HOLO_PX[sub]
   if(L.hpSub!==sub){ const leg=sub==='techno'&&L.tDen!==undefined?[L.tDen,L.tDir,L.tSpr]:null; sp.forEach((x,i)=>L['hp'+(i+1)]=leg&&leg[i]!==undefined?leg[i]:x[4]); L.hpSub=sub; } return sp; }
 function liveFill(m){ const Ls=withDoc(m.docId,()=>S.layers||[]), d=m.parD; d.fill(0);
   m.lids.forEach((id,i)=>{ const L=Ls.find(x=>x.id===id); if(!L) return; const c=i+1, a=c*4, b=(256+c)*4;
-    d[a]=L.bright??.5; d[a+1]=L.band??.6; d[a+2]=L.spec??.5; d[a+3]=L.holo??.8; d[b]=Math.max(.3,Math.min(3,+L.hscale||1)); d[b+1]=L.gloss??.6; d[b+2]=L.proc==='holo'?2:1; d[b+3]=/霧|matte/i.test((L.name||'')+(L.cname||''))?1:0; const e=(512+c)*4, sp=L.proc==='holo'?holoPX(L):null; [0,1,2].forEach(j=>d[e+j]=sp?+L['hp'+(j+1)]:-1e4); d[e+3]=L.proc==='holo'?(+L.hRot||0):0; d[(768+c)*4]=L.proc==='holo'?(+L.hSeed||0):0; });
+    d[a]=L.bright??.5; d[a+1]=L.band??.6; d[a+2]=L.spec??.5; d[a+3]=L.holo??.8; d[b]=Math.max(.3,Math.min(3,+L.hscale||1)); d[b+1]=L.gloss??.6; d[b+2]=L.proc==='holo'?2:1; d[b+3]=L.pearl&&L.proc==='foil'?2:(/霧|matte/i.test((L.name||'')+(L.cname||''))?1:0); /* r161 2＝珍珠箔：保留貼圖粗糙度、明暗漸層較柔 */ const e=(512+c)*4, sp=L.proc==='holo'?holoPX(L):null; [0,1,2].forEach(j=>d[e+j]=sp?+L['hp'+(j+1)]:-1e4); d[e+3]=L.proc==='holo'?(+L.hRot||0):0; d[(768+c)*4]=L.proc==='holo'?(+L.hSeed||0):0; });
   m.parT.needsUpdate=true; }
 function liveUpdate(){ LIVEMAT.forEach(m=>liveFill(m)); if(window.CV3) CV3.ver=(CV3.ver||0)+1; ST3_POKE(); }
 var ST3_IDLE=0; function ST3_POKE(){ ST3_IDLE=0; } window.ST3_POKE=ST3_POKE;
@@ -5040,7 +5076,7 @@ ${holoGLSLFor(M.pids)}`)
     float holoHm=0.; vec3 holoCol=vec3(0.); float holoLobe=0., holoStreak=0.; float lidx=floor(texture2D(layerMap,vIridescenceMapUv).r*255.+.5); vec4 lp0=texture2D(layerPar,vec2((lidx+.5)/256.,.125)), lp1=texture2D(layerPar,vec2((lidx+.5)/256.,.375)), lp2=texture2D(layerPar,vec2((lidx+.5)/256.,.625)), lp3=texture2D(layerPar,vec2((lidx+.5)/256.,.875)); if(lidx>.5){ hp1=lp2.x; hp2=lp2.y; hp3=lp2.z; hRot=lp2.w*.017453; hSeed=lp3.x; }
     if(lidx>.5){ float kb=(lp0.x-.5)*1.3; diffuseColor.rgb=kb>=0.?mix(diffuseColor.rgb,vec3(1.),kb):diffuseColor.rgb*(1.+kb); /* 亮度（即時） */
       if(lp1.z<1.5){ if(lp1.w<.5) roughnessFactor=(10.+90.*(1.-clamp(lp0.z*.6+lp1.y*.4,0.,1.)))/255.;
-        vec3 V2=normalize(vViewPosition), L2=normalize((viewMatrix*vec4(holoKey,1.)).xyz+vViewPosition); float sw=pow(max(dot(normalize(L2+V2),normal),0.),5.); diffuseColor.rgb*=.32+.78*sw; } /* 燙箔：朝燈的一側亮、背光一側暗的大漸層（同 CSS 版） */
+        vec3 V2=normalize(vViewPosition), L2=normalize((viewMatrix*vec4(holoKey,1.)).xyz+vViewPosition); float sw=pow(max(dot(normalize(L2+V2),normal),0.),5.); if(lp1.w>1.5){ float nh=max(dot(normalize(L2+V2),normal),0.); diffuseColor.rgb*=.62+.5*pow(nh,3.); float ph=nh*1.6+vIridescenceMapUv.x*.9+vIridescenceMapUv.y*.6; diffuseColor.rgb*=mix(vec3(1.),.6+.4*cos(6.2832*(ph+vec3(0.,.33,.67))),clamp(lp0.w,0.,1.)*.75); } else diffuseColor.rgb*=.32+.78*sw; } /* r161 珍珠箔：明暗較柔，再疊一層隨角度移動的粉彩珠光（強度＝虹彩參數） */ /* 燙箔：朝燈的一側亮、背光一側暗的大漸層（同 CSS 版） */
       else roughnessFactor=(20.+120.*(1.-clamp(lp1.y,0.,1.)))/255.; } float hBand=.6, hSpec=.5, holoW=1., holoA=0.;
     { vec2 huv=vIridescenceMapUv; vec4 gr=texture2D(gratingMap,huv); holoHm=smoothstep(.25,.75,texture2D(iridescenceMap,huv).r); /* 邊緣不留半透明灰邊 */
       if(holoHm>.01){ vec3 P=-vViewPosition, V=normalize(vViewPosition), Lv=normalize((viewMatrix*vec4(holoKey,1.)).xyz-P);
@@ -5766,7 +5802,7 @@ function cvFrame(){ const c=CV3; if(!c.on||!c.cards||!c.cards.length||viewMode==
       const lx=(m.x-sr.width/2)*k, ly=-(m.y-sr.height/2)*k; o.sh.position.set(cx-(lx-cx)*.05,cy-(ly-cy)*.05-H2*.025,-H2*.45); /* 投影放在卡片傾斜範圍之後：之前離太近，卡片後仰時被半透明投影蓋住，出現斜角色塊 */ o.sh.material.opacity=.42+.12*(m.hov||0); } /* 同 CSS：滑鼠所在那一側往後壓（翻到背面時 X 軸方向相反，以 cos 補正） */ if(i===0) main={cx,cy,W:o.dims.w*s,H:o.dims.h*s}; });
   if(main){ /* 光源：滑鼠方向打向主卡（離中心的偏移放大 2.2 倍，手感同單張版）；高度依主卡大小 */
     const mx=(m.x-sr.width/2)*k, my=-(m.y-sr.height/2)*k, dist=(main.H*1.24/2)/tf;
-    const g=c.cards.filter(o=>o.mesh.visible).length>1?1:1.7; /* r138 單張：偏移放大 2.2 → 1.7 倍，燈拉遠、面積加大 → 高光柔和、不刺眼 */ c.key.position.set(main.cx+(mx-main.cx)*g, main.cy+(my-main.cy)*g, dist*1.0); c.key.lookAt(g>1?main.cx:mx,g>1?main.cy:my,0); c.key.intensity=5+(m.hov||0); /* r159 修正爆光：燈與環境反射降低，大面積鏡面燙箔在某些角度不再整片發白＋溢光 */ c.key.width=c.key.height=Math.max(main.W,main.H)*.75; /* r159 燈面縮小：反光是一塊亮區在箔面上移動，不再整片燙箔同時反白 */ }
+    const g=c.cards.filter(o=>o.mesh.visible).length>1?1:1.7; /* r138 單張：偏移放大 2.2 → 1.7 倍，燈拉遠、面積加大 → 高光柔和、不刺眼 */ c.key.position.set(main.cx+(mx-main.cx)*g, main.cy+(my-main.cy)*g, dist*1.0); c.key.lookAt(g>1?main.cx:mx,g>1?main.cy:my,0); { const hv={k0:5.5,k1:6.2,a0:.35,a1:.6,e0:.38,e1:.33,w0:1.1,w1:.9}, t=m.hov||0; c.key.intensity=hv.k0+(hv.k1-hv.k0)*t; c.amb.intensity=hv.a0+(hv.a1-hv.a0)*t; c.scene.environmentIntensity=hv.e0+(hv.e1-hv.e0)*t; c._kw=hv.w0+(hv.w1-hv.w0)*t; } /* r160 沒有滑鼠時＝一般自然光（補光為主、燈弱）；滑鼠移入才加強燈光，呈現反光但不過曝 */ /* r159 修正爆光：燈與環境反射降低，大面積鏡面燙箔在某些角度不再整片發白＋溢光 */ c.key.width=c.key.height=Math.max(main.W,main.H)*(c._kw||1.1); /* r159 燈面縮小：反光是一塊亮區在箔面上移動，不再整片燙箔同時反白 */ }
   if(window.HOLO_U){ HOLO_U.key.value.copy(c.key.position); HOLO_U.I.value=(6+1.5*(m.hov||0))*.5*HOLO_U.K; /* 雷射繞射亮度維持原本的強度 */ }
   { const sig=[c._w,c._h,m.x,m.y,m.hov,c._fy,c.ver||0,c.cards.length,...c.cards.map(o=>o.mesh.id+':'+o.mesh.position.x.toFixed(5)+','+o.mesh.position.y.toFixed(5)+','+o.mesh.scale.x.toFixed(6))].join('|'); if(sig===c._sig) return; c._sig=sig; } /* 畫面沒變就不重畫（省 GPU） */
   glowRender(c,'G',c.R,c.scene,c.cam); }
@@ -6561,7 +6597,7 @@ async function readFile1(f, add){
   if(/\.(ai|pdf)$/i.test(f.name)||/pdf|postscript|illustrator/i.test(f.type)){ toast(`讀取「${f.name}」…`,true); let P;
     try{ P=await aiToSVG(f); }catch(e){ toastOff(); if(e&&e.code==='nopdf') toastErr('這個 .ai 檔打不開：存檔時沒有勾選「建立 PDF 相容檔案」。請在 Illustrator 另存時勾選它，或改存成 SVG。'); else toastErr(/沒有可轉換的向量內容/.test(e&&e.message||'')?`「${f.name}」裡沒有圖形可以讀取。`:`「${f.name}」打不開。請在 Illustrator 改存成 SVG 再匯入。`,e); console.warn('[foil-proof] AI 匯入',e); return; }
     toastOff(); /* r139 多個工作區域：預設分成多頁（各一份檔案，不自動綁正反面）；尺寸全部相同時先問要不要合併成同一份檔案的多個圖層 */
-    let merge=false; if(P.length>1&&P.every(x=>Math.abs(x.W-P[0].W)<.5&&Math.abs(x.H-P[0].H)<.5)){ merge=await askMerge(f.name,P.length); if(merge==null) return; }
+    let merge=false; if(P.length>1){ const ch=await askAIImport(f.name,P); if(!ch) return; merge=ch==='merge'; } /* r161 多工作區域先預覽：各工作區域縮圖與圖層，選擇合併或分檔 */
     if(P.length>1&&!merge){ const base=f.name.replace(/\.(ai|pdf)$/i,''), ext=(f.name.match(/\.(ai|pdf)$/i)||['','ai'])[1];
       const nal=window.__noAskLink; window.__noAskLink=true; try{ P.forEach((pg,i)=>{ const nm=`${base} ${i+1}.${ext}`; if(i===0&&!add){ const d=activeDoc(); if(d) delete docStore[d.id]; start(pg.svg,nm,true); } else addDoc(pg.svg,nm); }); } finally{ window.__noAskLink=nal; } /* 已問過合併，不再追問正反面 */
       toast(`已分成 ${P.length} 頁`); return; }
@@ -6911,6 +6947,7 @@ function openNaming(){
     sec('色碼／顏色',[
       ['燙箔 · 金屬色',cs(foilM)+'<br>編號可單獨寫：'+cs(Object.values(PRESETS).filter(p=>p.code).map(p=>p.code))],
       ['燙箔 · 純色',cs(foilP)],
+      ['燙箔 · 珍珠',cs(Object.values(PRESETS).filter(p=>p.type==='foil'&&p.group==='燙箔 · 珍珠').map(lab))],
       ['英文',cs(['gold','silver','champagne','rose','copper','red','orange','pink','purple','blue','teal','green','white','black','matte'])],
       ['燙雷射種類',cs(holo)],
       ['油墨',cs(inks)+'<br>'+cs(['白','黑','灰','紅','銀','金','古銅','玫瑰金','香檳金','white','black','gray','red','silver','gold'])],
@@ -7769,6 +7806,19 @@ var busy=false;FPDOM.on(function(){if(busy)return;busy=true;document.querySelect
 <style id="r147ask">.ask-f{display:flex;align-items:center;gap:6px;margin:10px 0 4px;height:30px;padding:0 10px;border-radius:7px;background:var(--field,rgba(127,127,127,.12))}.ask-f input{flex:1;min-width:0;border:0;background:transparent;outline:0;font:14px var(--sans);color:inherit}.ask-f u{text-decoration:none;opacity:.6}.ask-list{display:flex;flex-direction:column;gap:2px;margin:8px 0 4px;max-height:240px;overflow:auto}.ask-list button{text-align:left;height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:inherit;font:13px var(--sans)}.ask-list button:hover{background:var(--selbg)}.ask-list button[aria-selected=true]{background:var(--selbg);font-weight:600}.ask-f:focus-within{box-shadow:0 0 0 2px var(--focus)}.ask-f input:focus-visible{outline:0!important}.btn.danger{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important}.btn.danger:disabled,.btn.primary:disabled{opacity:.45}</style>
 <style id="r151holo">#holoCalPanel{position:fixed;left:276px;bottom:72px;z-index:60;width:300px;padding:10px 12px 8px;border-radius:12px;background:var(--mac-control,rgba(30,30,32,.92));box-shadow:0 0 0 .5px var(--mac-border,rgba(255,255,255,.12)),0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:12px var(--sans);color:var(--text)}#holoCalPanel .hc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}#holoCalPanel .hc-h b{font-size:13px}#holoCalPanel .hc-x,#holoCalPanel .hc-reset{height:24px;padding:0 10px;border:0;border-radius:6px;background:var(--selbg);color:inherit;font:inherit}#holoCalPanel .hc-r{display:grid;grid-template-columns:72px 1fr 36px;align-items:center;gap:8px;height:28px}#holoCalPanel .hc-r span{color:var(--muted)}#holoCalPanel output{text-align:right;font:11px var(--mono);color:var(--muted)}#holoCalPanel input[type=range]{width:100%;accent-color:#8e8e93}#holoCalPanel .hc-f{display:flex;justify-content:flex-end;margin-top:6px}#holoCalPanel .hc-p{display:flex;gap:6px;margin:2px 0 8px}#holoCalPanel .hc-sel{flex:1;min-width:0;height:24px;border:0;border-radius:6px;background:var(--field,rgba(127,127,127,.12));color:inherit;font:inherit;padding:0 6px}#holoCalPanel .hc-save,#holoCalPanel .hc-del{height:24px;padding:0 8px;border:0;border-radius:6px;background:var(--selbg);color:inherit;font:inherit}#holoCalPanel .hc-del:disabled,#holoCalPanel .hc-exp:disabled{opacity:.4}#holoCalPanel .hc-f{gap:6px}#holoCalPanel .hc-exp,#holoCalPanel .hc-imp{height:24px;padding:0 10px;border:0;border-radius:6px;background:var(--selbg);color:inherit;font:inherit}</style>
 <style id="r152chk">aside.panel,aside.panel *,.lpanel,#leftPanel{--sel:#8e8e93}aside.panel input[type=checkbox]:not(.sw-t input):checked{background:var(--accent)!important}aside.panel input[type=checkbox]:not(.sw-t input):checked::after{background:var(--accent-ink)!important}</style>
+<style id="r161cat">#cpPop .cp-cat{color:var(--text);color-scheme:light dark}html[data-ui="dark"] #cpPop .cp-cat{background-color:rgba(255,255,255,.1);box-shadow:0 0 0 1px rgba(255,255,255,.14);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23fff' stroke-opacity='.85' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");color-scheme:dark}html:not([data-ui="dark"]) #cpPop .cp-cat{color:rgba(0,0,0,.85)}</style>
+<style id="r161ai">.ai-imp{max-width:760px;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto}.ai-sub{color:var(--muted);font-size:12px;margin:-2px 0 4px}.ai-h{font-size:11px;font-weight:600;color:var(--muted);margin:14px 0 8px}
+.ai-abs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.ai-ab{background:var(--field,rgba(127,127,127,.1));border-radius:10px;padding:10px}
+.ai-th{max-height:180px;max-width:100%;margin:0 auto 8px;border-radius:6px;overflow:hidden;background:#0d0d0d;display:flex}.ai-th img{width:100%;height:100%;object-fit:contain;display:block}
+.ai-nm{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:13px}.ai-nm span{font-weight:400;color:var(--muted);font-size:11px}
+.ai-ly,.ai-tree ul{list-style:none;margin:6px 0 0;padding:0}.ai-ly li,.ai-tree li{display:flex;align-items:center;gap:6px;min-height:24px;font-size:12px;border-top:.5px solid var(--line,rgba(127,127,127,.2))}.ai-tree li{border:0;padding-left:18px;min-height:22px}
+.ai-ly li i,.ai-tree li i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}.ai-ly li.none i,.ai-tree li.none i{background:transparent;box-shadow:inset 0 0 0 1px var(--muted)}.ai-ly li.none span,.ai-tree li.none span{color:var(--muted)}
+.ai-ly em,.ai-tree em{margin-left:auto;font-style:normal;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.ai-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:620px){.ai-opts{grid-template-columns:1fr}}
+.ai-opt{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;border:0;border-radius:10px;padding:12px;background:var(--field,rgba(127,127,127,.1));color:inherit;font:inherit;cursor:pointer}
+.ai-opt.on{box-shadow:inset 0 0 0 2px var(--focus)}.ai-opt:disabled{opacity:.45;cursor:not-allowed}.ai-opt b{font-size:13px;padding-right:24px}.ai-opt small{color:var(--muted);font-size:12px;margin:2px 0 10px}
+.ai-radio{position:absolute;top:12px;right:12px;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--muted)}.ai-opt.on .ai-radio{background:var(--accent);box-shadow:none}.ai-opt.on .ai-radio::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--accent-ink)}
+.ai-tree{background:rgba(0,0,0,.22);border-radius:8px;padding:6px 8px}.ai-file{display:flex;align-items:center;gap:6px;min-height:24px;font-weight:600;font-size:12px}</style>
 <style id="r144color">
 /* r144 色彩分工：品牌橘 #FF5511 只給主要動作（.btn.primary、匯出）；選取／啟用改中性色；錯誤改系統紅；焦點框中性可見 */
 :root{--brand:#ff5511;--brand-ink:#fff;

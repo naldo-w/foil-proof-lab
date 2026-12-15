@@ -100,14 +100,15 @@ async function test(name, fn) {
 
   await test('多工作區域：同尺寸詢問、預設分頁', async p => {
     await p.setInputFiles('#fpDrop input', FIX('two-artboards.pdf'));
-    assert(await waitFor(p, () => document.getElementById('mergeAsk').classList.contains('on')), '沒有詢問是否合併');
-    await p.click('#mergeAskSplit'); assert(await waitFor(p, () => (FP.S.docs || []).length === 2), '沒有分成 2 頁');
+    assert(await waitFor(p, () => !!document.getElementById('aiImport')), '沒有出現匯入預覽');
+    assert(await p.evaluate(() => document.querySelectorAll('#aiImport .ai-ab').length === 2 && document.querySelector('#aiImport [data-v=split]').classList.contains('on')), '預覽沒有列出 2 個工作區域或預設不是分檔');
+    await p.click('#aiImportGo'); assert(await waitFor(p, () => (FP.S.docs || []).length === 2), '沒有分成 2 頁');
   });
 
   await test('多工作區域：合併為圖層（一區一層）', async p => {
     await p.setInputFiles('#fpDrop input', FIX('two-artboards.pdf'));
-    assert(await waitFor(p, () => document.getElementById('mergeAsk').classList.contains('on')), '沒有詢問是否合併');
-    await p.click('#mergeAskGo'); assert(await waitFor(p, () => (FP.S.docs || []).length === 1), '合併後不是 1 份檔案');
+    assert(await waitFor(p, () => !!document.getElementById('aiImport')), '沒有出現匯入預覽');
+    await p.click('#aiImport [data-v=merge]'); await p.click('#aiImportGo'); assert(await waitFor(p, () => (FP.S.docs || []).length === 1), '合併後不是 1 份檔案');
     await p.evaluate(() => { const r = document.querySelector('.fp-row'); r && r.click(); });
     assert(await waitFor(p, () => FP.S.layers.filter(l => /^工作區域 \d+$/.test(l.name)).length === 2), '不是每個工作區域各一層');
   });
