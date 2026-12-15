@@ -5720,9 +5720,9 @@ CV3.want=true; /* 卡片模式只用 WebGL */
 async function cvInit(){ if(CV3.ready) return CV3.ready; return CV3.ready=(async()=>{ await studioLoad(); const T=ST3.THREE;
   const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio)); R.toneMapping=T.NeutralToneMapping; /* 卡片模式：Neutral 色調對應保留油墨飽和度（ACES 會把孔版色洗淡） */ R.outputColorSpace=T.SRGBColorSpace;
   R.domElement.id='cardgl'; $('#stage').appendChild(R.domElement); { const stg=$('#stage'); stg.addEventListener('pointermove',e=>{ const r=stg.getBoundingClientRect(); CV3.mouse={x:e.clientX-r.left,y:e.clientY-r.top,hov:1}; }); stg.addEventListener('pointerleave',()=>{ if(CV3.mouse) CV3.mouse.hov=0; }); }
-  const scene=new T.Scene(); { const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'); const pm=new T.PMREMGenerator(R); scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture; scene.environmentIntensity=.38; }
+  const scene=new T.Scene(); { const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js'); const pm=new T.PMREMGenerator(R); scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture; scene.environmentIntensity=.3; }
   const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false})); shadow.renderOrder=-1; shadow.visible=false; scene.add(shadow);
-  const cam=new T.PerspectiveCamera(22,1,.001,10); const key=new T.RectAreaLight(0xffffff,7,.12,.12); scene.add(key); const amb=new T.HemisphereLight(0xffffff,0x202020,.25); scene.add(amb);
+  const cam=new T.PerspectiveCamera(22,1,.001,10); const key=new T.RectAreaLight(0xffffff,7,.12,.12); scene.add(key); const amb=new T.HemisphereLight(0xffffff,0x202020,.4); scene.add(amb);
   Object.assign(CV3,{T,R,scene,cam,key,amb,shadow,card:null});
   (function loop(){ requestAnimationFrame(loop); if(!document.hidden) cvFrame(); })(); return CV3; })(); }
 ['input','change','pointermove','wheel','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ try{ ST3_POKE(); }catch(x){ globalThis.fpW&&fpW(x); } },{capture:true,passive:true}));
@@ -5768,8 +5768,8 @@ function cvFrame(){ const c=CV3; if(!c.on||!c.cards||!c.cards.length||viewMode==
       const lx=(m.x-sr.width/2)*k, ly=-(m.y-sr.height/2)*k; o.sh.position.set(cx-(lx-cx)*.05,cy-(ly-cy)*.05-H2*.025,-H2*.45); /* 投影放在卡片傾斜範圍之後：之前離太近，卡片後仰時被半透明投影蓋住，出現斜角色塊 */ o.sh.material.opacity=.42+.12*(m.hov||0); } /* 同 CSS：滑鼠所在那一側往後壓（翻到背面時 X 軸方向相反，以 cos 補正） */ if(i===0) main={cx,cy,W:o.dims.w*s,H:o.dims.h*s}; });
   if(main){ /* 光源：滑鼠方向打向主卡（離中心的偏移放大 2.2 倍，手感同單張版）；高度依主卡大小 */
     const mx=(m.x-sr.width/2)*k, my=-(m.y-sr.height/2)*k, dist=(main.H*1.24/2)/tf;
-    const g=c.cards.filter(o=>o.mesh.visible).length>1?1:1.7; /* r138 單張：偏移放大 2.2 → 1.7 倍，燈拉遠、面積加大 → 高光柔和、不刺眼 */ c.key.position.set(main.cx+(mx-main.cx)*g, main.cy+(my-main.cy)*g, dist*1.0); c.key.lookAt(g>1?main.cx:mx,g>1?main.cy:my,0); c.key.intensity=6+1.5*(m.hov||0); c.key.width=c.key.height=Math.max(main.W,main.H)*1.1; }
-  if(window.HOLO_U){ HOLO_U.key.value.copy(c.key.position); HOLO_U.I.value=c.key.intensity*.5*HOLO_U.K; }
+    const g=c.cards.filter(o=>o.mesh.visible).length>1?1:1.7; /* r138 單張：偏移放大 2.2 → 1.7 倍，燈拉遠、面積加大 → 高光柔和、不刺眼 */ c.key.position.set(main.cx+(mx-main.cx)*g, main.cy+(my-main.cy)*g, dist*1.0); c.key.lookAt(g>1?main.cx:mx,g>1?main.cy:my,0); c.key.intensity=5+(m.hov||0); /* r159 修正爆光：燈與環境反射降低，大面積鏡面燙箔在某些角度不再整片發白＋溢光 */ c.key.width=c.key.height=Math.max(main.W,main.H)*.75; /* r159 燈面縮小：反光是一塊亮區在箔面上移動，不再整片燙箔同時反白 */ }
+  if(window.HOLO_U){ HOLO_U.key.value.copy(c.key.position); HOLO_U.I.value=(6+1.5*(m.hov||0))*.5*HOLO_U.K; /* 雷射繞射亮度維持原本的強度 */ }
   { const sig=[c._w,c._h,m.x,m.y,m.hov,c._fy,c.ver||0,c.cards.length,...c.cards.map(o=>o.mesh.id+':'+o.mesh.position.x.toFixed(5)+','+o.mesh.position.y.toFixed(5)+','+o.mesh.scale.x.toFixed(6))].join('|'); if(sig===c._sig) return; c._sig=sig; } /* 畫面沒變就不重畫（省 GPU） */
   glowRender(c,'G',c.R,c.scene,c.cam); }
 async function cvSet(on){ CV3.want=on; try{ localStorage.setItem('fp.cv3',on?'1':'0'); }catch(e){ globalThis.fpW&&fpW(e); } $('#btnGL')?.classList.toggle('on',on);
