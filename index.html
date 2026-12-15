@@ -358,7 +358,7 @@ body.empty .panel{visibility:visible}
 .light-handle{position:absolute;left:30%;top:25%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 18px 6px rgba(255,85,17,.45);background:radial-gradient(circle,#fff 0%,var(--accent) 55%,rgba(255,85,17,0) 70%);pointer-events:none;z-index:9}
 .light-svg #lightStem{stroke:rgba(255,255,255,.7);stroke-width:1.5;stroke-dasharray:none;vector-effect:non-scaling-stroke}
 .light-svg #lightFoot{fill:rgba(255,255,255,.9);stroke:rgba(0,0,0,.5);stroke-width:1;vector-effect:non-scaling-stroke}
-.light-svg #lightCone{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+.light-svg #lightCone{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:none;vector-effect:non-scaling-stroke}
 .light-svg #lightZ path{fill:#fff;stroke:rgba(0,0,0,.5);stroke-width:1;vector-effect:non-scaling-stroke}
 .scene{position:absolute;left:0;top:0;overflow:hidden;background:var(--sbg,#2a2a2e);transform-origin:0 0;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
 .table .tbg{position:absolute;inset:-100%;background:var(--sbg,#2a2a2e);pointer-events:none}
@@ -367,11 +367,11 @@ body.empty .panel{visibility:visible}
 .table .tfall{position:absolute;inset:-100%;mix-blend-mode:multiply;pointer-events:none;will-change:transform} /* 離燈越遠越暗（漫反射衰減） */
 .table .tcast{position:absolute;inset:-100%;mix-blend-mode:multiply;opacity:.55;pointer-events:none} /* 相機會做白平衡，色偏只留一半 */ /* 光的顏色（色溫）對整個畫面的色偏 */
 .light-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible}
-.light-svg line{stroke:rgba(255,255,255,.7);stroke-width:1.5;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.light-svg line{stroke:rgba(255,255,255,.7);stroke-width:1.5;stroke-dasharray:none;vector-effect:non-scaling-stroke}
 .light-svg #lightG{fill:none;stroke:rgba(255,255,255,.9);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .light-svg #lightSpec{fill:rgba(255,255,255,.85);stroke:rgba(0,0,0,.4);stroke-width:1;vector-effect:non-scaling-stroke}
 .light-svg text{fill:#fff;font-family:var(--sans);paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px;vector-effect:non-scaling-stroke;pointer-events:none}
-.light-svg #lightBeam{stroke:rgba(255,255,255,.45);stroke-width:1;stroke-dasharray:2 6;vector-effect:non-scaling-stroke}
+.light-svg #lightBeam{stroke:rgba(255,255,255,.45);stroke-width:1;stroke-dasharray:none;vector-effect:non-scaling-stroke}
 .light-svg #lightT circle{fill:rgba(255,85,17,.15);stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .light-svg #lightT line{stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
 .scene .floor{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.35) 100%);pointer-events:none}
@@ -466,7 +466,7 @@ body.empty .panel{visibility:visible}
 .table .tdof{position:absolute;inset:-100%;pointer-events:none;-webkit-backdrop-filter:blur(var(--dofb,0px));backdrop-filter:blur(var(--dofb,0px))}
 .table{filter:brightness(var(--ev,1))}
 .stage.picking{cursor:crosshair}
-.light-svg #dofT rect{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.light-svg #dofT rect{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:none;vector-effect:non-scaling-stroke}
 .row{display:grid;grid-template-columns:76px 1fr 44px;align-items:center;gap:8px;min-height:28px}
 .row label{color:var(--muted);font-size:12px;white-space:nowrap}
 .row .val{font:11px var(--mono);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
@@ -5206,7 +5206,7 @@ addEventListener('keydown',e=>{ if(!window.ST3||!ST3.on||e.target.matches('input
   else if(k==='w') st3Ortho('top'); else if(k==='s') st3Ortho('front'); else if(k==='a') st3Ortho('left'); else if(k==='d') st3Ortho('right'); else if(k==='f'||e.key==='Home') st3FrameAll(); else if(k==='c') st3View(ST3E.view==='shot'?'edit':'shot'); else return; e.preventDefault(); });
 /* 照射方向標線：燈／反光板 → 照射點（虛線）＋照射點十字 */
 function st3MkGuide(col){ const T=ST3.THREE, g=new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,1)]);
-  const line=new T.Line(g,new T.LineDashedMaterial({color:col,dashSize:.01,gapSize:.007,transparent:true,opacity:.9,depthTest:false})); line.renderOrder=999;
+  const line=new T.Line(g,new T.LineBasicMaterial({color:col,transparent:true,opacity:.9,depthTest:false})); line.renderOrder=999;
   const cross=new T.Group(); const r=.012; [[[-r,0,0],[r,0,0]],[[0,0,-r],[0,0,r]],[[0,-r,0],[0,r,0]]].forEach(([a,b])=>{ const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(...a),new T.Vector3(...b)]),new T.LineBasicMaterial({color:col,depthTest:false})); l.renderOrder=999; cross.add(l); });
   const ring=new T.Mesh(new T.RingGeometry(r*.55,r*.7,24),new T.MeshBasicMaterial({color:col,side:T.DoubleSide,depthTest:false})); ring.rotation.x=-Math.PI/2; ring.renderOrder=999; cross.add(ring);
   ST3.scene.add(line,cross); return {line,cross}; }
