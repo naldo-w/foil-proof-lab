@@ -2688,7 +2688,7 @@ function askPrint(){ return new Promise(res=>{ const m=document.getElementById('
 function askYesNo(title,msg,yes='確定',no='取消'){ return new Promise(res=>{ const m=document.createElement('div'); m.className='modal on'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
   m.innerHTML='<div class="box about" style="max-width:420px"><h2 id="aynT"></h2><p style="margin:6px 0 2px"></p><div class="mb"><span></span><button class="btn ghost" data-v="0"></button><button class="btn primary" data-v="1"></button></div></div>'; m.setAttribute('aria-labelledby','aynT');
   m.querySelector('h2').textContent=title; m.querySelector('p').textContent=msg; m.querySelector('[data-v="0"]').textContent=no; m.querySelector('[data-v="1"]').textContent=yes; const prev=document.activeElement; document.body.appendChild(m);
-  const done=v=>{ m.remove(); removeEventListener('keydown',kd,true); try{ prev&&prev.focus(); }catch(e){} res(v); }; const kd=e=>{ if(e.key==='Escape'){ e.stopPropagation(); done(false); } else if(e.key==='Tab'){ const bs=[...m.querySelectorAll('button')], i=bs.indexOf(document.activeElement); e.preventDefault(); bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus(); } };
+  const done=v=>{ m.remove(); removeEventListener('keydown',kd,true); try{ prev&&prev.focus(); }catch(e){} res(v); }; const kd=e=>{ if(e.key==='Escape'){ e.stopPropagation(); done(false); } };
   m.querySelectorAll('button').forEach(b=>b.onclick=()=>done(b.dataset.v==='1')); addEventListener('keydown',kd,true); setTimeout(()=>m.querySelector('[data-v="0"]').focus(),0); }); }
 function askMerge(name,n){ return new Promise(res=>{ const m=document.getElementById('mergeAsk'); document.getElementById('mergeAskMsg').textContent=`「${name}」有 ${n} 個相同尺寸的工作區域。合併後，每個工作區域會是同一份檔案裡的一個圖層。`; document.getElementById('mergeAskSplit').textContent=`分成 ${n} 頁`;
   const done=v=>{ m.classList.remove('on'); removeEventListener('keydown',kd,true); res(v); }; const kd=e=>{ if(e.key==='Escape'){ e.stopPropagation(); done(null); } if(e.key==='Enter'){ e.preventDefault(); done(true); } };
@@ -3311,7 +3311,7 @@ function newLayer(preset, name){
   if(name){ L.name=name; L.named=true; } else L.name=autoName(L);
   S.layers.unshift(L); return L;
 }
-function applyPreset(L, preset){ applyColorPreset(L, preset); }
+/* r145 已刪除重複的 applyPreset（後面另有同名定義，這份不會被用到） */
 
 /* ---------- effective layer / masks ---------- */
 /* 依某一組圖層（目前設定或某個版本）算出每個圖形的有效圖層 */
@@ -4049,7 +4049,7 @@ function setZoom(nz, cx=0, cy=0){ // 以 stage 中心為原點的座標 (cx,cy) 
   view.pan.x = cx-(cx-view.pan.x)*k; view.pan.y = cy-(cy-view.pan.y)*k; view.zoom=nz; view.mode='custom'; applyZoom();
 }
 function fitCard(){ applyZoom(); }
-function fitScene(){ applyZoom(); }
+/* r145 已刪除重複的 fitScene（後面另有同名定義，這份不會被用到） */
 $('#zoomtools').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; const z=b.dataset.z;
   if(z==='fit'){ view.mode='fit'; applyZoom(); } else if(z==='100'){ setZoom(1); } else if(z==='in'){ setZoom(view.zoom*1.25); } else if(z==='out'){ setZoom(view.zoom/1.25); } });
 $('#zoomReadout').addEventListener('dblclick', ()=>{ const v=prompt('縮放百分比', Math.round(view.zoom*100)); const n=parseFloat(v); if(!isNaN(n)&&n>0) setZoom(n/100); });
@@ -5094,14 +5094,8 @@ function stPlaceCards0(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; 
   { const h=st.cards.reduce((m,c)=>Math.max(m,c.userData.dim.h),0); const mz=minZ-h/2, R=Math.max(maxX-minX,maxZ-minZ)/2+h; if(st.bg&&(Math.abs((st.cardMinZ??0)-mz)>.02||Math.abs((st.cardR||0)-R)>.05)){ st.cardMinZ=mz; st.cardR=R; stBuildSet(); } else { st.cardMinZ=mz; st.cardR=R; } }
   { const G=C.grp3d; if(st.grp){ if(G){ st.grp.position.fromArray(G.p); st.grp.rotation.set(...G.r); } else { st.grp.position.set(0,0,0); st.grp.rotation.set(0,0,0); } st.grp.updateMatrixWorld(true); } }
   st.target.position.set((minX+maxX)/2,ST3P.pose==='flat'?0:maxY*.6,(minZ+maxZ)/2); if(st.grp) st.grp.localToWorld(st.target.position); st.orbit.target.copy(st.target.position); st.ext=Math.max(C.W/Math.max(1,C.H/C.W>1?1:1),C.H)*k; }
-function stCamFromScene(){ const st=ST3, C=S.scene, D=Math.PI/180, fov=st.cam.fov*D, T=st.target.position;
-  const halfH=(C.H*(st.k||1e-3))/2; const dist=halfH/Math.tan(fov/2)/(C.zoom||1)*1.05;
-  const pitch=ST3P.pose==='flat'?(C.pitch||0):Math.max(70,90-(C.pitch||0)), yaw=(C.yaw||0)*D, el=(90-pitch)*D;
-  st.cam.position.set(T.x+dist*Math.cos(el)*Math.sin(yaw), T.y+dist*Math.sin(el), T.z+dist*Math.cos(el)*Math.cos(yaw)+1e-4); st.cam.lookAt(T); st.orbit.update(); }
-function stLightFromScene(){ ST3_POKE(); const st=ST3, C=S.scene, k=st.k||1e-3; if(st._drag) return;
-  st.lamp.position.set(((C.lx??.3)*C.W-C.W/2)*k, Math.max(.03,(C.lz??.6)*C.W*k), ((C.ly??.25)*C.H-C.H/2)*k);
-  const sz=(C.lsize??1)*C.W*k*.35; st.key.width=sz; st.key.height=sz*.7; st.key.intensity=6*(C.intensity??1); st.key.color.copy(stKelvin(C.kelvin??5500));
-  st.amb.intensity=.08+(C.ambK??.15)*.5; const rk=C.reflKind||'white'; st.refl.visible=rk!=='off'; st.refl.intensity=(C.reflK??.4)*2; }
+/* r145 已刪除重複的 stCamFromScene（後面另有同名定義，這份不會被用到） */
+/* r145 已刪除重複的 stLightFromScene（後面另有同名定義，這份不會被用到） */
 function stKelvin(K){ const T=ST3.THREE, t=K/100; let r,g,b; if(t<=66){ r=255; g=99.47*Math.log(t)-161.12; b=t<=19?0:138.52*Math.log(t-10)-305.04; } else { r=329.7*Math.pow(t-60,-.1332); g=288.12*Math.pow(t-60,-.0755); b=255; } return new T.Color(...[r,g,b].map(v=>Math.max(0,Math.min(255,v))/255)); }
 function stLightToScene(){ const st=ST3, C=S.scene, k=st.k||1e-3, p=st.lamp.position; C.lx=+((p.x/k+C.W/2)/C.W).toFixed(3); C.ly=+((p.z/k+C.H/2)/C.H).toFixed(3); C.lz=+(p.y/k/C.W).toFixed(3); try{ syncSceneValues(); }catch(e){} saveSoon(); }
 /* ===== 攝影棚預設：擺放／棚景／打燈 ===== */
@@ -5730,7 +5724,7 @@ const FIXTURES={bare:{lsize:.35,spot:.65,k:.6},softbox:{lsize:1.2,spot:.3,k:1},o
 /* 軟硬度＝燈具大小 ÷ 距離（同實拍：燈越大、越近越柔） */
 function fixtureSoft(C){ const f=FIXTURES[C.fixture]; if(!f) return null; return Math.max(0,Math.min(1,(C.lsize??f.lsize)*f.k/((C.lz??.6)*2.2+.2))); }
 function applyFixture(){ const C=S.scene, f=FIXTURES[C.fixture]; if(!f) return; C.soft=+fixtureSoft(C).toFixed(3); }
-function kelvinRGB(K){ const t=K/100; let r,g,b; if(t<=66){ r=255; g=99.47*Math.log(t)-161.12; b=t<=19?0:138.52*Math.log(t-10)-305.04; } else { r=329.7*Math.pow(t-60,-.1332); g=288.12*Math.pow(t-60,-.0755); b=255; } return [r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v)))); }
+/* r145 已刪除重複的 kelvinRGB（後面另有同名定義，這份不會被用到） */
 function applyStudioFill(){ const C=S.scene, tb=$('#table'); if(!tb) return; const slots=tb._slots||[]; let {L,A}=lightModel();
   let fl=tb.querySelector('.tfill'), am=tb.querySelector('.tamb'); if(!fl){ fl=document.createElement('div'); fl.className='tfill'; tb.appendChild(fl); } if(!am){ am=document.createElement('div'); am.className='tamb'; tb.appendChild(am); }
   fl.style.zIndex=slots.length+5; am.style.zIndex=slots.length+5;
@@ -6518,7 +6512,7 @@ stage.addEventListener('drop', e=>{ const fs=[...e.dataTransfer.files]; const ha
 let toastT; function toast(m,sticky){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); if(!sticky) toastT=setTimeout(()=>t.classList.remove('on'),2200); }
 function toastOff(){ $('#toast').classList.remove('on'); }
 /* r140 錯誤訊息：用白話說明發生什麼事、可以怎麼做；停留較久；技術細節只寫進主控台 */
-function toastErr(m,e){ toast(m); clearTimeout(toastT); toastT=setTimeout(()=>$('#toast').classList.remove('on'),5500); if(e) console.warn('[foil-proof]',m,e); }
+function toastErr(m,e){ const tt=$('#toast'); tt.setAttribute('role','alert'); tt.setAttribute('aria-live','assertive'); setTimeout(()=>{ tt.setAttribute('role','status'); tt.setAttribute('aria-live','polite'); },6000); toast(m); clearTimeout(toastT); toastT=setTimeout(()=>$('#toast').classList.remove('on'),5500); if(e) console.warn('[foil-proof]',m,e); }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function fmt(n){ return Number.isInteger(n)?n:n.toFixed(1); }
 
@@ -6708,9 +6702,9 @@ $('#btnShotsExport').addEventListener('click', async ()=>{
 });
 /* ---------- 復原／重做：每次存檔記一個狀態快照（不含 SVG 原文） ---------- */
 const hist={stack:[],idx:-1,max:60,busy:false}; const svgArchive={};
-function stateSnapshot(){ syncDocFromS(); return JSON.stringify({paper:S.paper,layers:(S.layers||[]).map(({_count,...l})=>l),assign:S.assign,koGap:S.koGap,scene:S.scene,docs:(S.docs||[]).map(({svgText,...d})=>({...d,layers:(d.layers||[]).map(({_count,...l})=>l)})),docId:S.docId,shots:S.shots||[],side:S.side||'front',preview:S.preview||null}); }
+function stateSnapshot(){ syncDocFromS(); return JSON.stringify({paper:S.paper,layers:(S.layers||[]).map(({_count,...l})=>l),assign:S.assign,koGap:S.koGap,scene:S.scene,docs:(S.docs||[]).map(({svgText,...d})=>({...d,layers:(d.layers||[]).map(({_count,...l})=>l)})),docId:S.docId,shots:S.shots||[],side:S.side||'front',preview:S.preview||null,sceneI:S.sceneI||0,scenes:(Array.isArray(S.scenes)?S.scenes:[]).map((x,i)=>i===(S.sceneI||0)?{id:x.id,name:x.name}:{id:x.id,name:x.name,data:x.data})}); } /* r145 復原也記住在哪個場景與其他場景的內容：在場景 B 復原不會蓋到場景 A */
 function updateHistButtons(){ $('#btnUndo').disabled=hist.idx<=0; $('#btnRedo').disabled=hist.idx>=hist.stack.length-1; }
-function pushHistory(){ if(hist.busy||!S) return; (S.docs||[]).forEach(d=>{ if(d.svgText){ svgArchive[d.id]=d.svgText; svgArchive[d.id+'@'+(d.svgV||'0')]=d.svgText; } }); /* r135 原稿每個版本都留一份，復原圖層排序／刪除／改名時一併還原 */ const snap=stateSnapshot(); if(hist.stack[hist.idx]===snap) return; hist.stack.length=hist.idx+1; hist.refs=(hist.refs||[]).slice(0,hist.idx+1); hist.stack.push(snap); hist.refs.push((S.docs||[]).map(d=>d.id+'@'+(d.svgV||'0'))); let cut=false; if(hist.stack.length>hist.max){ hist.stack.shift(); hist.refs.shift(); cut=true; } hist.idx=hist.stack.length-1; updateHistButtons(); if(cut||hist.stack.length%10===0) svgArchivePrune(); }
+function pushHistory(){ if(hist.busy||!S) return; (S.docs||[]).forEach(d=>{ if(d.svgText){ svgArchive[d.id]=d.svgText; svgArchive[d.id+'@'+(d.svgV||'0')]=d.svgText; } }); /* r135 原稿每個版本都留一份，復原圖層排序／刪除／改名時一併還原 */ const snap=stateSnapshot(); if(hist.stack[hist.idx]===snap) return; if(performance.now()<(hist.quiet||0)&&hist.idx>=0){ hist.stack[hist.idx]=snap; if(hist.refs) hist.refs[hist.idx]=(S.docs||[]).map(d=>d.id+'@'+(d.svgV||'0')); return; } /* r145 復原／重做後的自動整理（延遲存檔）只更新目前這筆，不吃掉可重做的紀錄 */ hist.stack.length=hist.idx+1; hist.refs=(hist.refs||[]).slice(0,hist.idx+1); hist.stack.push(snap); hist.refs.push((S.docs||[]).map(d=>d.id+'@'+(d.svgV||'0'))); let cut=false; if(hist.stack.length>hist.max){ hist.stack.shift(); hist.refs.shift(); cut=true; } hist.idx=hist.stack.length-1; updateHistButtons(); if(cut||hist.stack.length%10===0) svgArchivePrune(); }
 /* r143 記憶體：復原紀錄已不再引用的原稿版本就釋放（之前只增不減，大檔用久會吃光記憶體） */
 function svgArchivePrune(){ const live=new Set(); (hist.refs||[]).forEach(r=>r.forEach(k=>live.add(k))); const ids=new Set((S.docs||[]).map(d=>d.id)); live.forEach(k=>ids.add(k.split('@')[0]));
   Object.keys(svgArchive).forEach(k=>{ if(k.includes('@')){ if(!live.has(k)) delete svgArchive[k]; } else if(!ids.has(k)) delete svgArchive[k]; }); }
@@ -6719,13 +6713,13 @@ function applyState(o){
   try{
     const od=o.docs.find(x=>x.id===o.docId), svgChanged=!!(od&&(od.svgV||'0')!==(S.svgV||'0'));
     const docChanged = svgChanged || o.docId!==S.docId || JSON.stringify(o.docs.map(d=>d.id))!==JSON.stringify((S.docs||[]).map(d=>d.id));
-    S.docs=o.docs.map(d=>({...d, svgText:svgArchive[d.id+'@'+(d.svgV||'0')]||svgArchive[d.id]||''})).filter(d=>d.svgText); S.shots=o.shots||[]; S.scene=Object.assign(defaultScene(),o.scene); S.side=o.side||'front'; if(o.preview) S.preview=o.preview;
+    S.docs=o.docs.map(d=>({...d, svgText:svgArchive[d.id+'@'+(d.svgV||'0')]||svgArchive[d.id]||''})).filter(d=>d.svgText); S.shots=o.shots||[]; const scnMoved=Array.isArray(o.scenes)&&o.scenes.length&&((o.sceneI||0)!==(S.sceneI||0)||JSON.stringify(o.scenes.map(x=>x.id))!==JSON.stringify((S.scenes||[]).map(x=>x.id))); if(Array.isArray(o.scenes)&&o.scenes.length){ S.scenes=o.scenes.map(x=>({...x,data:x.data?JSON.parse(JSON.stringify(x.data)):undefined})); S.sceneI=o.sceneI||0; } S.scene=Object.assign(defaultScene(),o.scene); S.side=o.side||'front'; if(o.preview) S.preview=o.preview;
     Object.keys(docStore).forEach(id=>{ if(!S.docs.find(d=>d.id===id)){ docStore[id].root.remove(); delete docStore[id]; } });
     const d=S.docs.find(x=>x.id===o.docId)||S.docs[0];
     if(docChanged || !d){ S.docId=null; switchDoc(d.id,false); }
     else { S.paper=Object.assign(defaultPaper(),d.paper||{}); S.layers=d.layers||[]; S.assign=d.assign||{}; S.koGap=d.koGap??2; S.variants=d.variants||[]; S.layers.forEach(normalizeLayer); S.active=S.layers.find(l=>l.type!=='hide')?.id||S.layers[0]?.id; setRange('#koGap',S.koGap,v=>(+v).toFixed(2)); koNote(); applyPaper(); clearMasks(); renderFx(); }
-    sceneChanged(true,true); save();
-  } finally { hist.busy=false; updateHistButtons(); }
+    sceneChanged(true,true); if(scnMoved){ try{ scnApply(); }catch(e){ console.warn('[foil-proof] 復原場景',e); } } save();
+  } finally { hist.busy=false; hist.quiet=performance.now()+900; updateHistButtons(); }
 }
 function undo(){ if(hist.idx<=0) return; hist.idx--; applyState(JSON.parse(hist.stack[hist.idx])); toast('復原'); }
 function redo(){ if(hist.idx>=hist.stack.length-1) return; hist.idx++; applyState(JSON.parse(hist.stack[hist.idx])); toast('重做'); }
@@ -7708,3 +7702,22 @@ html[data-ui="light"]{--accent:#1d1d1f;--accent-ink:#fff;--accent-dim:rgba(0,0,0
 :focus-visible{outline:2px solid var(--focus)!important;outline-offset:1px}
 .naming code.copied,.doc .bindtag.is-front,.seg button.on{color:var(--accent-ink)}.naming code.copied,.doc .bindtag.is-front{color:var(--accent-ink)!important}
 </style>
+
+<script>
+/* r145 無障礙：所有對話框（.modal）補上 role=dialog／aria-modal／標題關聯；開啟時把焦點移進去、Tab 只在對話框內循環，關閉後焦點回到原本的按鈕。提示（#toast）讓螢幕閱讀器讀得到 */
+(function(){ const t=document.getElementById('toast'); if(t){ t.setAttribute('role','status'); t.setAttribute('aria-live','polite'); t.setAttribute('aria-atomic','true'); }
+  const FOC='button:not([disabled]):not([hidden]),[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const vis=el=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);
+  let n=0; const prep=m=>{ if(m.dataset.a11y) return; m.dataset.a11y=1; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); const h=m.querySelector('h2,h3'); if(h){ if(!h.id) h.id='dlgT'+(++n); m.setAttribute('aria-labelledby',h.id); } };
+  const stack=[]; const top=()=>stack[stack.length-1];
+  const opened=m=>{ prep(m); if(stack.some(x=>x.m===m)) return; stack.push({m,prev:document.activeElement}); requestAnimationFrame(()=>{ if(!m.contains(document.activeElement)){ const f=[...m.querySelectorAll(FOC)].filter(vis); (m.querySelector('.btn.primary:not([disabled])')||f[0]||m).focus?.(); } }); };
+  const closed=m=>{ const i=stack.findIndex(x=>x.m===m); if(i<0) return; const {prev}=stack.splice(i,1)[0]; if(prev&&prev.isConnected&&!stack.length) try{ prev.focus(); }catch(e){} };
+  const check=m=>{ if(m.classList.contains('on')&&m.isConnected) opened(m); else closed(m); };
+  document.querySelectorAll('.modal').forEach(m=>{ prep(m); if(m.classList.contains('on')) opened(m); });
+  new MutationObserver(ms=>{ for(const r of ms){ if(r.type==='attributes'){ if(r.target.classList&&r.target.classList.contains('modal')) check(r.target); } else { r.addedNodes.forEach(x=>{ if(x.nodeType===1&&x.classList.contains('modal')) check(x); }); r.removedNodes.forEach(x=>{ if(x.nodeType===1&&x.classList&&x.classList.contains('modal')) closed(x); }); } } }).observe(document.body,{subtree:false,childList:true,attributes:true,attributeFilter:['class']});
+  /* .modal 不一定是 body 的直接子層：另外監看既有對話框本身的 class */
+  const mo=new MutationObserver(ms=>ms.forEach(r=>check(r.target))); document.querySelectorAll('.modal').forEach(m=>mo.observe(m,{attributes:true,attributeFilter:['class']}));
+  addEventListener('keydown',e=>{ if(e.key!=='Tab') return; const s=top(); if(!s||!s.m.classList.contains('on')) return; const f=[...s.m.querySelectorAll(FOC)].filter(vis); if(!f.length) return; const i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&(i<=0)){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&(i<0||i===f.length-1)){ e.preventDefault(); f[0].focus(); } },true);
+  const st=document.createElement('style'); st.textContent=':root{--faint:#7c7c80}html[data-ui="light"]{--faint:#8a8a8e}'; document.head.appendChild(st); })();
+</script>
