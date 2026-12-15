@@ -5170,7 +5170,9 @@ const LIGHTS={
  top:{name:'頂光',key:[0,.4,.25],size:.6,pw:6,refl:'white'},
  foil:{name:'鏡面反光（燙金）',mirror:true,size:.5,pw:5,refl:'silver'},
  rim:{name:'背光輪廓',key:[.1,.35,-.25],size:.4,pw:9,refl:'white'}};
-function stBuildSet(){ const st=ST3, T=st.THREE; if(st.bg){ st.scene.remove(st.bg); } const bgc=new T.Color(S.scene.bg||'#3a3a3c'); st.scene.background=bgc.clone().multiplyScalar(.45); const g=new T.Group(), m=new T.MeshStandardMaterial({color:bgc,roughness:1,envMapIntensity:.4,side:T.DoubleSide});
+/* r156 GPU：從場景移除的物件連同幾何、材質、貼圖一起釋放（共用的卡片材質不經過這裡） */
+function disposeObject(o){ if(!o||!o.traverse) return; o.traverse(q=>{ if(q.geometry&&q.geometry.dispose) q.geometry.dispose(); const ms=Array.isArray(q.material)?q.material:(q.material?[q.material]:[]); ms.forEach(m=>{ for(const k in m){ const v=m[k]; if(v&&v.isTexture) v.dispose(); } m.dispose&&m.dispose(); }); }); }
+function stBuildSet(){ const st=ST3, T=st.THREE; if(st.bg){ st.scene.remove(st.bg); disposeObject(st.bg); } const bgc=new T.Color(S.scene.bg||'#3a3a3c'); st.scene.background=bgc.clone().multiplyScalar(.45); const g=new T.Group(), m=new T.MeshStandardMaterial({color:bgc,roughness:1,envMapIntensity:.4,side:T.DoubleSide});
   const add=geo=>{ const x=new T.Mesh(geo,m); x.receiveShadow=true; g.add(x); return x; };
   if(ST3P.set==='floor'){ add(new T.PlaneGeometry(8,8)).rotation.x=-Math.PI/2; }
   else if(ST3P.set==='corner'){ add(new T.PlaneGeometry(8,8)).rotation.x=-Math.PI/2; const w=add(new T.PlaneGeometry(8,3)); w.position.set(0,1.5,Math.min(-.3,(st.cardMinZ??0)-.15)); }
