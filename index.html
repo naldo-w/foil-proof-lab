@@ -5515,9 +5515,13 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
       {l:'顏色',t:'color',g:()=>C.bg||'#3a3a3c',s:v=>{ C.bg=v; try{ syncSceneValues(); }catch(e){ globalThis.fpW&&fpW(e); } saveSoon(); }},
       {l:'材質',t:'sel',o:[['solid','素色'],['matte','霧面'],['gloss','亮面']],g:()=>C.bgMat||'solid',s:v=>{ C.bgMat=v; saveSoon(); }}]}];
   if(sel==='output'){ const SC=scnList(), groups=[]; let nOn=0, nAll=0;
-    SC.forEach((sc,si)=>{ const cams=scnCams(si); nAll+=cams.length; nOn+=cams.filter(c=>c.out!==false).length; groups.push({h:SC.length>1?sc.name:`相機（${cams.length}）`,f:cams.map((c,ci)=>({l:c.name,t:'camx',c,i:ci,si}))}); });
+    /* r152 統一倍率改為每個場景各自設定：每個場景一組「倍率＋套用」，只改該場景勾選的相機 */
+    const scData=si=>si===S.sceneI?S.scene:(SC[si].data||(SC[si].data={}));
+    SC.forEach((sc,si)=>{ const cams=scnCams(si), on=cams.filter(c=>c.out!==false).length; nAll+=cams.length; nOn+=on; const D=scData(si);
+      groups.push({h:SC.length>1?sc.name:`相機（${cams.length}）`,f:[...cams.map((c,ci)=>({l:c.name,t:'camx',c,i:ci,si})),
+        {l:'統一倍率',t:'sel',o:[['1','1×'],['2','2×'],['3','3×'],['4','4×']],g:()=>String(D.globalScale||2),s:v=>{ D.globalScale=+v; saveSoon(); }},
+        {l:'',t:'btn',txt:on?`套用到這個場景勾選的相機（${on}）`:'套用到勾選的相機',dis:!on,s:()=>{ const k=+(D.globalScale||2); cams.forEach(c=>{ if(c.out!==false) c.scale=k; }); st3Inspector(); saveSoon(); toast(`「${sc.name}」${on} 台相機設為 ${k}×`); }}]}); });
     return [...groups,
-      {h:'統一倍率',f:[{l:'倍率',t:'sel',o:[['1','1×'],['2','2×'],['3','3×'],['4','4×']],g:()=>String(C.globalScale||2),s:v=>{ C.globalScale=+v; saveSoon(); }},{l:'',t:'btn',txt:'套用到勾選的相機',dis:!nOn,s:()=>{ const k=+(C.globalScale||2); SC.forEach((sc,si)=>scnCams(si).forEach(c=>{ if(c.out!==false) c.scale=k; })); st3Inspector(); saveSoon(); toast(`已將 ${nOn} 台相機設為 ${k}×`); }}]},
       {h:'',f:[{l:'',t:'btn',txt:`匯出勾選的相機（${nOn}）`,dis:!nOn,s:()=>st3ExportCams()}]}]; }
   if(sel==='card'){ const c=(st.cards||[])[ST3E.cardI]; if(!c||!c.userData.bp) return [{h:'卡片',f:[{l:'',t:'btn',txt:'選取主體',s:()=>st3Select('cards')}]}];
     const cp=(i)=>({l:'XYZ'[i],u:'cm',live:1,g:()=>CM(c.position.getComponent(i)),s:v=>{ c.position.setComponent(i,FROM_CM(v)); st3CardOffSave(c); }});
@@ -7739,6 +7743,7 @@ var busy=false;FPDOM.on(function(){if(busy)return;busy=true;document.querySelect
 </script>
 <style id="r147ask">.ask-f{display:flex;align-items:center;gap:6px;margin:10px 0 4px;height:30px;padding:0 10px;border-radius:7px;background:var(--field,rgba(127,127,127,.12))}.ask-f input{flex:1;min-width:0;border:0;background:transparent;outline:0;font:14px var(--sans);color:inherit}.ask-f u{text-decoration:none;opacity:.6}.ask-list{display:flex;flex-direction:column;gap:2px;margin:8px 0 4px;max-height:240px;overflow:auto}.ask-list button{text-align:left;height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:inherit;font:13px var(--sans)}.ask-list button:hover{background:var(--selbg)}.ask-list button[aria-selected=true]{background:var(--selbg);font-weight:600}.ask-f:focus-within{box-shadow:0 0 0 2px var(--focus)}.ask-f input:focus-visible{outline:0!important}.btn.danger{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important}.btn.danger:disabled,.btn.primary:disabled{opacity:.45}</style>
 <style id="r151holo">#holoCalPanel{position:fixed;left:276px;bottom:72px;z-index:60;width:300px;padding:10px 12px 8px;border-radius:12px;background:var(--mac-control,rgba(30,30,32,.92));box-shadow:0 0 0 .5px var(--mac-border,rgba(255,255,255,.12)),0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:12px var(--sans);color:var(--text)}#holoCalPanel .hc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}#holoCalPanel .hc-h b{font-size:13px}#holoCalPanel .hc-x,#holoCalPanel .hc-reset{height:24px;padding:0 10px;border:0;border-radius:6px;background:var(--selbg);color:inherit;font:inherit}#holoCalPanel .hc-r{display:grid;grid-template-columns:72px 1fr 36px;align-items:center;gap:8px;height:28px}#holoCalPanel .hc-r span{color:var(--muted)}#holoCalPanel output{text-align:right;font:11px var(--mono);color:var(--muted)}#holoCalPanel input[type=range]{width:100%;accent-color:#8e8e93}#holoCalPanel .hc-f{display:flex;justify-content:flex-end;margin-top:6px}</style>
+<style id="r152chk">aside.panel,aside.panel *,.lpanel,#leftPanel{--sel:#8e8e93}aside.panel input[type=checkbox]:not(.sw-t input):checked{background:var(--accent)!important}aside.panel input[type=checkbox]:not(.sw-t input):checked::after{background:var(--accent-ink)!important}</style>
 <style id="r144color">
 /* r144 色彩分工：品牌橘 #FF5511 只給主要動作（.btn.primary、匯出）；選取／啟用改中性色；錯誤改系統紅；焦點框中性可見 */
 :root{--brand:#ff5511;--brand-ink:#fff;
