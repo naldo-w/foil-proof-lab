@@ -19,9 +19,9 @@ async function routeCDN(page) {
   const local = (pkg, ver) => page.route(new RegExp(`cdn\\.jsdelivr\\.net/npm/${pkg}@${ver.replace(/\./g, '\\.')}/(.*)`), async r => {
     const rel = r.request().url().match(new RegExp(`${pkg}@[^/]+/(.*)$`))[1].split('?')[0];
     const f = path.join(NM, pkg, rel);
-    if (fs.existsSync(f)) r.fulfill({ path: f, contentType: 'application/javascript' }); else r.continue();
+    if (fs.existsSync(f)) r.fulfill({ path: f, contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }); else r.continue();
   });
-  await local('three', '0.170.0'); await local('pdfjs-dist', '3.11.174');
+  await local('three', '0.170.0'); await local('pdfjs-dist', '3.11.174'); await local('jszip', '3.10.1'); await local('utif', '3.1.0');
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); /* 字型不影響功能，略過加快測試 */
 }
 
@@ -42,7 +42,7 @@ function assert(c, msg) { if (!c) throw new Error(msg); }
 async function test(name, fn) {
   if (ONLY && !name.includes(ONLY)) return;
   const t0 = Date.now(); let page;
-  try { page = await newPage(); await fn(page); assert(!page._errors.length, '頁面錯誤：' + page._errors.join(' / ')); results.push([true, name, Date.now() - t0]); console.log(`  ✓ ${name}  ${((Date.now() - t0) / 1000).toFixed(1)}s`); }
+  try { page = await newPage(); await fn(page); assert(!page._errors.length, '頁面錯誤：' + page._errors.join(' / ')); const hid = await page.evaluate(() => (window.FP_ERRS || []).map(x => x.m)).catch(() => []); if (hid.length) console.log('      （略過的錯誤 ' + hid.length + '：' + hid.slice(0, 3).join('；') + '）'); results.push([true, name, Date.now() - t0]); console.log(`  ✓ ${name}  ${((Date.now() - t0) / 1000).toFixed(1)}s`); }
   catch (e) { results.push([false, name, Date.now() - t0, e.message]); console.log(`  ✗ ${name}\n      ${e.message}`); if (page) try { await page.screenshot({ path: path.join(OUT, name.replace(/[\\/:*?"<>| ]/g, '_') + '.png') }); } catch (x) {} }
   finally { if (page) await page.context().close(); }
 }
@@ -155,6 +155,14 @@ async function test(name, fn) {
     await p.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(v).length > 800) throw new DOMException('quota', 'QuotaExceededError'); return o.call(this, k, v); }; });
     await p.setInputFiles('#fileAdd', FIX('evil.svg')); await waitFor(p, () => (FP.S.docs || []).length === 2); await p.waitForTimeout(1000);
     await p.reload(); assert(await waitFor(p, () => window.FP && FP.S && (FP.S.docs || []).length === 2, null, 15000), '重新整理後只剩：' + (await docNames(p)).join('、'));
+  });
+
+  await test('CDN 檔案被竄改時拒絕執行（SRI）', async p => {
+    await p.route(/pdfjs-dist@3\.11\.174\/legacy\/build\/pdf\.min\.js/, r => r.fulfill({ body: 'window.__tampered=1;', contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
+    await p.setInputFiles('#fpDrop input', FIX('test-layers.ai')); await p.waitForTimeout(4000);
+    assert(!(await p.evaluate(() => window.__tampered)), '被竄改的程式仍然執行了');
+    assert((await p.evaluate(() => (FP.S.docs || []).length)) === 0, '竄改後仍讀進檔案');
+    p._errors = p._errors.filter(m => !/integrity|PDF\.js/i.test(m));
   });
 
   await browser.close(); srv.close();
