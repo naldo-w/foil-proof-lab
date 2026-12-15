@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 60" onload="window.__pwn=1">
+<script>window.__pwn=2</script>
+<style>@import url(https://evil.example/x.css); .a{fill:url(https://evil.example/t.png)}</style>
+<g id="印刷 白墨"><rect width="100" height="60" fill="#fff" onclick="window.__pwn=3" style="background:url(https://evil.example/s.png)"/>
+<a xlink:href="javascript:window.__pwn=4"><circle cx="20" cy="20" r="8" fill="#000"/></a>
+<image href="https://evil.example/track.png" width="10" height="10"/>
+<foreignObject width="10" height="10"><div xmlns="http://www.w3.org/1999/xhtml"><img src="x" onerror="window.__pwn=5"/></div></foreignObject>
+<set attributeName="href" to="javascript:alert(1)"/>
+<use xlink:href="#g2"/></g></svg>

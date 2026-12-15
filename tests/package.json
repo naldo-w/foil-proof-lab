@@ -1,0 +1,14 @@
+{
+  "name": "foil-proof-lab-tests",
+  "private": true,
+  "description": "Foil Proof Lab 冒煙測試",
+  "scripts": {
+    "test": "node smoke.js",
+    "test:headed": "node smoke.js --headed"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "3.11.174",
+    "playwright": "^1.48.0",
+    "three": "0.170.0"
+  }
+}
