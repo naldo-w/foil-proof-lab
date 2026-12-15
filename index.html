@@ -2745,7 +2745,7 @@ function holoCalOpen(){ let p=document.getElementById('holoCalPanel'); if(p){ p.
   p.querySelector('.hc-x').onclick=()=>p.remove(); p.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.stopPropagation(); p.remove(); } });
   if(!window.HOLO_U) toast('先載入含燙雷射的檔案，就能即時看到校準效果'); setTimeout(()=>p.querySelector('input').focus(),0); }
 document.getElementById('btnHoloCal')?.addEventListener('click',()=>{ document.getElementById('moreMenu')?.setAttribute('hidden',''); holoCalOpen(); });
-function askMerge(name,n){ return new Promise(res=>{ const m=document.getElementById('mergeAsk'); document.getElementById('mergeAskMsg').textContent=`「${name}」有 ${n} 個相同尺寸的工作區域。合併後，每個工作區域會是同一份檔案裡的一個圖層。`; document.getElementById('mergeAskSplit').textContent=`分成 ${n} 頁`;
+function askMerge(name,n){ return new Promise(res=>{ const m=document.getElementById('mergeAsk'); document.getElementById('mergeAskMsg').textContent=`「${name}」有 ${n} 個相同尺寸的工作區域。合併後疊在同一個工作區域裡，每個工作區域變成一個效果圖層。`; document.getElementById('mergeAskSplit').textContent=`分成 ${n} 頁`;
   const done=v=>{ m.classList.remove('on'); removeEventListener('keydown',kd,true); res(v); }; const kd=e=>{ if(e.key==='Escape'){ e.stopPropagation(); done(null); } if(e.key==='Enter'){ e.preventDefault(); done(true); } };
   document.getElementById('mergeAskNo').onclick=()=>done(null); document.getElementById('mergeAskSplit').onclick=()=>done(false); document.getElementById('mergeAskGo').onclick=()=>done(true);
   addEventListener('keydown',kd,true); m.classList.add('on'); setTimeout(()=>document.getElementById('mergeAskGo').focus(),0); }); }
