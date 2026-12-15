@@ -3227,7 +3227,7 @@ function autoLayers(){
   const ABs=[...svgRoot.querySelectorAll('g[data-fp-artboard]')];
   ABs.forEach(g=>{ let r=null; for(const x of g.querySelectorAll('g')){ if(x.closest(NONRENDER)) continue; const q=parseLayerName(groupName(x)); if(q&&!['diecut','paper','hide'].includes(q.proc)){ r=q; break; } }
     let L; if(r) L=layerFromParsed(r, groupName(g)); else { let best=null,bn=0; Object.entries(colorIndex).forEach(([c,keys])=>{ const n=keys.filter(k=>k!==bgKey&&shapes[k]&&g.contains(shapes[k].el)).length; if(n>bn){ bn=n; best=c; } }); const pk=best?guessPreset(best):'ink-black'; L=newLayer(pk); if(best&&PRESETS[pk].type==='ink'){ L.tint=best; delete L.cname; } if(best) L.srcColor=best; }
-    L.name=groupName(g); L.named=true; if(g.getAttribute('data-fp-artboard')!=='1') L.visible=false; /* r141 預設只顯示工作區域 1，其餘用眼睛切換 */ S.assign[g.getAttribute('data-k')]=L.id; parsedGroups.push(g); });
+    L.name=groupName(g); L.named=true; /* r158 合併後所有工作區域圖層都顯示（不再預設隱藏） */ S.assign[g.getAttribute('data-k')]=L.id; parsedGroups.push(g); });
   // 1) 具名圖層：名稱符合命名規律 → 直接建立效果並指派整個群組（「不印」共用同一層）
   layerGroups().forEach(g=>{
     if(ABs.length&&g.closest('[data-fp-artboard]')) return;
