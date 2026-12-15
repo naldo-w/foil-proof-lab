@@ -2,7 +2,7 @@
 
 **線上使用：https://naldo-w.github.io/foil-proof-lab/**
 
-在瀏覽器裡把設計稿模擬成紙本印刷打樣：燙箔、燙雷射（30 種圖紋）、油墨、網版、孔版、凸版、打凸／打凹、各種 UV 與紙質，再放進 3D 攝影棚擺拍、打光、多機位匯出 PNG。純前端單一 HTML，不需要安裝，檔案只在你的瀏覽器裡處理。
+在瀏覽器裡把設計稿模擬成紙本印刷打樣：燙箔、燙雷射（30 種圖紋）、油墨、網版、孔版、凸版、打凸／打凹、各種 UV 與紙質，再放進 3D 攝影棚擺拍、打光、多機位匯出 PNG。純前端，不需要安裝，檔案只在你的瀏覽器裡處理。要離線使用，下載 [`foil-proof-lab-offline.html`](foil-proof-lab-offline.html)（單一檔案，雙擊即可開啟）。
 
 介面支援 **繁體中文／English／日本語**（⋯ 選單 → 語言）。
 
@@ -57,11 +57,13 @@
 
 ## 開發
 
-- 原始檔是 `foil-proof.template.html`；`python3 tools/build.py` 注入 `swatch/swatches.json`（樣本卡）與 `swatch/paper-tex.json`（實拍紙紋），產出 `index.html`。
-- 直接改了 `index.html` 時，執行 `python3 tools/untemplate.py` 反推回範本與樣本卡（會先驗證重建結果完全一致才寫入）。
+- 原始檔是 `foil-proof.template.html`；`python3 tools/build.py` 產出兩個版本：
+  - `index.html`：線上版（GitHub Pages），樣本卡 `swatch/swatches.json`、實拍紙紋 `swatch/paper-tex.json`、語言字典 `i18n/i18n.json` 是獨立檔案，開頁只需約 1.2MB，紙紋與字典在背景或需要時才下載。
+  - `foil-proof-lab-offline.html`：離線單檔版，全部內嵌（約 2.7MB），不需要伺服器。
+- 直接改了離線單檔版時，執行 `python3 tools/untemplate.py` 反推回範本與資料檔（會先驗證重建結果完全一致才寫入），再執行 `python3 tools/build.py`。
 - 實拍紙紋：`python3 tools/make_paper_tex.py <紙樣照片資料夾>` → `swatch/paper-tex.json`。
 - 效果樣本卡：`python3 tools/make_swatch.py` → `swatch/*.svg` 與 `swatch/swatches.json`。注意：燙雷射樣本卡（`swatch-holo.svg`，30 格）目前是手動維護，重跑產生器前請先備份。
-- **冒煙測試**：`cd tests && npm install && npx playwright install chromium && npm test`，15 項（含 SRI 竄改測試）；失敗截圖在 `tests/out/`。詳見 `tests/README.md`。
+- **冒煙測試**：`cd tests && npm install && npx playwright install chromium && npm test`，16 項（含 SRI 竄改測試）；`node smoke.js ../foil-proof-lab-offline.html` 測離線版；失敗截圖在 `tests/out/`。詳見 `tests/README.md`。
 - 程式裡被略過的錯誤會收在 `FP_ERRS`（主控台輸入 `FP_ERRS` 查看），同一種錯誤只提示一次。
 
 ## 已知限制

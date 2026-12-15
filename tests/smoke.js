@@ -49,13 +49,20 @@ async function test(name, fn) {
 
 (async () => {
   if (!fs.existsSync(HTML)) { console.error('找不到要測的檔案：' + HTML); process.exit(2); }
-  srv = http.createServer((q, s) => { s.setHeader('content-type', 'text/html; charset=utf-8'); s.end(fs.readFileSync(HTML)); }).listen(0);
+  const ROOTDIR = path.dirname(HTML), TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.js': 'application/javascript', '.png': 'image/png' };
+  srv = http.createServer((q, s) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/' + path.basename(HTML); const f = path.join(ROOTDIR, path.normalize(u)); if (!f.startsWith(ROOTDIR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.statusCode = 404; return s.end(); } s.setHeader('content-type', TYPES[path.extname(f)] || 'application/octet-stream'); s.end(fs.readFileSync(f)); }).listen(0); /* 線上版需要同資料夾的 swatch／i18n 檔案 */
   base = `http://localhost:${srv.address().port}/`;
   const linux = process.platform === 'linux';
   browser = await chromium.launch({ headless: !HEADED, args: linux ? ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [] });
   console.log(`Foil Proof Lab 冒煙測試：${path.relative(process.cwd(), HTML)}\n`);
 
   await test('開頁沒有錯誤', async p => { assert(await p.evaluate(() => !!document.getElementById('btnExport')), '找不到匯出按鈕'); });
+
+  await test('實拍紙紋與樣本卡資料載入', async p => {
+    assert(await clickText(p, '燙箔金屬色'), '找不到範例卡按鈕');
+    assert(await waitFor(p, () => document.querySelectorAll('#layerList > .layer[data-id]').length >= 10), '樣本卡沒有載入');
+    await p.evaluate(() => FP_setLang('ja')); assert(await waitFor(p, () => [...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'スタジオ'), null, 10000), '日文字典沒有載入');
+  });
 
   await test('範例卡載入並建立效果圖層', async p => {
     assert(await clickText(p, '燙箔金屬色'), '找不到範例卡按鈕');

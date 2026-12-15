@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
-"""從 foil-proof.template.html 產出 index.html（注入效果樣本卡；沒有內建設計稿，啟動時顯示上傳／樣本卡）。
-用法：python3 tools/build.py [額外輸出.html]
-"""
-import pathlib,sys
+"""從 foil-proof.template.html 產出兩個版本：
+  index.html                     線上版（GitHub Pages）：樣本卡、實拍紙紋、語言字典放在獨立檔案，開頁更快
+  foil-proof-lab-offline.html    離線單檔版：全部內嵌，直接雙擊開啟就能用（不需要伺服器）
+資料來源：swatch/swatches.json、swatch/paper-tex.json、i18n/i18n.json
+用法：python3 tools/build.py"""
+import pathlib,json,re
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 T=(ROOT/'foil-proof.template.html').read_text()
+CREDIT='效果樣本卡（swatch/*.svg）為本工具自製的示範圖，隨程式碼一併以 MIT 授權釋出。'
 LINK='原始碼：<a href="https://github.com/naldo-w/foil-proof-lab" target="_blank" rel="noopener">github.com/naldo-w/foil-proof-lab</a>'
-def build(svg,name,credit,out,wrap):
-    sw=ROOT/'swatch'/'swatches.json'; swatch=sw.read_text() if sw.exists() else '{}'  # 每類一張的樣本卡（tools/make_swatch.py）
-    pt=ROOT/'swatch'/'paper-tex.json'; papertex=pt.read_text() if pt.exists() else '{}'  # 實拍紙紋高度圖（tools/make_paper_tex.py）
-    s=T.replace('__PAPER_TEX__',papertex).replace('__SWATCH_SVG__',swatch).replace('__SAMPLE_CREDIT__',credit).replace('__SOURCE_LINK__',LINK)
-    if wrap: s='<!doctype html>\n<html lang="zh-Hant">\n'+s
-    pathlib.Path(out).write_text(s); print('→',out)
-build(None,'','效果樣本卡（swatch/*.svg）為本工具自製的示範圖，隨程式碼一併以 MIT 授權釋出。',ROOT/'index.html',True)
-if len(sys.argv)>=2: build(None,'','效果樣本卡（swatch/*.svg）為本工具自製的示範圖，隨程式碼一併以 MIT 授權釋出。',sys.argv[1],False)
+PRE='<!doctype html>\n<html lang="zh-Hant">\n'
+rd=lambda p,d: (ROOT/p).read_text() if (ROOT/p).exists() else d
+swatch,papertex,i18n=rd('swatch/swatches.json','{}'),rd('swatch/paper-tex.json','{}'),rd('i18n/i18n.json','{"en":{},"ja":{}}')
+base=T.replace('__SAMPLE_CREDIT__',CREDIT).replace('__SOURCE_LINK__',LINK)
+off=PRE+base.replace('__PAPER_TEX__',papertex).replace('__SWATCH_SVG__',swatch).replace('__I18N__',i18n.replace('</','<\\/'))
+(ROOT/'foil-proof-lab-offline.html').write_text(off)
+meta={k:{x:v[x] for x in ('mm','color') if x in v} for k,v in json.loads(papertex).items()}
+on=base.replace('<script type="application/json" id="swatchSvg">__SWATCH_SVG__</script>','')
+on=on.replace('<script type="application/json" id="paperTex">__PAPER_TEX__</script>','<script type="application/json" id="paperTexMeta">'+json.dumps(meta,ensure_ascii=False,separators=(',',':'))+'</script>')
+on=on.replace('window.FP_I18N=__I18N__;',"window.FP_I18N=null; window.FP_I18N_URL='i18n/i18n.json';")
+for ph in ('__SWATCH_SVG__','__PAPER_TEX__','__I18N__'): assert ph not in on, ph+' 沒有被替換'
+(ROOT/'index.html').write_text(PRE+on)
+print('→ index.html',len((ROOT/'index.html').read_bytes())//1024,'KB；foil-proof-lab-offline.html',len(off.encode())//1024,'KB')
