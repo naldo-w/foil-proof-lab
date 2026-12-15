@@ -4653,7 +4653,7 @@ const INKJ={busy:null,t:0,pend:new Map()};
 function inkQueue(docId,W,H){ INKJ.pend.set(docId,[W,H]); clearTimeout(INKJ.t); INKJ.t=setTimeout(inkRunAll,700); }
 async function inkRunAll(){ if(INKJ.busy){ clearTimeout(INKJ.t); INKJ.t=setTimeout(inkRunAll,300); return; }
   INKJ.busy=(async()=>{ let changed=false; while(INKJ.pend.size){ const [docId,[W,H]]=INKJ.pend.entries().next().value; INKJ.pend.delete(docId);
-      try{ const key=inkKeyFor(docId,W,H), cv=await inkRaster(docId,W,H); if(cv&&inkKeyFor(docId,W,H)===key){ ST3MAT.delete(docId); changed=true; } }catch(e){ console.warn('[foil-proof] 高精度底圖',e); } }
+      try{ const key=inkKeyFor(docId,W,H), cv=await inkRaster(docId,W,H); if(cv&&inkKeyFor(docId,W,H)===key){ retireMat(ST3MAT.get(docId)); ST3MAT.delete(docId); changed=true; } }catch(e){ console.warn('[foil-proof] 高精度底圖',e); } }
     if(changed){ try{ if(CV3.on) await cvBuild(true); }catch(e){} try{ if(ST3.on&&ST3.cards&&ST3.cards.length) await studioBuildCards(); }catch(e){} } })();
   try{ await INKJ.busy; } finally{ INKJ.busy=null; } }
 window.inkReady=async()=>{ for(let i=0;i<6;i++){ if(INKJ.pend.size){ clearTimeout(INKJ.t); await inkRunAll(); } while(INKJ.busy) await INKJ.busy; if(!INKJ.pend.size) break; } }; /* 匯出前：等高精度底圖完成 */
@@ -5020,7 +5020,10 @@ ${holoGLSLFor(M.pids)}`)
   let edge=new THREE.MeshStandardMaterial({color:new THREE.Color(M.paperColor).multiplyScalar(.74),roughness:.95});
   const back=new THREE.MeshPhysicalMaterial({map:tex(M.pbase,true),roughness:.9,bumpMap:tex(M.pbump),bumpScale:2.4,sheen:.3,sheenRoughness:.8});
   if(M.cut){ mat.alphaMap=tex(M.cut); mat.alphaTest=.5; mat.needsUpdate=true; back.alphaMap=mat.alphaMap; back.alphaTest=.5; back.needsUpdate=true; } /* 刀模：依外形挖空（側邊不畫） */
-  return {mat,edge,back,M}; })(); pr.key=mk; ST3MAT.set(docId,pr); return pr; }
+  return {mat,edge,back,M}; })(); pr.key=mk; { const old=ST3MAT.get(docId); if(old&&old!==pr) retireMat(old); } ST3MAT.set(docId,pr); return pr; }
+/* r146 GPU 記憶體：材質重建後，舊材質與貼圖延遲釋放（三秒後；若仍被使用，three.js 會自動重新上傳，不會壞） */
+function disposeMatSet(o){ if(!o) return; [o.mat,o.edge,o.back].forEach(m=>{ if(!m) return; for(const k in m){ const v=m[k]; if(v&&v.isTexture) v.dispose(); } m.dispose(); }); }
+function retireMat(pr){ if(!pr||!pr.then) return; setTimeout(()=>{ pr.then(disposeMatSet).catch(()=>{}); },3000); }
 /* 背面檔案貼在背面時要左右鏡射回來，文字才會是正的 */
 function backMat(B){ if(!B) return null; if(B.mirror) return B.mirror; const m=B.mat.clone(); m.onBeforeCompile=B.mat.onBeforeCompile;
   ['map','metalnessMap','roughnessMap','bumpMap','clearcoatMap','iridescenceMap','alphaMap'].forEach(k=>{ if(m[k]){ const t=m[k].clone(); t.repeat.x=-1; t.offset.x=1; t.needsUpdate=true; m[k]=t; } }); m.needsUpdate=true; return B.mirror=m; }
@@ -5710,7 +5713,7 @@ async function cvSet(on){ CV3.want=on; try{ localStorage.setItem('fp.cv3',on?'1'
   if(on){ try{ await cvInit(); CV3.on=true; document.body.classList.add('cv3'); await cvBuild(); }catch(e){ console.warn('[foil-proof] WebGL 卡片預覽無法啟動，改用 CSS',e); CV3.on=false; document.body.classList.remove('cv3'); } }
   else { CV3.on=false; document.body.classList.remove('cv3'); if(CV3.R) CV3.R.domElement.style.display='none'; } }
 
-async function studioToggle(on){ ST3.on=on; if(!on){ try{ st3Inspector(); }catch(e){} } if(on) ST3MAT.clear(); document.body.classList.toggle('st3d',on); if(on){ try{ await studioLoad(); await st3EditorInit(); ST3._edPlaced=false;  stBuildSet(); stPresetBar(); await studioBuildCards(); st3Select(SOBJ_SEL); st3View(ST3E.view); }catch(e){ console.warn('[foil-proof] WebGL 攝影棚無法啟動，改用平面場景',e); ST3.on=false; document.body.classList.remove('st3d'); } } }
+async function studioToggle(on){ ST3.on=on; if(!on){ try{ st3Inspector(); }catch(e){} } if(on){ ST3MAT.forEach(retireMat); ST3MAT.clear(); } document.body.classList.toggle('st3d',on); if(on){ try{ await studioLoad(); await st3EditorInit(); ST3._edPlaced=false;  stBuildSet(); stPresetBar(); await studioBuildCards(); st3Select(SOBJ_SEL); st3View(ST3E.view); }catch(e){ console.warn('[foil-proof] WebGL 攝影棚無法啟動，改用平面場景',e); ST3.on=false; document.body.classList.remove('st3d'); } } }
 let _st3T=0; function studioSync(structural){ if(!ST3.on) return; clearTimeout(_st3T); _st3T=setTimeout(()=>{ if(structural) return; else { stPlaceCards(); stCamFromScene(); stLightFromScene(); } },structural?250:30); }
 
 
@@ -6518,7 +6521,20 @@ function fmt(n){ return Number.isInteger(n)?n:n.toFixed(1); }
 
 /* ---------- persistence ---------- */
 let saveWarned=false;
-function save(){ pushHistory(); try{ syncDocFromS(); const {svgText,docs,...rest}=S; rest.docs=(docs||[]).map(({svgText,...d})=>d); const {texLib,...rest2}=rest; localStorage.setItem(LS_KEY, JSON.stringify(rest2)); localStorage.setItem(LS_KEY+':tex', JSON.stringify(texLib||{})); localStorage.setItem(LS_KEY+':svg', svgText); (docs||[]).forEach(d=>{ if(d.svgText) localStorage.setItem(LS_KEY+':svg:'+d.id, d.svgText); }); }catch(e){ if(!saveWarned){ saveWarned=true; toastErr('檔案太大，瀏覽器存不下：關掉頁面後這次的修改會不見。請先匯出參數檔（.json）備份。'); } } }
+/* r146 儲存：完整資料（含所有原稿 SVG）寫進 IndexedDB（容量大，不受 localStorage 約 5MB 上限）；localStorage 只當快速開頁的備援，原稿沒變就不重寫 */
+const IDB={db:null,ok:typeof indexedDB!=='undefined',t:0,pend:null};
+function idbOpen(){ if(IDB.db) return Promise.resolve(IDB.db); if(!IDB.ok) return Promise.reject(new Error('no idb')); return new Promise((res,rej)=>{ let r; try{ r=indexedDB.open('foil-proof',1); }catch(e){ IDB.ok=false; return rej(e); } r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>{ IDB.db=r.result; res(IDB.db); }; r.onerror=()=>{ IDB.ok=false; rej(r.error); }; }); }
+function idbPut(k,v){ return idbOpen().then(db=>new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error); })); }
+function idbGet(k){ return idbOpen().then(db=>new Promise((res,rej)=>{ const tx=db.transaction('kv','readonly'), q=tx.objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); })); }
+function idbSaveSoon(rec){ IDB.pend=rec; clearTimeout(IDB.t); if(IDB.hold) return; IDB.t=setTimeout(()=>{ const r=IDB.pend; IDB.pend=null; if(!r) return; idbPut('snap',r).then(()=>{ IDB.saved=r.t; }).catch(e=>{ IDB.fail=true; console.warn('[foil-proof] IndexedDB 存檔',e); if(!saveWarned&&IDB.lsFail){ saveWarned=true; toastErr('檔案太大，瀏覽器存不下：關掉頁面後這次的修改會不見。請先匯出參數檔（.json）備份。'); } }); },250); }
+addEventListener('pagehide',()=>{ if(IDB.pend){ clearTimeout(IDB.t); const r=IDB.pend; IDB.pend=null; idbPut('snap',r).catch(()=>{}); } });
+const _lsLast={}; function lsSet(k,v){ if(_lsLast[k]===v) return; localStorage.setItem(k,v); _lsLast[k]=v; }
+function save(){ pushHistory(); try{ syncDocFromS(); }catch(e){} const t=Date.now(); const {svgText,docs,...rest}=S; rest.docs=(docs||[]).map(({svgText,...d})=>d); const {texLib,...rest2}=rest; const state=JSON.stringify(rest2), tex=JSON.stringify(texLib||{});
+  const dsv={}; (docs||[]).forEach(d=>{ if(d.svgText) dsv[d.id]=d.svgText; }); idbSaveSoon({t,state,tex,svg:svgText,docs:dsv});
+  try{ lsSet(LS_KEY,state); lsSet(LS_KEY+':tex',tex); lsSet(LS_KEY+':svg',svgText); Object.entries(dsv).forEach(([id,s])=>lsSet(LS_KEY+':svg:'+id,s)); localStorage.setItem(LS_KEY+':t',String(t)); IDB.lsFail=false; }
+  catch(e){ IDB.lsFail=true; try{ localStorage.setItem(LS_KEY+':t','0'); }catch(x){} /* 備援不完整：下次開頁以 IndexedDB 為準 */ if(!IDB.ok&&!saveWarned){ saveWarned=true; toastErr('檔案太大，瀏覽器存不下：關掉頁面後這次的修改會不見。請先匯出參數檔（.json）備份。'); } } }
+/* 開頁：localStorage 先畫出來；IndexedDB 裡若有更新（或 localStorage 存不下）的資料，再換成那份 */
+function idbRestore(curT){ return idbGet('snap').then(rec=>{ if(!rec||!rec.state||!rec.svg) return null; if(curT&&rec.t<=curT) return null; const o=JSON.parse(rec.state); o.svgText=rec.svg; try{ o.texLib=JSON.parse(rec.tex||'{}'); }catch(e){ o.texLib={}; } (o.docs||[]).forEach(d=>{ d.svgText=(rec.docs||{})[d.id]||(d.id===o.docId?rec.svg:''); }); o.docs=(o.docs||[]).filter(d=>d.svgText); return o; }).catch(()=>null); }
 function load(){ try{ const j=localStorage.getItem(LS_KEY); const svg=localStorage.getItem(LS_KEY+':svg'); if(j&&svg){ const o=JSON.parse(j); o.svgText=svg; try{ o.texLib=JSON.parse(localStorage.getItem(LS_KEY+':tex')||'{}'); }catch(e){ o.texLib={}; } (o.docs||[]).forEach(d=>{ d.svgText=localStorage.getItem(LS_KEY+':svg:'+d.id)||(d.id===o.docId?svg:''); }); o.docs=(o.docs||[]).filter(d=>d.svgText); return o; } }catch(e){} return null; }
 
 /* ---------- export ---------- */
@@ -7463,10 +7479,12 @@ function start(svgText, name, fresh){
   S._dc=undefined; applyDiecut(); applyPaper(); clearMasks(); renderFx(); syncSceneControls(); setViewMode(S.mode||viewMode); setSide(S.side||'front'); attachHelp(); save();
   if(fresh) toast(`已載入 ${name}，自動建立 ${S.layers.length} 個效果圖層`);
 }
-const saved=load();
+const saved=load(); let lsT0=0; try{ lsT0=saved?(+localStorage.getItem(LS_KEY+':t')||0):0; }catch(e){} IDB.hold=true; /* 還原檢查完成前，不讓開頁時的存檔蓋掉 IndexedDB 裡較新的資料 */
 if(saved){ S=saved; uid = Math.max(1, ...S.layers.map(l=>+l.id.slice(1)+1)); start(S.svgText, S.name||'saved.svg', false); }
 else enterEmpty();
 if(/^#(p|pj)=/.test(location.hash)) loadFromHash();
+else idbRestore(lsT0).then(o=>{ IDB.hold=false; if(!o||/^#(p|pj)=/.test(location.hash)){ if(IDB.pend) idbSaveSoon(IDB.pend); return; } S=o; uid=Math.max(1,...(S.layers||[]).map(l=>+l.id.slice(1)+1)); start(S.svgText,S.name||'saved.svg',false); try{ renderFilesPage(); }catch(e){} }); /* r146 */
+if(/^#(p|pj)=/.test(location.hash)) IDB.hold=false;
 window.foilProof.makeShareURL=makeShareURL; window.foilProof.snapshotShot=snapshotShot; window.foilProof.warpInWorker=warpInWorker;
 })();
 </script>
