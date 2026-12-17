@@ -2848,7 +2848,7 @@ let hovering = false, autoT = 0, autoRaf = 0, lastMove = performance.now(), fram
 const SIZE_PRESETS=[['1080x1080','1:1 貼文'],['1080x1350','4:5 貼文'],['1080x1440','3:4'],['1080x1920','9:16 限動'],['1920x1080','16:9'],['1200x628','FB 連結'],['2480x3508','A4 300dpi']];
 const VIEW_PRESETS=[['正上方',0,0],['俯 30°',30,0],['俯 45°',45,0],['左前 45°',45,-35],['右前 45°',45,35],['等角',55,45],['低角 65°',65,0]];
 const SCENE_BG=[['#2a2a2e','深灰'],['#141416','黑'],['#6b6b70','中灰'],['#c9c4bb','暖灰'],['#e9e4da','米白'],['#f5f5f5','白'],['#1f2a3a','深藍'],['#3d2f2a','深棕']];
-const LAYOUT_KEYS=['fanOX','fanOZ','fanRA','fanRB','fanYA','fanYB','tossRX','tossRXR','tossRY','tossRYR','tossRZ','tossRZR','layout','cols','rows','n','rn','size','gap','rot','rot2','bleed','jitter','seed','fanD','fanA0','fanA1','fanGuide','fanCx','fanCy','fanRx','fanRy','brickOff','gridOff','gridFill','tossSpread','tossX','tossTilt','tossAir','tossH','randRx','randRy','tilt3','pAX','pAY','pAZ','pBX','pBY','pBZ','incRX','incRY','incRZ','posRX','posRY','posRZ','gapInc','boxX','boxY','boxZ'];
+const LAYOUT_KEYS=['tossMax','tossLand','tossFlip','fanOX','fanOZ','fanRA','fanRB','fanYA','fanYB','tossRX','tossRXR','tossRY','tossRYR','tossRZ','tossRZR','layout','cols','rows','n','rn','size','gap','rot','rot2','bleed','jitter','seed','fanD','fanA0','fanA1','fanGuide','fanCx','fanCy','fanRx','fanRy','brickOff','gridOff','gridFill','tossSpread','tossX','tossTilt','tossAir','tossH','randRx','randRy','tilt3','pAX','pAY','pAZ','pBX','pBY','pBZ','incRX','incRY','incRZ','posRX','posRY','posRZ','gapInc','boxX','boxY','boxZ'];
 const LIGHT_KEYS=['xlights','lightType','spotAngle','spotBlend','shadowOn','shadowSoft','aim','lampRot','refl3d','lw3d','lh3d','rw3d','rh3d','fixture','reflKind','reflK','reflSize','ambK','ambKelvin','lx','ly','lz','ax','ay','lsize','intensity','spot','soft','kelvin','useLightColor','lightColor','elev','thick','shadow','contact','bg','bgMat','stoneKind','bgScale','bgTex','reflOn','bgGloss','glow','vig'];
 const defaultScene = () => ({W:1080,H:1350,roll:0,lx:.3,ly:.25,lz:.6,ax:.5,ay:.5,lsize:1,intensity:1,spot:.35,soft:.6,kelvin:5500,useLightColor:false,lightColor:'#ffe9c8',elev:8,thick:2,contact:.5,tilt:2,lightMode:'merged',mix:'current',includeCurrent:true,exportScale:1,layout:'grid',cols:2,rows:3,n:7,size:44,gap:36,rot:6,bleed:15,seed:3,pitch:30,yaw:-15,fov:2200,zoom:1,shift:0,shiftX:0,bg:'#2a2a2e',glow:.35,vig:.4,shadow:.6,rn:0,fanD:160,fanA0:-30,fanA1:30,fanGuide:true,fanCx:0,fanCy:0,fanRx:0,fanRy:0,brickOff:50,gridOff:0,gridFill:false,tossSpread:110,tossX:25,tossTilt:25,tossAir:40,tossH:120,randRx:0,randRy:0,tilt3:3,flipRatio:50,dfx:.5,dfy:.5,aperture:0,ev:0,bgMat:'solid',stoneKind:'marble',bgScale:1,bgTex:.6,bgImgScale:1,bgImgX:0,bgImgY:0,bgImgRot:0,reflOn:true,bgGloss:.3});
 function groupName(el){ // Affinity／Illustrator 匯出的 id 會把空白換成 - 或 _ 並加底線前綴；serif:id／inkscape:label 保留原名，優先用
@@ -5654,6 +5654,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
     if(lay==='grid'){ rows.push({l:'範圍',t:'sel',o:[['0','指定欄列'],['1','鋪滿畫面']],g:()=>C.gridFill?'1':'0',s:v=>{ C.gridFill=v==='1'; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }});
       if(!C.gridFill) rows.push(num('欄','cols','',1),num('列','rows','',1)); rows.push(cmf('間距',()=>(C.gap||0)/ppcNow(),v=>C.gap=v*ppcNow()),num('錯開','gridOff','%')); if(C.gridFill) rows.push(num('出血','bleed','%')); }
     if(lay==='fan'||lay==='cascade'||lay==='toss') rows.push(num('張數','n','',1));
+    if(lay==='toss'){ const T=tossParams(), tr=(l,k,u,a,b)=>({l,u,g:()=>T[k],s:v=>ch('toss'+k[0].toUpperCase()+k.slice(1),Math.max(a,Math.min(b,+v||0)))}); rows.push(tr('最高','max','cm',0,40),tr('落地','land','%',0,100),tr('翻轉','flip','°',0,180)); }
     rows.push({l:'疊放順序',t:'sel',o:[['up','由下往上（後一張在上）'],['down','由上往下（前一張在上）']],g:()=>C.stackOrder||'up',s:v=>{ C.stackOrder=v; sceneChanged(true); }});
     const fanInc=[];
     if(lay==='random') rows.push({l:'張數',u:'0＝鋪滿',g:()=>C.rn||0,s:v=>{ C.rn=Math.max(0,Math.round(+v||0)); sceneChanged(true); setTimeout(()=>st3Inspector(),400); }});
@@ -7317,6 +7318,8 @@ function pathParams(){ const C=S.scene, toss=C.layout==='toss', v=(k,d)=>C[k]??d
   let dA,dB,dR; if(toss){ dA=[0,0,-20]; dB=[0,0,20]; dR=[6,4,1.5]; } else { const [vw,vh]=S.vb, ar=vw/vh, cw=C.W*C.size/100, ppc=cw/(cardMMW()/10), n=Math.max(1,C.n|0), dx=(C.gap??70)/ppc, dz=(C.gap??70)*ar*.6/ppc; dA=[-(n-1)*dx/2,0,-(n-1)*dz/2]; dB=[(n-1)*dx/2,0,(n-1)*dz/2]; dR=[0,0,0]; }
   const r1=x=>Math.round(x*10)/10;
   return {A:['X','Y','Z'].map((a,i)=>v('pA'+a,r1(dA[i]))), B:['X','Y','Z'].map((a,i)=>v('pB'+a,r1(dB[i]))), posR:['X','Y','Z'].map((a,i)=>Math.abs(v('posR'+a,dR[i]))), gapInc:v('gapInc',0)}; }
+/* r164 空中灑落：最高（cm，空中卡片離地的最大高度）、落地（%，已平躺的比例）、翻轉（°，最高那張的最大翻轉角，越低越小） */
+function tossParams(){ const C=S.scene, cl=(v,a,b)=>Math.max(a,Math.min(b,+v)); return {max:cl(C.tossMax??9,0,40), land:cl(C.tossLand??30,0,100), flip:cl(C.tossFlip??70,0,180)}; }
 /* r162：鋪磚併入格狀（錯開 0％＝整齊、50％＝磚牆）；舊檔的 brick 讀入時轉成格狀並沿用原本的錯開值 */
 function normLayout(C){ if(C&&C.layout==='brick'){ C.layout='grid'; C.gridOff=C.brickOff??50; } return C; }
 function layoutSlots(){ normLayout(S.scene);
@@ -7373,8 +7376,13 @@ function layoutSlots(){ normLayout(S.scene);
        再疊上逐張遞增旋轉與位置隨機範圍。疊放時 3D 會自動避開，不會穿透 */
     const P=pathParams(), ppc=cw/(cardMMW()/10), n=Math.max(1,C.n|0), g=(P.gapInc||0)/100, xr=mulberry(C.seed*977+5), ru=a=>(xr()*2-1)*Math.abs(a||0);
     let acc=[0]; for(let i=1;i<n;i++) acc.push(acc[i-1]+Math.pow(1+g,i-1)); const tot=acc[n-1]||1;
-    for(let i=0;i<n;i++){ const t=n>1?acc[i]/tot:.5, X=P.A[0]+(P.B[0]-P.A[0])*t+ru(P.posR[0]), Y=P.A[1]+(P.B[1]-P.A[1])*t+ru(P.posR[1]), Z=P.A[2]+(P.B[2]-P.A[2])*t+ru(P.posR[2]);
-      out.push({x:W/2+X*ppc, y:H/2+Z*ppc, z:Math.max(0,Y)*ppc, w:cw, h:ch, r:-i*(C.incRY||0), rx:i*(C.incRX||0), ry:i*(C.incRZ||0)}); }
+    /* r164 空中灑落：一部分卡片已落地（平躺），其餘在空中；越高翻得越多。落地的優先是靠終點那頭的卡片 */
+    const toss=C.layout==='toss', TS=tossParams(), yr=mulberry(C.seed*613+11), land=new Set(), uh=[];
+    if(toss){ const key=[]; for(let i=0;i<n;i++){ const t=n>1?acc[i]/tot:.5; key.push([t*.6+yr()*.4,i]); uh.push(.25+.75*yr()); } key.sort((a,b)=>b[0]-a[0]); key.slice(0,Math.round(n*TS.land/100)).forEach(k=>land.add(k[1])); }
+    for(let i=0;i<n;i++){ const t=n>1?acc[i]/tot:.5, X=P.A[0]+(P.B[0]-P.A[0])*t+ru(P.posR[0]); let Y=P.A[1]+(P.B[1]-P.A[1])*t+ru(P.posR[1]); const Z=P.A[2]+(P.B[2]-P.A[2])*t+ru(P.posR[2]);
+      const sl={x:W/2+X*ppc, y:H/2+Z*ppc, z:0, w:cw, h:ch, r:-i*(C.incRY||0), rx:i*(C.incRX||0), ry:i*(C.incRZ||0)};
+      if(toss){ if(land.has(i)){ Y=0; sl.land=1; } else { const u=uh[i], f=TS.flip*u; Y=Math.max(0,Y)+u*TS.max; sl.air=u; sl.rx+=(yr()<.5?-1:1)*f*(.5+.5*yr()); sl.ry+=(yr()*2-1)*f*.5; } }
+      sl.z=Math.max(0,Y)*ppc; out.push(sl); }
   }
   /* 旋轉只由「每張旋轉・統一／隨機範圍」六個欄位決定（舊的 rot／rot2／tilt3 不再暗中加角度） */
   // 自然微傾：每張再加一點隨機的 3 軸旋轉，看起來不那麼機械（跟種子走）
@@ -7651,7 +7659,7 @@ const SHOT_PRESETS=[
  ['45° 斜放',{tossRZ:14,tossRZR:0,tossRX:0,tossRXR:2,tossRY:0,tossRYR:2,layout:'single',size:60},{pitch:45,yaw:0,roll:0},'標準棚拍',[1080,1350]],
  ['階梯堆疊',{tossRZ:0,tossRZR:8,tossRX:0,tossRXR:2,tossRY:0,tossRYR:2,layout:'cascade',n:6,size:48,pAX:-3,pAY:0,pAZ:-2.2,pBX:3,pBY:0,pBZ:2.2},{pitch:30,yaw:0,roll:0},'低角側光',[1080,1350]],
  ['隨機擺滿',{tossRZ:0,tossRZR:22,tossRX:0,tossRXR:3,tossRY:0,tossRYR:3,layout:'random',rn:0,size:60,gap:0,jitter:60,bleed:8},{pitch:0,yaw:0,roll:0},'柔光頂燈',[1080,1350]],
- ['空中灑落',{layout:'toss',n:10,size:36,pAX:0,pAY:0,pAZ:-22,pBX:0,pBY:0,pBZ:22,posRX:7,posRY:3,posRZ:2,tossRX:0,tossRXR:25,tossRY:0,tossRYR:25,tossRZ:0,tossRZR:30},{pitch:30,yaw:0,roll:0},'聚光特寫',[1080,1920]]];
+ ['空中灑落',{layout:'toss',n:12,size:36,pAX:0,pAY:0,pAZ:-22,pBX:0,pBY:0,pBZ:22,posRX:9,posRY:1,posRZ:2,tossMax:9,tossLand:30,tossFlip:70,tossRX:0,tossRXR:4,tossRY:0,tossRYR:4,tossRZ:0,tossRZR:35},{pitch:45,yaw:12,roll:0},'聚光特寫',[1080,1920]]];
 function applyShotPreset(i){ const [name,lay,cam,light,[W,H]]=SHOT_PRESETS[i], C=S.scene, d=defaultScene(); delete C.cam3d;
   LAYOUT_KEYS.forEach(k=>{ if(k!=='seed') C[k]=d[k]; }); Object.assign(C,lay,cam,{W,H});
   { const ar=S.vb?S.vb[1]/S.vb[0]:1.6, rows=C.layout==='grid'?(C.rows||1):(C.layout==='single'?1:0), cols=C.layout==='grid'?(C.cols||1):1;
