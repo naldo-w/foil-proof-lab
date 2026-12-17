@@ -2097,22 +2097,22 @@ body:not(.viewer) .stage>.bmc{display:none!important}
         <div class="presets" id="layoutPresets" hidden style="margin-bottom:10px" title="擺法預設：只改排列，不動相機、燈光與桌面"></div>
         <div class="row two"><label>鋪法</label><select id="sLayout">
           <option value="single">單張置中</option>
-          <option value="grid">整齊格狀</option>
-          <option value="brick">鋪磚</option>
+          <option value="grid">格狀</option>
           <option value="random">隨機鋪滿</option>
           <option value="fan">扇形展開</option>
           <option value="cascade">階梯堆疊</option>
           <option value="toss">空中灑落</option>
         </select></div>
-        <div class="row" data-for="grid brick"><label>欄</label><input type="range" id="sCols" min="1" max="8" step="1"><span class="val"></span></div>
-        <div class="row" data-for="grid brick"><label>列</label><input type="range" id="sRows" min="1" max="10" step="1"><span class="val"></span></div>
-        <div class="row" data-for="brick"><label>錯開</label><input type="range" id="sBrickOff" min="0" max="100" step="5"><span class="val"></span></div>
+        <div class="row two" data-for="grid"><label>範圍</label><select id="sGridFill"><option value="0">指定欄列</option><option value="1">鋪滿畫面</option></select></div>
+        <div class="row" data-for="grid" data-gridcr><label>欄</label><input type="range" id="sCols" min="1" max="8" step="1"><span class="val"></span></div>
+        <div class="row" data-for="grid" data-gridcr><label>列</label><input type="range" id="sRows" min="1" max="10" step="1"><span class="val"></span></div>
+        <div class="row" data-for="grid"><label>錯開</label><input type="range" id="sBrickOff" min="0" max="100" step="5"><span class="val"></span></div>
         <div class="row" data-for="fan cascade toss"><label>張數</label><input type="range" id="sN" min="1" max="40" step="1"><span class="val"></span></div>
         <div class="row" data-for="random"><label>張數</label><input type="range" id="sRN" min="0" max="60" step="1"><span class="val"></span></div>
         <div class="row"><label>卡片寬</label><input type="range" id="sSize" min="8" max="120" step="1"><span class="val"></span></div>
-        <div class="row" data-for="grid brick random"><label>間距</label><input type="range" id="sGap" min="-200" max="300" step="2"><span class="val"></span></div>
+        <div class="row" data-for="grid random"><label>間距</label><input type="range" id="sGap" min="-200" max="300" step="2"><span class="val"></span></div>
         <div class="row" data-for="random"><label>位移</label><input type="range" id="sJitter" min="0" max="100" step="1"><span class="val"></span></div>
-        <div class="row" data-for="random"><label>出血</label><input type="range" id="sBleed" min="0" max="60" step="1"><span class="val"></span></div>
+        <div class="row" data-for="random grid" data-gridfill><label>出血</label><input type="range" id="sBleed" min="0" max="60" step="1"><span class="val"></span></div>
         <div class="row" data-for="fan"><label>直徑</label><input type="range" id="sFanD" min="40" max="600" step="5"><span class="val"></span></div>
         <div class="row" data-for="fan"><label>起點</label><input type="range" id="sFanA0" min="-180" max="180" step="1"><span class="val"></span></div>
         <div class="row" data-for="fan"><label>終點</label><input type="range" id="sFanA1" min="-180" max="180" step="1"><span class="val"></span></div>
@@ -2828,9 +2828,9 @@ let hovering = false, autoT = 0, autoRaf = 0, lastMove = performance.now(), fram
 const SIZE_PRESETS=[['1080x1080','1:1 貼文'],['1080x1350','4:5 貼文'],['1080x1440','3:4'],['1080x1920','9:16 限動'],['1920x1080','16:9'],['1200x628','FB 連結'],['2480x3508','A4 300dpi']];
 const VIEW_PRESETS=[['正上方',0,0],['俯 30°',30,0],['俯 45°',45,0],['左前 45°',45,-35],['右前 45°',45,35],['等角',55,45],['低角 65°',65,0]];
 const SCENE_BG=[['#2a2a2e','深灰'],['#141416','黑'],['#6b6b70','中灰'],['#c9c4bb','暖灰'],['#e9e4da','米白'],['#f5f5f5','白'],['#1f2a3a','深藍'],['#3d2f2a','深棕']];
-const LAYOUT_KEYS=['fanOX','fanOZ','fanRA','fanRB','fanYA','fanYB','tossRX','tossRXR','tossRY','tossRYR','tossRZ','tossRZR','layout','cols','rows','n','rn','size','gap','rot','rot2','bleed','jitter','seed','fanD','fanA0','fanA1','fanGuide','fanCx','fanCy','fanRx','fanRy','brickOff','tossSpread','tossX','tossTilt','tossAir','tossH','randRx','randRy','tilt3','pAX','pAY','pAZ','pBX','pBY','pBZ','incRX','incRY','incRZ','posRX','posRY','posRZ','gapInc','boxX','boxY','boxZ'];
+const LAYOUT_KEYS=['fanOX','fanOZ','fanRA','fanRB','fanYA','fanYB','tossRX','tossRXR','tossRY','tossRYR','tossRZ','tossRZR','layout','cols','rows','n','rn','size','gap','rot','rot2','bleed','jitter','seed','fanD','fanA0','fanA1','fanGuide','fanCx','fanCy','fanRx','fanRy','brickOff','gridOff','gridFill','tossSpread','tossX','tossTilt','tossAir','tossH','randRx','randRy','tilt3','pAX','pAY','pAZ','pBX','pBY','pBZ','incRX','incRY','incRZ','posRX','posRY','posRZ','gapInc','boxX','boxY','boxZ'];
 const LIGHT_KEYS=['xlights','lightType','spotAngle','spotBlend','shadowOn','shadowSoft','aim','lampRot','refl3d','lw3d','lh3d','rw3d','rh3d','fixture','reflKind','reflK','reflSize','ambK','ambKelvin','lx','ly','lz','ax','ay','lsize','intensity','spot','soft','kelvin','useLightColor','lightColor','elev','thick','shadow','contact','bg','bgMat','stoneKind','bgScale','bgTex','reflOn','bgGloss','glow','vig'];
-const defaultScene = () => ({W:1080,H:1350,roll:0,lx:.3,ly:.25,lz:.6,ax:.5,ay:.5,lsize:1,intensity:1,spot:.35,soft:.6,kelvin:5500,useLightColor:false,lightColor:'#ffe9c8',elev:8,thick:2,contact:.5,tilt:2,lightMode:'merged',mix:'current',includeCurrent:true,exportScale:1,layout:'grid',cols:2,rows:3,n:7,size:44,gap:36,rot:6,bleed:15,seed:3,pitch:30,yaw:-15,fov:2200,zoom:1,shift:0,shiftX:0,bg:'#2a2a2e',glow:.35,vig:.4,shadow:.6,rn:0,fanD:160,fanA0:-30,fanA1:30,fanGuide:true,fanCx:0,fanCy:0,fanRx:0,fanRy:0,brickOff:50,tossSpread:110,tossX:25,tossTilt:25,tossAir:40,tossH:120,randRx:0,randRy:0,tilt3:3,flipRatio:50,dfx:.5,dfy:.5,aperture:0,ev:0,bgMat:'solid',stoneKind:'marble',bgScale:1,bgTex:.6,bgImgScale:1,bgImgX:0,bgImgY:0,bgImgRot:0,reflOn:true,bgGloss:.3});
+const defaultScene = () => ({W:1080,H:1350,roll:0,lx:.3,ly:.25,lz:.6,ax:.5,ay:.5,lsize:1,intensity:1,spot:.35,soft:.6,kelvin:5500,useLightColor:false,lightColor:'#ffe9c8',elev:8,thick:2,contact:.5,tilt:2,lightMode:'merged',mix:'current',includeCurrent:true,exportScale:1,layout:'grid',cols:2,rows:3,n:7,size:44,gap:36,rot:6,bleed:15,seed:3,pitch:30,yaw:-15,fov:2200,zoom:1,shift:0,shiftX:0,bg:'#2a2a2e',glow:.35,vig:.4,shadow:.6,rn:0,fanD:160,fanA0:-30,fanA1:30,fanGuide:true,fanCx:0,fanCy:0,fanRx:0,fanRy:0,brickOff:50,gridOff:0,gridFill:false,tossSpread:110,tossX:25,tossTilt:25,tossAir:40,tossH:120,randRx:0,randRy:0,tilt3:3,flipRatio:50,dfx:.5,dfy:.5,aperture:0,ev:0,bgMat:'solid',stoneKind:'marble',bgScale:1,bgTex:.6,bgImgScale:1,bgImgX:0,bgImgY:0,bgImgRot:0,reflOn:true,bgGloss:.3});
 function groupName(el){ // Affinity／Illustrator 匯出的 id 會把空白換成 - 或 _ 並加底線前綴；serif:id／inkscape:label 保留原名，優先用
   const raw = el.getAttribute('serif:id') || el.getAttribute('inkscape:label') || el.getAttribute('data-name') || el.getAttribute('id') || '';
   return raw.replace(/^_+/,'').replace(/_x([0-9A-Fa-f]{2,4})_/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/[_-]+/g,' ').trim(); }
@@ -5326,7 +5326,7 @@ function stCamFromScene(){ const st=ST3, C=S.scene, D=Math.PI/180, V=st.THREE.Ve
     if(B.isEmpty()){ const fov=cam.fov*D, halfH=(C.H*(st.k||1e-3))/2, dist=halfH/Math.tan(fov/2)/(C.zoom||1)*1.05; cam.position.copy(T).addScaledVector(u,dist); cam.lookAt(T); }
     else { const ctr=B.getCenter(new V()), P=[]; for(let i=0;i<8;i++) P.push(new V(i&1?B.max.x:B.min.x, i&2?B.max.y:B.min.y, i&4?B.max.z:B.min.z));
       const fits=d=>{ cam.position.copy(ctr).addScaledVector(u,d); cam.lookAt(ctr); cam.updateMatrixWorld(true); return P.every(p=>{ const v=p.clone().applyMatrix4(cam.matrixWorldInverse); if(v.z>-1e-4) return false; v.applyMatrix4(cam.projectionMatrix); return Math.abs(v.x)<=.88&&Math.abs(v.y)<=.88; }); };
-      const fill=C.layout==='random'&&!(C.rn>0);
+      const fill=(C.layout==='random'&&!(C.rn>0))||(C.layout==='grid'&&!!C.gridFill); /* r162 格狀・鋪滿畫面也一樣往內收 */
       if(fill){ /* r124 鋪滿：鏡頭往內收，讓畫面四角落在卡片鋪滿的範圍裡（不再把整群卡片框進畫面、四周露底） */
         const cs=(st.cards||[]).map(c=>c.position), xs=cs.map(v=>v.x), zs=cs.map(v=>v.z), mx=Math.min(...xs), Mx=Math.max(...xs), mz=Math.min(...zs), Mz=Math.max(...zs), mg=.02;
         const inside=d=>{ cam.position.copy(ctr).addScaledVector(u,d); cam.lookAt(ctr); cam.updateMatrixWorld(true); return [[-1,-1],[1,-1],[1,1],[-1,1]].every(([a,b])=>{ const dir=new V(a,b,.5).unproject(cam).sub(cam.position).normalize(); if(dir.y>-1e-3) return false; const t=-cam.position.y/dir.y, g=cam.position.clone().addScaledVector(dir,t); return g.x>mx+mg&&g.x<Mx-mg&&g.z>mz+mg&&g.z<Mz-mg; }); };
@@ -5537,11 +5537,11 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
   if(sel==='cards'&&st.grp){ const lay=C.layout, ch=(k,v)=>{ C[k]=v; sceneChanged(true); setTimeout(()=>st3Inspector(true),400); };
     const num=(l,k,u,min=0)=>({l,u,g:()=>C[k]??0,s:v=>ch(k,Math.max(min,+v))});
     const rows=[{l:'拍攝預設',t:'sel',o:[['','—'],...SHOT_PRESETS.map((p,i)=>[String(i),p[0]])],g:()=>'',s:v=>{ if(v!==''){ applyShotPreset(+v); setTimeout(()=>st3Inspector(),600); } }},
-      {l:'鋪法',t:'sel',o:[['single','單張置中'],['grid','整齊格狀'],['brick','鋪磚'],['random','隨機鋪滿'],['fan','扇形展開'],['cascade','階梯堆疊'],['toss','空中灑落']],g:()=>lay,s:v=>{ C.layout=v; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }},
+      {l:'鋪法',t:'sel',o:[['single','單張置中'],['grid','格狀'],['random','隨機鋪滿'],['fan','扇形展開'],['cascade','階梯堆疊'],['toss','空中灑落']],g:()=>lay,s:v=>{ C.layout=v; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }},
       num('卡片寬','size','%',3)];
     const cmf=(l,g,sv,u='cm')=>({l,u,g:()=>(+g()).toFixed(1),s:v=>{ sv(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }});
-    if(lay==='grid'||lay==='brick') rows.push(num('欄','cols','',1),num('列','rows','',1),cmf('間距',()=>(C.gap||0)/ppcNow(),v=>C.gap=v*ppcNow()));
-    if(lay==='brick') rows.push(num('錯開','brickOff','%'));
+    if(lay==='grid'){ rows.push({l:'範圍',t:'sel',o:[['0','指定欄列'],['1','鋪滿畫面']],g:()=>C.gridFill?'1':'0',s:v=>{ C.gridFill=v==='1'; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }});
+      if(!C.gridFill) rows.push(num('欄','cols','',1),num('列','rows','',1)); rows.push(cmf('間距',()=>(C.gap||0)/ppcNow(),v=>C.gap=v*ppcNow()),num('錯開','gridOff','%')); if(C.gridFill) rows.push(num('出血','bleed','%')); }
     if(lay==='fan'||lay==='cascade'||lay==='toss') rows.push(num('張數','n','',1));
     rows.push({l:'疊放順序',t:'sel',o:[['up','由下往上（後一張在上）'],['down','由上往下（前一張在上）']],g:()=>C.stackOrder||'up',s:v=>{ C.stackOrder=v; sceneChanged(true); }});
     const fanInc=[];
@@ -6365,7 +6365,7 @@ const HELP = {
   knockout:'被上層圖形挖空：關掉的話這一層會完整印出，上層直接疊在上面（例如白墨打底再印彩色時要關掉底層的挖空）。',
   /* 版面 */
   'sec-size':'畫布尺寸、匯出倍率與預覽品質。線框 = 只畫卡片外框與編號，換鋪法、視角最順；快速 = 略過壓痕／挖空／紙紋；完整 = 所見即所得。匯出時一律以完整品質重算。',
-  'sec-layout':'單張／格狀／鋪磚／隨機鋪滿／扇形／階梯／空中灑落。3 軸旋轉以正交投影落到桌面（仿射變換），合併光場與匯出都支援。隨機鋪滿與版本分配由「種子」決定，按 🎲 換一組。單張旋轉 = 每張在鋪法算出的角度上再加同一個角度。',
+  'sec-layout':'單張／格狀／隨機鋪滿／扇形／階梯／空中灑落。3 軸旋轉以正交投影落到桌面（仿射變換），合併光場與匯出都支援。隨機鋪滿與版本分配由「種子」決定，按 🎲 換一組。單張旋轉 = 每張在鋪法算出的角度上再加同一個角度。',
   'sec-view':'相機：俯角（0° 平視俯拍）、方位（桌面自轉）、整體旋轉（成像後再轉）、縮放與 X／Y 位移。透視後常需要把版面往上拉一點。',
   'sec-lens':'焦段 = 35mm 等效焦距：短 = 廣角、近大遠小；長 = 望遠、接近等角。對焦：按下後點畫布上要清楚的位置；光圈越大（f 值越小）景深越淺，離對焦線越遠越糊；曝光 ±EV 調整整體亮度。景深在預覽是近似，匯出時逐像素計算。',
   'sec-docs':'同時載入多份 SVG（例如正面／背面、A／B 稿）。點名稱切換要編輯的那份；勾選 = 參與版面；↑↓ 決定順序（依序輪流、對照時的左右／上下順序）。「並排比較」把每份各放一張排成一列。上傳或拖放的檔案一律新增為新的一份，不會取代既有檔案。',
@@ -6385,7 +6385,8 @@ const HELP = {
   'sec-layers':'圖層由上往下 = 印刷順序由下往上（列表最下方最先印）。同一元素若被多個圖層指派，以最接近的群組指派為準。',
   'sec-tree':'點一個群組 → 整組指派到目前圖層。右側圓點是該節點目前的效果（淡色 = 從上層群組繼承）。',
   sLayoutReset:'把排列的所有數值（欄列、張數、卡片寬、間距、旋轉、扇形、灑落、微傾…）重設為預設；鋪法與隨機種子不變，視角、光源、背景也不動。',
-  sBrickOff:'鋪磚：奇偶列互相錯開的比例。50% = 標準磚牆（錯半張），0% = 整齊格狀，100% = 錯一整張（等於格狀）。',
+  sBrickOff:'錯開：格狀奇偶列互相錯開的比例。0% = 整齊，50% = 磚牆（錯半張），100% = 錯一整張（又變回整齊）。',
+  sGridFill:'範圍：指定欄列＝照欄數、列數排在畫布中央；鋪滿畫面＝自動算欄列，蓋滿相機看得到的桌面再加出血。',
   sFanCx:'扇形圓心的水平位移（畫布寬的 %）。',
   sFanCy:'扇形圓心的垂直位移（畫布高的 %）。',
   sFanRx:'扇形每張卡繞自己 X 軸（水平軸）的傾斜，讓卡片像從桌面翹起。',
@@ -6421,14 +6422,14 @@ const HELP = {
   sExport:'匯出倍率：2× 輸出兩倍像素，社群平台壓縮後仍清楚，但合成時間約 3 倍。',
   sQuality:'預覽品質：快速會略過壓痕、圓頂、挖空與紙紋這些昂貴的濾鏡，拖光源比較順；匯出時一律以完整品質重算。',
   sLayout:'鋪法：單張、格狀、磚牆錯開、隨機散落（會自動推開重疊）、扇形、階梯堆疊。',
-  sCols:'格狀／磚牆的欄數。',
+  sCols:'格狀的欄數。',
   sRows:'格狀／磚牆的列數。',
   sN:'扇形、階梯的張數。',
   sSize:'卡片寬度佔畫布寬的百分比。',
-  sGap:'間距：格狀／磚牆是卡片之間的距離（可為負值交疊）；階梯是每張錯位距離；扇形是相鄰兩張的水平位移。',
+  sGap:'間距：格狀是卡片之間的距離（可為負值交疊）；階梯是每張錯位距離；扇形是相鄰兩張的水平位移。',
   sRot:'旋轉：格狀／磚牆／單張是每張同一角度；隨機鋪滿是每張隨機角度的最大範圍（±）；扇形是相鄰兩張的夾角；階梯是微小隨機擺動。',
   sRot2:'單張旋轉：在鋪法算出的角度上，每張再加同一個角度（扇形時可讓每張卡不對正軸心）。',
-  sBleed:'出血：隨機鋪滿允許卡片超出畫布多少比例，讓邊緣有被切到的卡片。',
+  sBleed:'出血：隨機鋪滿與格狀鋪滿畫面允許卡片超出畫布多少比例，讓邊緣有被切到的卡片。',
   sJitter:'隨機位移：每張卡離自己格子中心的最大偏移（100% = 可以移到格子邊緣）。0% 就是整齊格狀加隨機旋轉。',
   sShuffle:'換一組隨機種子：隨機散落的位置、角度與版本分配會整組重排。',
   sPitch:'俯角：相機從正上方往前傾的角度。0° = 平視俯拍，45° 左右最像產品照。',
@@ -6542,7 +6543,7 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-sw
   const nm='樣本卡 · '+b.textContent.replace(/\s*·\s*\d+\s*格\s*$/,''); const ex=(S.docs||[]).find(d=>d.name===nm||d.name===b.dataset.swatch); if(ex){ switchDoc(ex.id); } else { addDoc(t, nm); const d=activeDoc(); if(d){ d.use=false; d.mmW=+(S.vb[0]/96*25.4).toFixed(1); sceneChanged(true,true); } } /* 樣本卡預設不進場景 */ if(viewMode!=='single') setViewMode('single'); try{ navTo('edit'); }catch(x){ globalThis.fpW&&fpW(x); } /* r122：載入後直接進入編輯，右欄不再空白 */ toast('效果樣本卡：點任一格可複製該效果，切到你的檔案後在效果圖層按「貼上效果」'); }); // 每類一張，比一張 44 格省效能；已載入過就直接切換
 $('#file').addEventListener('change', e=>{ [...e.target.files].forEach((f,i)=>readFile(f,i>0||!!(S.docs&&S.docs.length))); e.target.value=''; });
 ['#fileAdd'].forEach(sel=>$(sel).addEventListener('change', e=>{ [...e.target.files].forEach(f=>readFile(f,true)); e.target.value=''; }));
-$('#btnCompare').addEventListener('click',()=>{ const C=S.scene; const n=Math.max(1,(S.docs||[]).filter(d=>d.use!==false && !d.backOf).length+(S.docs||[]).filter(d=>d.frontOf).length); C.layout='grid'; C.cols=n; C.rows=1; C.mix='cycle'; C.includeCurrent=true; C.size=Math.min(60, Math.floor(90/n)); sceneChanged(true); if(viewMode!=='scene') setViewMode('scene'); });
+$('#btnCompare').addEventListener('click',()=>{ const C=S.scene; const n=Math.max(1,(S.docs||[]).filter(d=>d.use!==false && !d.backOf).length+(S.docs||[]).filter(d=>d.frontOf).length); C.layout='grid'; C.gridFill=false; C.gridOff=0; C.cols=n; C.rows=1; C.mix='cycle'; C.includeCurrent=true; C.size=Math.min(60, Math.floor(90/n)); sceneChanged(true); if(viewMode!=='scene') setViewMode('scene'); });
 /* ===== r135 匯入 Illustrator .ai（PDF 相容）／PDF：以 PDF.js 讀取，每個 Illustrator 圖層（PDF 選用內容群組 OCG）各轉成一個具名 <g>，
    保留原始圖層名稱與上下順序、向量路徑、位置與尺寸；隱藏的圖層保留但不印。不含 PDF 相容資料的舊版 .ai 會提示改存。 ===== */
 let pdfjsP=null;
@@ -7201,17 +7202,24 @@ function pathParams(){ const C=S.scene, toss=C.layout==='toss', v=(k,d)=>C[k]??d
   let dA,dB,dR; if(toss){ dA=[0,0,-20]; dB=[0,0,20]; dR=[6,4,1.5]; } else { const [vw,vh]=S.vb, ar=vw/vh, cw=C.W*C.size/100, ppc=cw/(cardMMW()/10), n=Math.max(1,C.n|0), dx=(C.gap??70)/ppc, dz=(C.gap??70)*ar*.6/ppc; dA=[-(n-1)*dx/2,0,-(n-1)*dz/2]; dB=[(n-1)*dx/2,0,(n-1)*dz/2]; dR=[0,0,0]; }
   const r1=x=>Math.round(x*10)/10;
   return {A:['X','Y','Z'].map((a,i)=>v('pA'+a,r1(dA[i]))), B:['X','Y','Z'].map((a,i)=>v('pB'+a,r1(dB[i]))), posR:['X','Y','Z'].map((a,i)=>Math.abs(v('posR'+a,dR[i]))), gapInc:v('gapInc',0)}; }
-function layoutSlots(){
+/* r162：鋪磚併入格狀（錯開 0％＝整齊、50％＝磚牆）；舊檔的 brick 讀入時轉成格狀並沿用原本的錯開值 */
+function normLayout(C){ if(C&&C.layout==='brick'){ C.layout='grid'; C.gridOff=C.brickOff??50; } return C; }
+function layoutSlots(){ normLayout(S.scene);
   const C=S.scene, [vw,vh]=S.vb, ar=vw/vh, W=C.W, H=C.H;
   const cw=W*C.size/100, ch=cw/ar, out=[];
   const rnd=mulberry(C.seed*7919+11);
   if(C.layout==='single') out.push({x:W/2,y:H/2,w:cw,h:ch,r:0});
-  else if(C.layout==='grid'||C.layout==='brick'){
-    const cols=C.cols, rows=C.rows, tw=cols*cw+(cols-1)*C.gap, th=rows*ch+(rows-1)*C.gap;
-    const x0=(W-tw)/2+cw/2, y0=(H-th)/2+ch/2;
+  else if(C.layout==='grid'){
+    const sx=Math.max(cw*.2,cw+C.gap), sy=Math.max(ch*.2,ch+C.gap), offK=(C.gridOff||0)/100;
+    let cols=C.cols, rows=C.rows, keep=()=>true;
+    if(C.gridFill){ /* 鋪滿畫面：以畫布中心為準，欄列數自動算到蓋滿「相機看得到的桌面＋出血」 */
+      const bb=polyBBox(visibleQuad((C.bleed??15)/100)), hx=Math.max(W/2-bb.minX,bb.maxX-W/2)+sx, hy=Math.max(H/2-bb.minY,bb.maxY-H/2)+sy;
+      cols=Math.min(41,2*Math.ceil(hx/sx)+1); rows=Math.min(41,2*Math.ceil(hy/sy)+1);
+      const ex=cw*.75, ey=ch*.75; keep=(x,y)=>x>bb.minX-ex&&x<bb.maxX+ex&&y>bb.minY-ey&&y<bb.maxY+ey; }
+    const x0=W/2-(cols-1)*sx/2, y0=H/2-(rows-1)*sy/2;
     for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
-      const off = C.layout==='brick' ? ((r%2?1:-1)*((C.brickOff??50)/100)*(cw+C.gap)/2) : 0; // 鋪磚：奇偶列各往左右錯開 錯開%/2 張
-      out.push({x:x0+c*(cw+C.gap)+off,y:y0+r*(ch+C.gap),w:cw,h:ch,r:0,row:r,col:c});
+      const off=(r%2?1:-1)*offK*sx/2; // 錯開：奇偶列各往左右錯開 錯開%/2 張
+      const x=x0+c*sx+off, y=y0+r*sy; if(keep(x,y)) out.push({x,y,w:cw,h:ch,r:0,row:r,col:c});
     }
   } else if(C.layout==='random'){
     // 隨機鋪滿：只鋪在「相機看得到的桌面範圍 ∪ 畫布」外擴出血的區域；鋪滿時卡片交疊到看不見背景，且任兩張中心不會太近
@@ -7465,7 +7473,7 @@ function syncSceneValues(){
   $('#viewPresets').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===C.pitch+','+C.yaw));
   $('#kelvinPresets').querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.v===(C.kelvin||5500)&&!C.useLightColor));
   $('#sBgSwatches').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===C.bg));
-  setRange('#sBrickOff',C.brickOff??50,v=>v+'%'); setRange('#sFanCx',C.fanCx||0,v=>v+'%'); setRange('#sFanCy',C.fanCy||0,v=>v+'%'); setRange('#sFanRx',C.fanRx||0,v=>v+'°'); setRange('#sFanRy',C.fanRy||0,v=>v+'°');
+  normLayout(C); setRange('#sBrickOff',C.gridOff||0,v=>v+'%'); $('#sGridFill').value=C.gridFill?'1':'0'; setRange('#sFanCx',C.fanCx||0,v=>v+'%'); setRange('#sFanCy',C.fanCy||0,v=>v+'%'); setRange('#sFanRx',C.fanRx||0,v=>v+'°'); setRange('#sFanRy',C.fanRy||0,v=>v+'°');
   setRange('#sTossSpread',C.tossSpread??110,v=>v+'%'); setRange('#sTossX',C.tossX??25,v=>'±'+v+'%'); [['X',25],['Y',25],['Z',30]].forEach(([a,d])=>{ setRange('#sRot'+a,C['tossR'+a]??0,v=>v+'°'); setRange('#sRot'+a+'R',C['tossR'+a+'R']??d,v=>'±'+v+'°'); }); setRange('#sTossAir',C.tossAir??40,v=>v+'%'); setRange('#sTossH',C.tossH??120,v=>v+'px'); setRange('#sRandRx',C.randRx||0,v=>'±'+v+'°'); setRange('#sRandRy',C.randRy||0,v=>'±'+v+'°'); setRange('#sTilt3',C.tilt3??3,v=>'±'+v+'°');
   $('#sW').value=C.W; $('#sH').value=C.H; $('#sExport').value=C.exportScale; $('#sQuality').value=C.quality||'fast'; $('#sLayout').value=C.layout; $('#qualitySeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.q===(C.quality||'fast')));
   setRange('#sRN',C.rn||0,v=>+v?v+' 張':'鋪滿'); setRange('#sFanD',C.fanD??160,v=>v+'%'); setRange('#sFanA0',C.fanA0??-30,v=>v+'°'); setRange('#sFanA1',C.fanA1??30,v=>v+'°'); $('#sFanGuide').checked=C.fanGuide!==false;
@@ -7481,6 +7489,7 @@ function syncSceneValues(){
   $('#sUseLC').checked=!!C.useLightColor; $('#sLC').value=C.lightColor||'#ffe9c8'; $('#sLCHex').textContent=C.lightColor||'#ffe9c8';
   setRange('#sElev',C.elev??8,v=>v+'px'); setRange('#sThick',C.thick??2,v=>(+v).toFixed(1)+'px'); setRange('#sContact',C.contact??.5,PCT); setRange('#sLy',C.ly ?? .25,v=>Math.round(v*100)+'%'); setRange('#sTx',C.ax ?? .5,v=>Math.round(v*100)+'%'); setRange('#sTy',C.ay ?? .5,v=>Math.round(v*100)+'%'); setRange('#sVig',C.vig,PCT); setRange('#sShadow',C.shadow,PCT);
   document.querySelectorAll('[data-scene-pane] [data-for]').forEach(r=>{ r.style.display = r.dataset.for.split(' ').includes(C.layout)?'':'none'; });
+  if(C.layout==='grid'){ document.querySelectorAll('[data-scene-pane] [data-gridcr]').forEach(r=>{ if(C.gridFill) r.style.display='none'; }); document.querySelectorAll('[data-scene-pane] [data-gridfill]').forEach(r=>{ if(!C.gridFill) r.style.display='none'; }); }
 }
 /* 更新排程：同一幀多次變更只做一次；0 = 只重算光、1 = 視角＋光、2 = 重建版面 */
 let pendingLevel=-1, pendingRaf=0, interacting=false, interactT=0, interactDirty=false, lightDirty=false;
@@ -7500,6 +7509,7 @@ function sceneChanged(structural, lists=false){ try{ ST3_POKE(); }catch(e){ glob
 $('#sExport').addEventListener('change',e=>{ S.scene.exportScale=+e.target.value; save(); });
 $('#sQuality').addEventListener('change',e=>{ S.scene.quality=e.target.value; sceneChanged(true); });
 $('#sLayout').addEventListener('change',e=>{ S.scene.layout=e.target.value; sceneChanged(true); });
+$('#sGridFill').addEventListener('change',e=>{ S.scene.gridFill=e.target.value==='1'; sceneChanged(true); });
 $('#sShuffle').addEventListener('click',()=>{ S.scene.seed=Math.floor(Math.random()*1e6); sceneChanged(true); });
 /* 擺法預設：一鍵套用一整組排列數值。只動 LAYOUT_KEYS（鋪法、張數、大小、間距、旋轉…），相機、燈光、桌面、畫布都不碰；種子也保留，按 🎲 再換一組隨機 */
 const LAYOUT_PRESETS=[
@@ -7507,7 +7517,7 @@ const LAYOUT_PRESETS=[
   ['單張斜放', ()=>({layout:'single',size:66,rot:14,tilt3:2})],
   ['整齊六張', ()=>({layout:'grid',cols:2,rows:3,size:44,gap:36,rot:6,tilt3:3})],
   ['滿版斜鋪', ()=>({layout:'grid',cols:4,rows:7,size:34,gap:14,rot:24,tilt3:1})],
-  ['錯位磚牆', ()=>({layout:'brick',cols:3,rows:5,size:36,gap:18,brickOff:50,rot:0,tilt3:1})],
+  ['錯位磚牆', ()=>({layout:'grid',cols:3,rows:5,size:36,gap:18,gridOff:50,rot:0,tilt3:1})],
   ['扇形展開', ()=>({layout:'fan',n:7,size:34,fanD:460,fanA0:-48,fanA1:48,tilt3:2})],
   ['環形', (C,ar)=>{ const size=22, fanD=540, n=10, a0=-180, a1=a0+360*(n-1)/n, am=(a0+a1)/2*Math.PI/180, R=fanD/200*(C.W*size/100/ar); return {layout:'fan',n,size,fanD,fanA0:a0,fanA1:Math.round(a1),fanCx:Math.round(R*Math.sin(am)/(C.W*.5)*100),fanCy:Math.round(-R*Math.cos(am)/(C.H*.5)*100),tilt3:1}; }],
   ['階梯堆疊', ()=>({layout:'cascade',n:6,size:48,gap:70,rot:8,tilt3:2})],
@@ -7554,7 +7564,7 @@ function resetCamera(){ const d=defaultScene(); CAM_KEYS.forEach(k=>{ S.scene[k]
 $('#sCamReset').addEventListener('click', resetCamera);
 document.addEventListener('keydown',e=>{ const t=e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return; if(e.key==='0' && !e.metaKey && !e.ctrlKey && !e.altKey && viewMode==='scene'){ e.preventDefault(); resetCamera(); } });
 $('#sLayoutReset').addEventListener('click',()=>{ const d=defaultScene(); LAYOUT_KEYS.forEach(k=>{ if(k!=='layout' && k!=='seed') S.scene[k]=d[k]; }); sceneChanged(true); toast('排列數值已重設（鋪法不變）'); }); // 只重設數值，不換鋪法
-[['#sCols','cols'],['#sRows','rows'],['#sN','n'],['#sRN','rn'],['#sFanD','fanD'],['#sFanA0','fanA0'],['#sFanA1','fanA1'],['#sFanCx','fanCx'],['#sFanCy','fanCy'],['#sFanRx','fanRx'],['#sFanRy','fanRy'],['#sBrickOff','brickOff'],['#sTossSpread','tossSpread'],['#sTossX','tossX'],['#sRotX','tossRX'],['#sRotXR','tossRXR'],['#sRotY','tossRY'],['#sRotYR','tossRYR'],['#sRotZ','tossRZ'],['#sRotZR','tossRZR'],['#sTossAir','tossAir'],['#sTossH','tossH'],['#sRandRx','randRx'],['#sRandRy','randRy'],['#sTilt3','tilt3'],['#sJitter','jitter'],['#sSize','size'],['#sGap','gap'],['#sRot','rot'],['#sRot2','rot2'],['#sBleed','bleed']].forEach(([sel,p])=>$(sel).addEventListener('input',e=>{ S.scene[p]=+e.target.value; if(/^fan(D|Cx|Cy|A0|A1)$/.test(p)) ['fanOX','fanOZ','fanRA','fanRB'].forEach(k=>delete S.scene[k]); /* 舊滑桿改扇形：回到舊換算 */ sceneChanged(true); }));
+[['#sCols','cols'],['#sRows','rows'],['#sN','n'],['#sRN','rn'],['#sFanD','fanD'],['#sFanA0','fanA0'],['#sFanA1','fanA1'],['#sFanCx','fanCx'],['#sFanCy','fanCy'],['#sFanRx','fanRx'],['#sFanRy','fanRy'],['#sBrickOff','gridOff'],['#sTossSpread','tossSpread'],['#sTossX','tossX'],['#sRotX','tossRX'],['#sRotXR','tossRXR'],['#sRotY','tossRY'],['#sRotYR','tossRYR'],['#sRotZ','tossRZ'],['#sRotZR','tossRZR'],['#sTossAir','tossAir'],['#sTossH','tossH'],['#sRandRx','randRx'],['#sRandRy','randRy'],['#sTilt3','tilt3'],['#sJitter','jitter'],['#sSize','size'],['#sGap','gap'],['#sRot','rot'],['#sRot2','rot2'],['#sBleed','bleed']].forEach(([sel,p])=>$(sel).addEventListener('input',e=>{ S.scene[p]=+e.target.value; if(/^fan(D|Cx|Cy|A0|A1)$/.test(p)) ['fanOX','fanOZ','fanRA','fanRB'].forEach(k=>delete S.scene[k]); /* 舊滑桿改扇形：回到舊換算 */ sceneChanged(true); }));
 [['#sPitch','pitch'],['#sYaw','yaw'],['#sFov','fov'],['#sZoom','zoom'],['#sShift','shift'],['#sShiftX','shiftX'],['#sAperture','aperture'],['#sEV','ev'],['#sBgScale','bgScale'],['#sBgTex','bgTex'],['#sBgGloss','bgGloss'],['#sBgImgScale','bgImgScale'],['#sBgImgX','bgImgX'],['#sBgImgY','bgImgY'],['#sBgImgRot','bgImgRot'],['#sRoll','roll'],['#sLx','lx'],['#sLy','ly'],['#sTx','ax'],['#sTy','ay'],['#sDist','lz'],['#sLsize','lsize'],['#sInt','intensity'],['#sSpot','spot'],['#sSoft','soft'],['#sKelvin','kelvin'],['#sGlow','glow'],['#sVig','vig'],['#sShadow','shadow']].forEach(([sel,p])=>$(sel).addEventListener('input',e=>{ S.scene[p]=+e.target.value; if(p==='kelvin') S.scene.useLightColor=false; sceneChanged(false); }));
 $('#sUseLC').addEventListener('change',e=>{ S.scene.useLightColor=e.target.checked; sceneChanged(false); });
 $('#sLC').addEventListener('input',e=>{ S.scene.lightColor=e.target.value; S.scene.useLightColor=true; sceneChanged(false); });
@@ -7628,7 +7638,7 @@ var KEEP={
  'p-tex':['pTex','pTexFile','pStrength','pGloss','pAbsorb'],
  'p-thick':['pThickMM','thickNote'],
  'size':['sizePresets','sExport'],
- 'layout':['layoutPresets','sLayout','sCols','sRows','sN','sRN','sSize','sGap'],
+ 'layout':['layoutPresets','sLayout','sGridFill','sCols','sRows','sN','sRN','sSize','sGap'],
  'view':['viewPresets','sPitch','sYaw','sZoom'],
  'light':['lightPresets','sInt','sSoft','sKelvin'],
  'bg':['sBgMat','bgImgFile','sWoodTone','sStoneKind','sBg','sBgSwatches'],
