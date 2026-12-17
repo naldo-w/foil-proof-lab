@@ -599,6 +599,20 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .modal .about h2{text-wrap:balance;margin:0 0 10px;font-size:18px;font-weight:600}
 .modal .about h2 span{display:block;margin:2px 0 0 0!important;font:11px var(--mono);letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-left:8px}
 .modal .about p{margin:0 0 14px;color:var(--muted);line-height:1.6}
+.naming .nm-fig{display:grid;grid-template-columns:minmax(0,1.25fr) 22px minmax(0,1fr);align-items:center;row-gap:4px;margin:6px 0 4px}
+.naming .nm-h{font-size:11px;color:var(--faint);padding:0 0 2px 4px}
+.naming .nm-l{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 0;border-radius:4px;background:var(--panel-2);font:12px var(--mono);color:var(--text);overflow:hidden;white-space:nowrap}
+.naming .nm-l>i{width:3px;align-self:stretch;flex:none}.naming .nm-l svg{flex:none;opacity:.7}.naming .nm-l b{font-weight:400;opacity:.5;margin:0 -2px}
+.naming .nm-l span{overflow:hidden;text-overflow:ellipsis}
+.naming .nm-fig>em{font-style:normal;text-align:center;color:var(--faint)}
+.naming .nm-e{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.naming .nm-e i{width:34px;height:20px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.naming .nm-gold{background:linear-gradient(120deg,#7a5a1f,#f1d888 38%,#a7802e 55%,#f6e3a0 72%,#8c6a26)}
+.naming .nm-white{background:#efede7;box-shadow:inset 1px 1px 0 rgba(255,255,255,.9),inset -1.5px -1.5px 2px rgba(0,0,0,.35)!important}
+.naming .nm-holo{background:radial-gradient(circle at 30% 40%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 70% 65%,#fff 0 1px,transparent 1.5px),linear-gradient(115deg,#ff8ad8,#ffe07a 25%,#7af0c8 50%,#7ab8ff 75%,#d08aff)}
+.naming .nm-cut{background:transparent;box-shadow:none!important;outline:1px dashed #e05050;outline-offset:-3px}
+.naming .nm-paper{background:#141414}
+.naming .nm-tip{font-size:12px;color:var(--muted);margin:10px 0 0}
 .naming table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.55;margin-top:8px}
 .naming th,.naming td{text-align:left;vertical-align:top;padding:6px 8px;border-top:1px solid var(--line)}
 .naming th{width:110px;color:var(--muted);font-weight:500;white-space:nowrap}
@@ -1340,6 +1354,9 @@ aside.panel .lay-row .lay-f input[type=number]{width:0!important;flex:1;min-widt
 #card3d{transform-origin:50% 50%}
 .fx2-del{display:block;width:calc(100% - 32px);margin:16px;height:28px;border:0;border-radius:6px;background:transparent;color:#ff453a;font:510 13px/28px -apple-system,'SF Pro','PingFang TC',sans-serif;cursor:pointer}
 .fx2-del:hover{background:rgba(255,69,58,.12)}
+.fx2-rst{display:block;width:calc(100% - 32px);margin:16px 16px -8px;height:28px;border:0;border-radius:7px;background:rgba(118,118,128,.24);color:inherit;font:510 13px/28px -apple-system,'SF Pro','PingFang TC',sans-serif;cursor:pointer}
+.fx2-rst:hover{background:rgba(118,118,128,.34)}
+.doclist .dcnt{width:38px;flex:none;height:22px;padding:0 4px;text-align:center;border-radius:5px;border:1px solid var(--line,#3a3a3c);background:transparent;color:inherit;font:inherit;font-size:12px}
 .cf-lite{flex:1;display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:6px;background:var(--track,rgba(127,127,127,.1))}.cf-lite input[type=color]{width:16px;height:16px;padding:0;border:0;border-radius:3px;background:none}.cf-lite b{font:510 13px/28px -apple-system,'SF Pro',sans-serif;color:var(--fg)}
 /* 場景模式：右欄只顯示場景設定 */
 body[data-mode="scene"] .app.split{grid-template-columns:1fr var(--panel-w)!important}
@@ -1389,9 +1406,10 @@ body.scene-ui #shotList{display:block!important}
 .fp-help{width:260px;z-index:200;padding:10px 12px;border-radius:10px;background:#fff!important;color:rgba(0,0,0,.85)!important;box-shadow:0 8px 28px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.12);font:400 12px/1.5 -apple-system,'PingFang TC',sans-serif;margin:0!important}
 html[data-ui="dark"] .fp-help{background:#2c2c2e!important;color:rgba(255,255,255,.85)!important}@media (prefers-color-scheme:dark){html:not([data-ui="light"]) .fp-help{background:#2c2c2e!important;color:rgba(255,255,255,.85)!important}}
 .fp-head .fp-edit{margin-left:auto;height:24px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#FF5511;font:510 13px/24px -apple-system,'PingFang TC',sans-serif;cursor:pointer}.fp-head .fp-edit+.fp-add{margin-left:0}
-#filesPage:not(.editing) .fp-x,#filesPage:not(.editing) .fp-s:not(:has(*)):empty{display:none!important}
+#filesPage:not(.editing) .fp-r,#filesPage:not(.editing) .fp-x,#filesPage:not(.editing) .fp-s:not(:has(*)):empty{display:none!important}
 #filesPage:not(.editing) .fp-s:has(svg){display:none!important}
 #filesPage.editing .fp-row>b{display:none}
+.fp-row .fp-r{padding:0;width:24px;height:24px;min-width:24px;border:0;border-radius:6px;background:transparent;color:var(--fg2,#888);display:grid;place-items:center;cursor:pointer;flex:none}.fp-row .fp-r:hover{background:rgba(127,127,127,.16);color:var(--fg,#ddd)}
 .fp-row .fp-x,.fp-row .fp-s{padding:0!important;width:24px!important;height:24px!important;min-width:24px;border-radius:6px!important;display:grid!important;place-items:center}
 button[data-sfi]{padding:0!important}
 .fp-row .fp-x{opacity:1;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--fg2,#888);display:grid;place-items:center;cursor:pointer;flex:none}.fp-row .fp-x:hover{background:rgba(255,69,58,.12);color:#ff453a}
@@ -1475,6 +1493,7 @@ button[data-sfi],label[data-sfi],b[data-sfi]{display:inline-grid;place-items:cen
 :root{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6'/%3E%3C/svg%3E")}
 aside.panel details:not([open])>summary::after,aside.panel .lp-grp.closed>.lp-h::after,aside.panel #paperBody .sec.closed>.sec-h::after{transform:rotate(-90deg)}
 #editHead .eh-more{margin-left:auto;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--fg);font-size:16px;line-height:24px;cursor:pointer}
+#editHead .eh-rot{margin-left:auto;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer}#editHead .eh-rot:hover{background:var(--track,rgba(127,127,127,.12))}#editHead .eh-rot+.eh-more{margin-left:2px}
 #editHead .eh-more:hover{background:var(--track,rgba(127,127,127,.12))}
 body.th-l aside.panel #layerList .lthumb.lthumb{width:64px!important;height:32px!important;max-height:32px!important}
 body.th-m aside.panel #layerList .lthumb.lthumb{width:44px!important;height:24px!important;max-height:24px!important}
@@ -2030,7 +2049,7 @@ body:not(.viewer) .stage>.bmc{display:none!important}
           <div class="swatches" id="pSwatches"></div></div>
       </div>
       <div class="sec" data-sec="p-tex">
-        <div class="sec-h" data-help="sec-ptex">紙質</div>
+        <div class="sec-h" data-help="sec-ptex">紙質 <span><button class="btn small ghost" id="pReset" title="紙質地不變，紙色、紋理、厚度回到預設">重設</button></span></div>
         <div class="row two"><label>質地</label>
           <select id="pTex"></select></div>
         <p class="note" id="pTexNote"></p>
@@ -2148,7 +2167,8 @@ body:not(.viewer) .stage>.bmc{display:none!important}
       </div>
       <div class="sec" data-sec="variants">
         <div class="sec-h" data-help="sec-variants">版本混搭 <button class="btn small" id="btnAddVariant">＋ 存成版本</button></div>
-        <div class="row two"><label>分配</label><select id="sMix"><option value="current">只用目前檔案的目前設定</option><option value="cycle">依序輪流</option><option value="random">隨機</option><option value="rows">逐列輪流</option><option value="cols">逐欄輪流</option><option value="half">左右對照</option><option value="halfv">上下對照</option></select></div>
+        <div class="row two"><label>分配</label><select id="sMix"><option value="current">只用目前檔案的目前設定</option><option value="plan">每檔張數</option><option value="cycle">依序輪流</option><option value="random">隨機</option><option value="rows">逐列輪流</option><option value="cols">逐欄輪流</option><option value="half">左右對照</option><option value="halfv">上下對照</option></select></div>
+        <div class="row two" data-plan><label>順序</label><select id="sOrder"><option value="cycle">輪流</option><option value="group">成組</option><option value="random">全隨機</option></select></div>
         <div class="row two"><label>目前</label><label class="toggle"><input type="checkbox" id="sIncCur"> 目前設定也算一個版本</label></div>
         <div class="row" data-link><label>翻面比例</label><input type="range" id="sFlip" min="0" max="100" step="5"><span class="val"></span></div>
         <div id="variantList" style="margin-top:8px"></div>
@@ -2307,7 +2327,8 @@ body:not(.viewer) .stage>.bmc{display:none!important}
 </div></div>
 <div class="modal" id="naming"><div class="box about naming">
   <h2>圖層命名規則 <span>工法_色碼+加工</span></h2>
-  <p>SVG 群組（圖層）名稱照 <b>工法_色碼+加工</b> 寫，載入時就自動建立對應效果。分隔可用 <code>_</code>、空白或 <code>·</code>；多個加工用 <code>+</code> 串接；Affinity／Illustrator 匯出時把空白換成 <code>-</code>／<code>_</code> 或加底線前綴都認得。例：<code>燙箔_G-22</code>、<code>燙箔_霧金+打凸</code>、<code>印刷_185C</code>、<code>印刷_白墨+亮面UV</code>、<code>燙雷射_碎鑽</code>、<code>加工_打凹</code>、<code>紙_新百代 #141414 300gsm</code>、<code>刀模</code>、<code>刮刮膜_銀</code>、<code>騎縫線_3-1</code>、<code>軋形</code>。</p>
+  <div class="nm-fig" aria-label="圖層命名示範"><div class="nm-h">圖層</div><div></div><div class="nm-h">自動套用</div><div class="nm-l"><i style="background:#e0a63a"></i><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><b>›</b><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 4.5h4l1.2 1.3H14v6.7H2z"/></svg><span>燙箔_G-22</span></div><em>→</em><div class="nm-e"><i class="nm-gold"></i>燙金</div><div class="nm-l"><i style="background:#5aa0e0"></i><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><b>›</b><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 4.5h4l1.2 1.3H14v6.7H2z"/></svg><span>印刷_白墨+打凸</span></div><em>→</em><div class="nm-e"><i class="nm-white"></i>白墨＋打凸</div><div class="nm-l"><i style="background:#c86ad8"></i><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><b>›</b><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 4.5h4l1.2 1.3H14v6.7H2z"/></svg><span>燙雷射_碎鑽</span></div><em>→</em><div class="nm-e"><i class="nm-holo"></i>碎鑽雷射</div><div class="nm-l"><i style="background:#e05050"></i><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><b>›</b><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 4.5h4l1.2 1.3H14v6.7H2z"/></svg><span>刀模</span></div><em>→</em><div class="nm-e"><i class="nm-cut"></i>刀模線</div><div class="nm-l"><i style="background:#8a8a8a"></i><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><b>›</b><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 4.5h4l1.2 1.3H14v6.7H2z"/></svg><span>紙_新百代 #141414</span></div><em>→</em><div class="nm-e"><i class="nm-paper"></i>新百代 黑紙</div></div>
+  <p class="nm-tip">分隔可用 <code>_</code>、空白或 <code>·</code>；多個加工用 <code>+</code> 串接；Affinity／Illustrator 匯出時把空白換成 <code>-</code>／<code>_</code> 或加底線前綴都認得。</p>
   <div id="namingBody"></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="namingClose">關閉</button></div>
 </div></div>
@@ -2595,7 +2616,7 @@ function switchDoc(id, fresh=false){
   syncDocFromS(); const d=S.docs.find(x=>x.id===id); if(!d) return;
   if(docStore[id]){ docStore[id].root.remove(); delete docStore[id]; }
   const prev=activeDoc(); if(prev && prev.id!==id){ delete docStore[prev.id]; }
-  S.docId=id; S.name=d.name; S.svgText=d.svgText; S.svgV=d.svgV||'0'; S.assign=d.assign||{}; S.layers=d.layers||[]; S.paper=Object.assign(defaultPaper(), d.paper||{}); S.variants=d.variants||[]; S.koGap=d.koGap??2; S.diecut=d.diecut||null; S._dc=undefined;
+  S.docId=id; S.name=d.name; S.svgText=d.svgText; S.svgV=d.svgV||'0'; S.assign=d.assign||{}; S.layers=d.layers||[]; S.paper=Object.assign(defaultPaper(), d.paper||{}); if(d.paper&&d.paper.colorManual===undefined){ const t0=PAPERS[d.paper.texture]; S.paper.colorManual=!!d.paper.color&&d.paper.color!=='#121214'&&!(t0&&t0.color===d.paper.color); } /* r166 舊檔：紙色跟預設不同就當成手動選過 */ S.variants=d.variants||[]; S.koGap=d.koGap??2; S.diecut=d.diecut||null; S._dc=undefined;
   S.layers.forEach(normalizeLayer); S.active=S.layers.find(l=>l.type!=='hide')?.id || S.layers[0]?.id;
   uid=Math.max(uid, ...S.docs.flatMap(x=>(x.layers||[]).map(l=>+String(l.id).slice(1)+1)), 1);
   start(S.svgText, S.name, fresh);
@@ -2628,6 +2649,21 @@ function enterEmpty(){
   svgRoot=null; shapes={}; colorIndex={}; effLayer={}; clearMasks(); $('#base').innerHTML=''; $('#fxs').innerHTML=''; $('#docChips').innerHTML='';
   document.body.classList.add('empty'); $('#emptyState').hidden=false; try{ localStorage.removeItem(LS_KEY+':svg'); }catch(e){ globalThis.fpW&&fpW(e); } save();
 }
+/* r166 檔案轉 90°（順時針）：每個最上層元素加一個旋轉矩陣、viewBox 與寬高對調；元素數量不變，效果指派不會錯位。
+   實際尺寸跟著對調（原本寬 90×55mm → 55×90mm）；已綁正反面時，另一面一起轉 */
+function svgRot90(text){ const clean=(text||'').replace(/<!DOCTYPE[^>]*(\[[\s\S]*?\])?>/i,'').replace(/<\?xml[^>]*\?>/,''); const doc=new DOMParser().parseFromString(clean,'image/svg+xml'); const root=doc.documentElement; if(doc.querySelector('parsererror')||root.nodeName.toLowerCase()!=='svg') return null;
+  let vb=(root.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number); if(vb.length!==4||!vb[2]){ const w=parseFloat(root.getAttribute('width'))||1000, h=parseFloat(root.getAttribute('height'))||700; vb=[0,0,w,h]; }
+  const [x0,y0,w,h]=vb, M=`matrix(0 1 -1 0 ${+(y0+h).toFixed(4)} ${+(-x0).toFixed(4)})`, skip=/^(defs|style|title|desc|metadata|script|sodipodi:namedview)$/i;
+  [...root.children].forEach(el=>{ if(skip.test(el.nodeName)) return; const t=el.getAttribute('transform'); el.setAttribute('transform', t?`${M} ${t}`:M); });
+  root.setAttribute('viewBox',`0 0 ${h} ${w}`); const W=root.getAttribute('width'), H=root.getAttribute('height'); if(W!=null||H!=null){ if(H!=null) root.setAttribute('width',H); else root.removeAttribute('width'); if(W!=null) root.setAttribute('height',W); else root.removeAttribute('height'); }
+  return new XMLSerializer().serializeToString(root); }
+function rotateDoc(id){ syncDocFromS(); const d=(S.docs||[]).find(x=>x.id===id); if(!d) return; const mate=(S.docs||[]).find(x=>x.id===(d.backOf||d.frontOf));
+  for(const x of [d,mate].filter(Boolean)){ const st=x.id===S.docId?{vb:S.vb}:ensureDocParsed(x), vb=st&&st.vb; const mm=cardMMWOf(x); const nt=svgRot90(x.id===S.docId?S.svgText:x.svgText); if(!nt||!vb) continue;
+    x.svgText=nt; x.svgV=Date.now().toString(36)+x.id.slice(-2); x.mmW=+(mm*vb[1]/vb[0]).toFixed(3); x._mmAuto=undefined; if(x.vb) x.vb=[x.vb[1],x.vb[0]]; x.diecut=null;
+    if(docStore[x.id]){ docStore[x.id].root.remove(); delete docStore[x.id]; } try{ INKR.delete(x.id); ST3MAT.delete(x.id); }catch(e){ globalThis.fpW&&fpW(e); }
+    if(x.id===S.docId){ S.svgText=nt; S.svgV=x.svgV; S.diecut=null; S._dc=undefined; } }
+  if(d.id===S.docId||(mate&&mate.id===S.docId)) lmReload(); else { clearMasks(); renderFx(); }
+  sceneRev++; sceneChanged(true,true); renderDocList(); save(); toast(`「${d.name||'檔案'}」已轉 90°${mate?'（正反面一起）':''}`); }
 function removeDoc(id){
   const i=S.docs.findIndex(d=>d.id===id); if(i<0) return; const wasActive=id===S.docId; const rm=S.docs[i];
   if(S.docs.length<=1){ enterEmpty(); return; } // 最後一份也可以移除 → 空狀態
@@ -2648,16 +2684,18 @@ function renderDocList(){ setTimeout(()=>{ const a=document.querySelector('aside
       const row=document.createElement('div'); row.className='doc'+(d.id===S.docId?' on':'');
       const vb=d.vb||(docStore[d.id]?.vb)||[]; const dim=vb.length?`${fmt(vb[0])}×${fmt(vb[1])}`:'';
       const side=d.backOf?'背面':(d.frontOf?'正面':'');
-      row.innerHTML=`<label class="toggle" title="在攝影棚中使用"><input type="checkbox" ${d.use!==false?'checked':''} ${d.backOf?'disabled':''}></label><span class="dn" title="${dim}｜點一下切換編輯這份">${esc(d.name||'SVG')}</span>${d.id===S.docId?'<span class="tag cur">編輯中</span>':''}${side?`<button class="bindtag ${d.backOf?'is-back':'is-front'}" title="點一下：解除綁定或正反互換">${d.backOf?'反':'正'}</button>`:(S.docs.some(o=>o.id!==d.id&&!o.backOf&&!o.frontOf&&sameSize(d,o))?'<button class="pw" title="拖曳到另一個檔案，把它綁定為這份的背面" aria-label="綁定背面"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/></svg></button>':'')}<button class="ib up" title="順序往前">↑</button><button class="ib down" title="順序往後">↓</button><button class="ib del" title="移除">✕</button>`;
+      const plan=sel==='#docListB'&&S.scene&&S.scene.mix==='plan'&&!d.backOf;
+      row.innerHTML=`${plan?`<input class="dcnt" type="number" min="0" max="99" value="${planN(d)}" title="這個檔案放幾張（0＝不用）">`:`<label class="toggle" title="在攝影棚中使用"><input type="checkbox" ${d.use!==false?'checked':''} ${d.backOf?'disabled':''}></label>`}<span class="dn" title="${dim}｜點一下切換編輯這份">${esc(d.name||'SVG')}</span>${d.id===S.docId?'<span class="tag cur">編輯中</span>':''}${side?`<button class="bindtag ${d.backOf?'is-back':'is-front'}" title="點一下：解除綁定或正反互換">${d.backOf?'反':'正'}</button>`:(S.docs.some(o=>o.id!==d.id&&!o.backOf&&!o.frontOf&&sameSize(d,o))?'<button class="pw" title="拖曳到另一個檔案，把它綁定為這份的背面" aria-label="綁定背面"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/></svg></button>':'')}<button class="ib rot" title="轉 90°">${sfIcon('rotate.right')}</button><button class="ib up" title="順序往前">↑</button><button class="ib down" title="順序往後">↓</button><button class="ib del" title="移除">✕</button>`;
       row.dataset.id=d.id;
       row.querySelector('.pw')?.addEventListener('pointerdown',e=>startWhip(d,e));
       row.querySelector('.pw')?.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); startPick(d); } });
       row.querySelector('.bindtag')?.addEventListener('click',e=>openBindMenu(d,e.currentTarget));
-      row.querySelector('input').addEventListener('change',e=>{ d.use=e.target.checked; sceneChanged(true,true); });
+      row.querySelector('input').addEventListener('change',e=>{ if(plan){ planSetN(d,e.target.value); renderDocList(); } else d.use=e.target.checked; sceneChanged(true,true); });
       row.querySelector('.dn').addEventListener('click',()=>switchDoc(d.id));
       row.querySelector('.up').addEventListener('click',()=>{ if(i>0){ S.docs.splice(i,1); S.docs.splice(i-1,0,d); sceneChanged(true,true); } });
       row.querySelector('.down').addEventListener('click',()=>{ if(i<S.docs.length-1){ S.docs.splice(i,1); S.docs.splice(i+1,0,d); sceneChanged(true,true); } });
       row.querySelector('.del').addEventListener('click',()=>removeDoc(d.id));
+      row.querySelector('.rot').addEventListener('click',()=>rotateDoc(d.id));
       host.appendChild(row);
     });
   });
@@ -2854,7 +2892,7 @@ function groupName(el){ // Affinity／Illustrator 匯出的 id 會把空白換�
   return raw.replace(/^_+/,'').replace(/_x([0-9A-Fa-f]{2,4})_/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/[_-]+/g,' ').trim(); }
 function isLayerGroup(el){ return el.tagName==='g' && !!groupName(el) && !/^page[-_ ]?\d*$/i.test(groupName(el)); }
 function layerGroups(){ return [...svgRoot.querySelectorAll('g')].filter(g=>isLayerGroup(g) && !g.closest(NONRENDER)); }
-const defaultPaper = () => ({color:'#121214',texture:'ivory',strength:.25,relief:1,grain:.25,scale:1,az:135,blend:'auto',gloss:.3,tilt:12,radius:6,auto:true,thickMM:.35,reliefK:1,backBlur:2.1,backK:1,backBlurManual:false});
+const defaultPaper = () => ({color:'#121214',texture:'ivory',strength:.25,relief:1,grain:.25,scale:1,az:135,blend:'auto',gloss:.3,tilt:12,radius:6,auto:true,thickMM:.35,reliefK:1,backBlur:2.1,backK:1,backBlurManual:false,colorManual:false});
 /* 紙質目錄：bf = feTurbulence baseFrequency、oct = 八度、relief = 預設凹凸、grain = 預設顆粒、lines = 疊加的條紋、speck = 斑點式凹凸 */
 const PAPERS = {
   coated:   {label:'銅版紙',        group:'塗佈', bf:'1.3', oct:1, relief:.35, grain:.12, gloss:.5, note:'塗佈光滑面，幾乎無紋、反光強；一般彩色印刷與燙金常用。'},
@@ -2869,7 +2907,7 @@ const PAPERS = {
   linen:    {label:'麻布紋紙',                group:'壓紋', bf:'.8',  oct:2, relief:1.0, grain:.3,  gloss:.2, lines:[{dir:0,period:4,str:.13},{dir:90,period:4,str:.13}], note:'十字交織的布紋壓印。'},
   leather:  {label:'皮紋紙',        group:'壓紋', bf:'.07', oct:3, relief:4.5, grain:.15, gloss:.35, type:'turbulence', note:'荔枝紋皮革壓紋，大顆不規則。'},
   hammer:   {label:'鎚目紋紙',                group:'壓紋', bf:'.05', oct:1, relief:5,   grain:.2,  gloss:.3, type:'turbulence', note:'像敲打過的金屬面，大而圓的凹陷。'},
-  kraft:    {label:'牛皮紙',        group:'再生／特殊', bf:'.5 .05', oct:3, relief:1.5, grain:.4, gloss:.1, note:'牛皮紙，橫向拉長的纖維紋理。'},
+  kraft:    {label:'牛皮紙',        group:'再生／特殊', bf:'.5 .05', oct:3, relief:1.5, grain:.4, gloss:.1, color:'#c9a26b', note:'牛皮紙，橫向拉長的纖維紋理。'},
   recycled: {label:'再生紙',        group:'再生／特殊', bf:'.5',  oct:3, relief:1.2, grain:.35, gloss:.1, speck:true, note:'再生紙，散布的深色纖維斑點。'},
   felt:     {label:'毛氈紙',                group:'再生／特殊', bf:'.3',  oct:4, relief:2.2, grain:.5, gloss:.05, note:'鬆軟不規則的毛面，吸光。'},
   /* 台灣印刷廠常用名 */
@@ -2890,12 +2928,12 @@ const PAPERS = {
   country:  {label:'鄉村紙',                group:'紙樣', bf:'.45', oct:3, relief:1.0, grain:.4, gloss:.06, color:'#cdc1b3', gsm:[100,115,180,250,300], strength:.5, note:'鄉村紙：輕量且具蓬鬆厚度，紙張顏色偏黃、表面無塗佈，帶有古樸年代感。'},
   cotton622:{label:'查冠純棉紙 622',        group:'紙樣', bf:'.4', oct:4, relief:1.0, grain:.45, gloss:.05, color:'#dccdb9', gsm:[120,270,595], strength:.55, note:'高級查冠純棉紙 622：專為現代凸版印刷研製，100% 純棉、紙張柔軟且密度高，打凹效果非常明顯。'},
   chipboard:{label:'黃心模型紙板',          group:'紙樣', bf:'.3 .22', oct:4, relief:3.2, grain:.55, gloss:.03, color:'#c4b69c', gsm:[], strength:.7, note:'黃心模型紙板（1mm）：表面纖維感極明顯、厚而密度低，打凹效果明顯，人文手作風。'},
-  beer:     {label:'啤酒紙',                group:'台灣常用', bf:'.55', oct:3, relief:1.3, grain:.45, gloss:.08, speck:true, note:'未漂白、帶褐色纖維斑點的手感紙。'},
+  beer:     {label:'啤酒紙',                group:'台灣常用', bf:'.55', oct:3, relief:1.3, grain:.45, gloss:.08, speck:true, color:'#d8cdb4', note:'未漂白、帶褐色纖維斑點的手感紙。'},
   stardream:{label:'星幻紙',    group:'台灣常用', bf:'1.1', oct:2, relief:.5,  grain:.25, gloss:.85, note:'Stardream 金屬珠光表面，反光帶會隨角度流動。'},
   conqueror:{label:'剛古紙',        group:'台灣常用', bf:'.6',  oct:2, relief:1.1, grain:.3,  gloss:.2, lines:[{dir:180,period:5,str:.14}], note:'英國 Conqueror 橫紋壓紋，信封信紙標配。'},
   woodfree: {label:'環保道林',              group:'台灣常用', bf:'.8',  oct:2, relief:.8,  grain:.35, gloss:.05, note:'非塗佈道林紙，吸墨、無反光。'},
-  greyboard:{label:'荷蘭板',      group:'台灣常用', bf:'.3',  oct:4, relief:2.4, grain:.55, gloss:.03, speck:true, note:'灰紙板，粗纖維與斑點，常做包裝或裱底。'},
-  ivoryTW:  {label:'象牙卡',    group:'台灣常用', bf:'.45', oct:3, relief:1.5, grain:.25, gloss:.2, note:'250–350g 象牙卡，最常見的名片卡紙。'},
+  greyboard:{label:'荷蘭板',      group:'台灣常用', bf:'.3',  oct:4, relief:2.4, grain:.55, gloss:.03, speck:true, color:'#9a9a96', note:'灰紙板，粗纖維與斑點，常做包裝或裱底。'},
+  ivoryTW:  {label:'象牙卡',    group:'台灣常用', bf:'.45', oct:3, relief:1.5, grain:.25, gloss:.2, color:'#f4f3ef', note:'250–350g 象牙卡，最常見的名片卡紙。'},
 };
 const TEX_MIGRATE={smooth:'matte',rough:'ivory'};
 /* 凹凸紋理：feTurbulence 當高度圖 → feDiffuseLighting 打光 → 重新置中到中灰，讓 overlay/soft-light 在平坦處不改變紙色 */
@@ -3420,6 +3458,14 @@ function setProc(L, proc){
   if(proc==='none' && L.relief==='none' && L.uv==='none') L.relief='emboss';
   normalizeLayer(L); if(!L.named) L.name=autoName(L);
 }
+/* r166 重設效果：工法、顏色樣本與加工（打凸／UV）不變，其餘參數回到該工法＋顏色樣本的預設 */
+function resetLayerFx(L){ if(L.proc==='none'||L.proc==='hide') return;
+  const key=L.preset&&PRESETS[L.preset]?L.preset:null, custom=!L.cname&&!!L.tint, ID=['id','name','named','visible','knockout','proc','sub','relief','uv','puff','flock','scratch','metallic','glitColor','glitHex','preset','cname','tint','_count'], keep={}; ID.forEach(k=>{ if(L[k]!==undefined) keep[k]=L[k]; });
+  Object.keys(L).forEach(k=>delete L[k]); Object.assign(L,keep); /* 其餘數值（含加工深度）清掉，下面由工法、顏色樣本與預設值補回 */
+  L._prevProc=null; setProc(L,L.proc); if(key) applyColorPreset(L,key); Object.assign(L,{sub:keep.sub,relief:keep.relief??'none',uv:keep.uv??'none',puff:keep.puff,flock:keep.flock,scratch:keep.scratch,metallic:keep.metallic,glitColor:keep.glitColor,glitHex:keep.glitHex});
+  if(custom||(!key&&keep.cname)){ L.tint=keep.tint; if(custom) delete L.cname; else L.cname=keep.cname; }
+  if(L.scratch){ L.scrTh=15; L.opacity=1; L.blend='normal'; L.metallic=true; }
+  Object.keys(L).forEach(k=>{ if(L[k]===undefined) delete L[k]; }); normalizeLayer(L); }
 function newLayer(preset, name){
   const L={id:'L'+(uid++), visible:true, knockout:false, proc: PRESETS[preset].type==='uv'||PRESETS[preset].type==='relief' ? 'none' : (PRESETS[preset].type==='hide'?'hide':PRESETS[preset].type)};
   if(L.proc==='none'){ const p=PRESETS[preset]; if(p.type==='uv'){ L.uv=p.sub||'gloss'; L.uvGloss=p.gloss; L.uvDepth=p.depth??.3; } else { L.relief=p.dir<0?'deboss':'emboss'; L.reliefDepth=p.depth; } normalizeLayer(L); }
@@ -4234,7 +4280,7 @@ function renderLayerList(){
       ${procNote(L)}<div class="lgrp" data-grp="color">${colorChipsHTML(L)}</div>
       <div class="lgrp" data-grp="params">${paramRows(L)}</div>
       ${finishRows(L)}
-      <div class="layer-foot"><span>已指派 ${L._count||0} 個元素</span><span><button class="btn small ghost clr">清除指派</button></span></div>
+      <div class="layer-foot"><span>已指派 ${L._count||0} 個元素</span><span>${L.proc==='none'||L.proc==='hide'?'':'<button class="btn small ghost rstfx" title="工法與顏色不變，其餘數值回到預設">重設效果</button>'}<button class="btn small ghost clr">清除指派</button></span></div>
     </div>`;
     groupLayerBody(d,L);
     host.appendChild(d);
@@ -4246,6 +4292,7 @@ function renderLayerList(){
     d.querySelector('.up').addEventListener('click', ()=>{ if(i>0){ S.layers.splice(i,1); S.layers.splice(i-1,0,L); renderFx(); save(); } });
     d.querySelector('.dn').addEventListener('click', ()=>{ if(i<S.layers.length-1){ S.layers.splice(i,1); S.layers.splice(i+1,0,L); renderFx(); save(); } });
     d.querySelector('.del').addEventListener('click', ()=>{ S.layers.splice(i,1); for(const k in S.assign) if(S.assign[k]===L.id) delete S.assign[k]; if(S.active===L.id) S.active=S.layers[0]?.id; clearMasks(); renderFx(); save(); toast(`已刪除「${L.name}」`); });
+    d.querySelector('.rstfx')?.addEventListener('click', ()=>{ resetLayerFx(L); clearMasks(); renderFx(); renderLayerList(); save(); toast('效果已重設'); });
     d.querySelector('.clr').addEventListener('click', ()=>{ for(const k in S.assign) if(S.assign[k]===L.id) delete S.assign[k]; clearMasks(); renderFx(); save(); });
     d.querySelectorAll('.tile[data-proc]').forEach(b=>b.addEventListener('click', ()=>{ if(imgTileClick(L,b.dataset.proc)) return; if(b.dataset.proc===L.proc) return; L._prevProc=L.proc; setProc(L,b.dataset.proc); clearMasks(); renderFx(); save(); }));
     d.querySelectorAll('.tile[data-sub]').forEach(b=>b.addEventListener('click', ()=>{ L.sub=b.dataset.sub; syncType(L); if(!L.named) L.name=autoName(L); clearMasks(); renderFx(); save(); }));
@@ -4606,6 +4653,7 @@ function fxPanel(det,L,rows){
     if(cur){ const row=document.createElement('div'); row.className='fx2-h fx2-sub'; row.innerHTML=`${tileIcon(cur)}<span>${nm(cur)}</span><b>⌄</b>`; row.onclick=()=>pick(row.querySelector('b')); sec.appendChild(row);
       const b=document.createElement('div'); b.className='fx2-b'; b.appendChild(fb); sec.appendChild(b); }
     else { const b=document.createElement('div'); b.className='fx2-b'; b.hidden=true; b.appendChild(fb); sec.appendChild(b); } }
+  if(L&&L.proc!=='none'&&L.proc!=='hide'){ const r=document.createElement('button'); r.type='button'; r.className='fx2-rst'; r.title='工法與顏色不變，其餘數值回到預設'; r.textContent='重設效果'; r.onclick=()=>{ resetLayerFx(L); clearMasks(); renderFx(); renderLayerList(); save(); toast('效果已重設'); }; host.appendChild(r); }
   { const del=document.createElement('button'); del.type='button'; del.className='fx2-del'; del.textContent='刪除圖層'; del.onclick=()=>delActiveLayer(); host.appendChild(del); }
 }
 function fxPanelOld(det,L,rows){
@@ -4678,12 +4726,13 @@ async function docThumbLive(el,docId){ if(!el) return; const G=withDoc(docId||S.
 function docThumb(d){ let t=(d.id===S.docId?S.svgText:d.svgText)||(docStore[d.id]&&docStore[d.id].svgText)||''; if(t&&!/xmlns=/.test(t.slice(0,300))) t=t.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'); return t?`url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(t.length>400000?'':t)}")`:'none'; }
 function renderFilesPage(){ const host=$('#filesPage'); if(!host) return; host.classList.toggle('picking',!!PICK); const docs=S.docs||[]; const seen=new Set(); const groups=[];
   docs.forEach(d=>{ if(seen.has(d.id)) return; const mate=d.frontOf?docs.find(x=>x.id===d.frontOf):(d.backOf?docs.find(x=>x.id===d.backOf):null); seen.add(d.id); if(mate){ seen.add(mate.id); groups.push(d.backOf?[mate,d]:[d,mate]); } else groups.push([d]); });
-  const row=d=>`<div class="fp-row" data-id="${d.id}"><i class="fp-t" style="background-image:${docThumb(d)}"></i><span class="fp-n">${esc(d.name||'SVG')}<small>${d.vb?`${fmt(cardMMWOf(d))} × ${fmt(cardMMWOf(d)*d.vb[1]/d.vb[0])} mm`:''}</small></span><button class="fp-s" data-id="${d.id}">${d.frontOf?'正':(d.backOf?'反':'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/></svg>')}</button><button class="fp-x" data-id="${d.id}" title="移除檔案">${sfIcon('xmark')}</button><b>›</b></div>`;
+  const row=d=>`<div class="fp-row" data-id="${d.id}"><i class="fp-t" style="background-image:${docThumb(d)}"></i><span class="fp-n">${esc(d.name||'SVG')}<small>${d.vb?`${fmt(cardMMWOf(d))} × ${fmt(cardMMWOf(d)*d.vb[1]/d.vb[0])} mm`:''}</small></span><button class="fp-s" data-id="${d.id}">${d.frontOf?'正':(d.backOf?'反':'<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/></svg>')}</button><button class="fp-r" data-id="${d.id}" title="轉 90°">${sfIcon('rotate.right')}</button><button class="fp-x" data-id="${d.id}" title="移除檔案">${sfIcon('xmark')}</button><b>›</b></div>`;
   host.innerHTML=`<div class="fp-head"><span>檔案</span>${docs.length?`<button class="fp-edit">${FP_EDIT?'完成':'編輯'}</button>`:''}${docs.length?'<label class="fp-add" title="加入檔案">+<input type="file" multiple hidden accept=".svg,image/svg+xml,.ai,.pdf,application/pdf,application/postscript,.png,.jpg,.jpeg,.webp,.tif,.tiff"></label>':''}<button class="fp-i" title="說明">i</button></div><div class="fp-help" hidden>點 ○ 再點另一份同尺寸的檔案，兩份就會綁成正面／反面；點「正」或「反」可互換或解除。打凸、打凹會透到另一面。</div>`+
     groups.map(g=>`<div class="fp-grp">${g.map(row).join('')}</div>`).join('')+
     (docs.length?'':`<label class="fp-drop" id="fpDrop"><span>拖入或點選上傳<br><small>SVG・AI・PNG・JPG・TIFF</small></span><input type="file" multiple hidden accept=".svg,image/svg+xml,.ai,.pdf,application/pdf,application/postscript,.png,.jpg,.jpeg,.webp,.tif,.tiff"></label><div class="fp-h2">範例卡</div><div class="fp-sw">${[...document.querySelectorAll('#moreMenu [data-swatch]')].map(b=>`<button data-swatch="${b.dataset.swatch}">${esc(b.textContent.replace(/（.*?）/,''))}</button>`).join('')}</div>`);
   host.querySelectorAll('.fp-row').forEach(r=>{ docThumbLive(r.querySelector('.fp-t'),r.dataset.id); }); /* 每份檔案都用自己的紙色＋圖層畫縮圖 */
   host.classList.toggle('editing',FP_EDIT); { const eb=host.querySelector('.fp-edit'); if(eb) eb.onclick=()=>{ FP_EDIT=!FP_EDIT; PICK=null; renderFilesPage(); }; }
+  host.querySelectorAll('.fp-r').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); rotateDoc(b.dataset.id); setTimeout(renderFilesPage,200); });
   host.querySelectorAll('.fp-x').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const d=(S.docs||[]).find(x=>x.id===b.dataset.id); if(!d) return; removeDoc(d.id); toast(`已移除「${d.name||'檔案'}」（可按復原）`); setTimeout(renderFilesPage,300); });
   { const ib=host.querySelector('.fp-i'), hp=host.querySelector('.fp-help'); ib.onclick=e=>{ e.stopPropagation(); const on=hp.hidden; hp.hidden=!on; if(on){ const r=ib.getBoundingClientRect(); Object.assign(hp.style,{position:'fixed',left:Math.max(8,r.right-260)+'px',top:(r.bottom+6)+'px'}); setTimeout(()=>document.addEventListener('pointerdown',function f(ev){ if(!hp.contains(ev.target)){ hp.hidden=true; document.removeEventListener('pointerdown',f); } }),0); } }; ib.onmouseenter=()=>{ if(hp.hidden) ib.click(); }; }
   host.querySelectorAll('.fp-row').forEach(r=>r.onclick=e=>{ if(e.target.closest('.fp-s')) return; const id=r.dataset.id; if(PICK){ bindPick(id); return; } if(id!==S.docId) switchDoc(id); navTo('edit'); });
@@ -5180,7 +5229,7 @@ function liveFill(m){ const Ls=withDoc(m.docId,()=>S.layers||[]), d=m.parD; d.fi
 function liveUpdate(){ LIVEMAT.forEach(m=>liveFill(m)); if(window.CV3) CV3.ver=(CV3.ver||0)+1; ST3_POKE(); }
 var ST3_IDLE=0; function ST3_POKE(){ ST3_IDLE=0; } window.ST3_POKE=ST3_POKE;
 window.liveUpdate=liveUpdate;
-async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const mk=withDoc(docId,()=>JSON.stringify([S.paper,(S.layers||[]).map(({_count,...l})=>{ if(l.proc==='foil'||l.proc==='holo'){ const o={...l}; ['bright','band','spec','holo','hscale','gloss','tDen','tDir','tSpr','hp1','hp2','hp3','hpSub','hRot','hSeed'].forEach(k=>delete o[k]); return o; } return l; }),S.assign,(S.svgText||'').length,(S.svgText||'').split('data-fp-hide').length]))+(docId===S.docId?'A':'P'); /* r134 原稿改名／隱藏也要重建材質 */ { const c=ST3MAT.get(docId); if(c&&c.key===mk) return c; } /* 快取要對得上：檔案內容與「是否為作用中檔案」都相同才沿用（切換檔案中途建的材質不再被並排卡片沿用） */
+async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const mk=withDoc(docId,()=>JSON.stringify([S.paper,(S.layers||[]).map(({_count,...l})=>{ if(l.proc==='foil'||l.proc==='holo'){ const o={...l}; ['bright','band','spec','holo','hscale','gloss','tDen','tDir','tSpr','hp1','hp2','hp3','hpSub','hRot','hSeed'].forEach(k=>delete o[k]); return o; } return l; }),S.assign,(S.svgText||'').length,(S.svgText||'').split('data-fp-hide').length,docId===S.docId?S.svgV:((S.docs||[]).find(x=>x.id===docId)||{}).svgV,S.vb]))+(docId===S.docId?'A':'P'); /* r134 原稿改名／隱藏也要重建材質 */ { const c=ST3MAT.get(docId); if(c&&c.key===mk) return c; } /* 快取要對得上：檔案內容與「是否為作用中檔案」都相同才沿用（切換檔案中途建的材質不再被並排卡片沿用） */
   const pr=(async()=>{ const M=await studioMaps(docId);
   const tex=(c,srgb)=>{ const t=new THREE.CanvasTexture(c); t.anisotropy=8; if(srgb) t.colorSpace=THREE.SRGBColorSpace; return t; };
   const mat=new THREE.MeshPhysicalMaterial({map:tex(M.base,true),metalness:1,metalnessMap:tex(M.metal),roughness:1,roughnessMap:tex(M.rough),bumpMap:tex(M.bump),bumpScale:.8,clearcoat:1,clearcoatMap:tex(M.coat),clearcoatRoughness:.05,iridescence:.55,iridescenceMap:tex(M.irid),iridescenceIOR:1.33,iridescenceThicknessRange:[250,650]});
@@ -5680,7 +5729,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
   if(sel==='refl') return [{h:'反光板',f:[{l:'種類',t:'sel',o:[['white','白'],['silver','銀'],['gold','金'],['off','不使用']],g:()=>C.reflKind||'white',s:v=>{ C.reflKind=v; sync(); }},{l:'強度',u:'×',rg:[0,2,.05,'refl'],g:()=>(C.reflK??.4).toFixed(2),s:v=>{ C.reflK=+v; sync(); }},
       {l:'寬',u:'cm',g:()=>CM(st.refl.width),s:v=>{ C.rw3d=FROM_CM(v); sync(); }},{l:'高',u:'cm',g:()=>CM(st.refl.height),s:v=>{ C.rh3d=FROM_CM(v); sync(); }}]},xyz(st.reflG),{h:'方向',f:[{l:'對準目標',t:'chk',g:()=>C.reflAim!==false,s:v=>{ C.reflAim=!!v; if(!v) C.reflRot=st.reflG.rotation.toArray().slice(0,3); sync(); st3Inspector(); saveSoon(); }}]},rot(st.reflG,C.reflAim!==false)];
   if(sel==='cards'&&st.grp){ const lay=C.layout, ch=(k,v)=>{ C[k]=v; sceneChanged(true); setTimeout(()=>st3Inspector(true),400); };
-    const num=(l,k,u,min=0)=>({l,u,g:()=>C[k]??0,s:v=>ch(k,Math.max(min,+v))});
+    const num=(l,k,u,min=0)=>({l,u,g:()=>C[k]??0,s:v=>{ if(planFitOn()&&(k==='n'||k==='rows')){ C.planFit=false; setTimeout(()=>st3Inspector(),400); } /* 自己定張數＝總數跟著鋪法 */ ch(k,Math.max(min,+v)); }});
     const rows=[{l:'拍攝預設',t:'sel',o:[['','—'],...SHOT_PRESETS.map((p,i)=>[String(i),p[0]])],g:()=>'',s:v=>{ if(v!==''){ applyShotPreset(+v); setTimeout(()=>st3Inspector(),600); } }},
       {l:'鋪法',t:'sel',o:[['single','單張置中'],['grid','格狀'],['random','隨機鋪滿'],['fan','扇形展開'],['cascade','階梯堆疊'],['toss','空中灑落']],g:()=>lay,s:v=>{ C.layout=v; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }},
       num('卡片寬','size','%',3)];
@@ -5691,7 +5740,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
     if(lay==='toss'){ const T=tossParams(), tr=(l,k,u,a,b)=>({l,u,g:()=>T[k],s:v=>ch('toss'+k[0].toUpperCase()+k.slice(1),Math.max(a,Math.min(b,+v||0)))}); rows.push(tr('最高','max','cm',0,40),tr('落地','land','%',0,100),tr('翻轉','flip','°',0,180)); }
     rows.push({l:'疊放順序',t:'sel',o:[['up','由下往上（後一張在上）'],['down','由上往下（前一張在上）']],g:()=>C.stackOrder||'up',s:v=>{ C.stackOrder=v; sceneChanged(true); }});
     const fanInc=[];
-    if(lay==='random') rows.push({l:'張數',u:'0＝鋪滿',g:()=>C.rn||0,s:v=>{ C.rn=Math.max(0,Math.round(+v||0)); sceneChanged(true); setTimeout(()=>st3Inspector(),400); }});
+    if(lay==='random') rows.push({l:'張數',u:'0＝鋪滿',g:()=>C.rn||0,s:v=>{ if(planFitOn()) C.planFit=false; C.rn=Math.max(0,Math.round(+v||0)); sceneChanged(true); setTimeout(()=>st3Inspector(),400); }});
     const path=lay==='cascade'||lay==='toss', P=path?pathParams():null;
     const p3=(h,k)=>({h,f:['X','Y','Z'].map((a,i)=>({l:a,u:'cm',g:()=>pathParams()[k][i],s:v=>{ const P=pathParams(); /* 起點／終點：第一次修改時先把三軸都寫入，避免另一軸跟著舊換算變動 */ ['X','Y','Z'].forEach((b,j)=>{ if(C['p'+k+b]===undefined) C['p'+k+b]=P[k][j]; }); ch('p'+k+a,+v||0); }}))});
     const i3=(h,k,u)=>({h,f:['X','Y','Z'].map(a=>({l:a,u,g:()=>C[k+a]??0,s:v=>ch(k+a,+v||0)}))});
@@ -5710,11 +5759,16 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
     const RK={X:['X',1],Y:['Z',-1],Z:['Y',1]};
     const r6=(h,suf,u)=>({h,f:['X','Y','Z'].map(a=>{ const [b,sg]=RK[a], k='tossR'+b+suf; return {l:a,u,g:()=>suf?Math.abs(C[k]??0):sg*(C[k]??0),s:v=>ch(k,suf?Math.abs(+v||0):sg*(+v||0))}; })});
     const docs=(S.docs||[]).filter(d=>!d.backOf).map(d=>({l:(d.name||'SVG').replace(/^樣本卡\s*·\s*/,''),t:'chk',g:()=>d.use!==false,s:v=>{ d.use=!!v; sceneChanged(true,true); }}));
+    const replan=()=>{ sceneChanged(true,true); setTimeout(()=>st3Inspector(),400); };
+    const planRows=[{l:'順序',t:'sel',o:[['cycle','輪流'],['group','成組'],['random','全隨機']],g:()=>C.order||'cycle',s:v=>{ C.order=v; replan(); }},
+      {l:'總數',t:'sel',o:[['fit','跟著張數'],['layout','跟著鋪法']],g:()=>C.planFit===false?'layout':'fit',s:v=>{ C.planFit=v==='fit'; replan(); }},
+      ...(S.docs||[]).filter(d=>!d.backOf).map(d=>({l:(d.name||'SVG').replace(/^樣本卡\s*·\s*/,''),u:'張',g:()=>planN(d),s:v=>{ planSetN(d,v); replan(); }})),
+      {l:'',t:'btn',txt:`每個檔案一張（共 ${(S.docs||[]).filter(d=>!d.backOf).length} 張）`,s:()=>{ C.docN={}; (S.docs||[]).forEach(d=>{ if(!d.backOf) d.use=true; }); replan(); }}];
     return [xyz(st.grp,'整組位置'),rot(st.grp),{h:'',f:[{l:'',t:'btn',txt:'整組歸零',s:()=>{ delete C.grp3d; stPlaceCards(); stCamFromScene(); st3Inspector(); saveSoon(); }},...(C.cardOff&&Object.keys(C.cardOff).length?[{l:'',t:'btn',txt:`還原單張調整（${Object.keys(C.cardOff).length} 張）`,s:()=>{ delete C.cardOff; stPlaceCards(); st3Inspector(); saveSoon(); }}]:[])]},
       {h:'擺法',f:rows},...(lay==='random'&&(C.rn|0)>0?[{h:'範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>randBox()[i],s:v=>{ const b=randBox(); C.boxX=b[0]; C.boxY=b[1]; C.boxZ=b[2]; C['box'+a]=Math.abs(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }}))}]:[]),...(lay==='fan'?[fo(),fp3('起點・第一張','A'),fa2('起點・圓上','A'),pr3('起點旋轉','A'),fp3('終點・最後一張','B'),fa2('終點・圓上','B'),pr3('終點旋轉','B')]:[]),...(path?[p3('起點・第一張','A'),pr3('起點旋轉','A'),p3('終點・最後一張','B'),pr3('終點旋轉','B'),{h:'間隔',f:[{l:'間隔',u:'cm',ro:true,g:()=>{ const P=pathParams(), n=Math.max(1,C.n|0), d=Math.hypot(...[0,1,2].map(i=>P.B[i]-P.A[i])), g=(P.gapInc||0)/100; let tot=0; for(let i=1;i<n;i++) tot+=Math.pow(1+g,i-1); const a=d/(tot||1); return n>1?(g&&n>2?a.toFixed(1)+' → '+(a*Math.pow(1+g,n-2)).toFixed(1):a.toFixed(1)):'—'; }},{l:'間隔遞增',u:'%',g:()=>pathParams().gapInc||0,s:v=>ch('gapInc',Math.max(-90,+v||0))}]},
         {h:'位置・隨機範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>pathParams().posR[i],s:v=>ch('posR'+a,Math.abs(+v||0))}))}]:[]),
       ...(path||lay==='fan'?[]:[r6('每張旋轉・統一','','°')]),r6('每張旋轉・隨機範圍','R','±°'),{h:'',f:[{l:'',t:'btn',txt:'重新隨機',s:()=>{ $('#sShuffle').click(); }}]},
-      {h:'檔案',f:[{l:'分配',t:'sel',o:[...document.querySelectorAll('#sMix option')].map(o=>[o.value,o.value==='current'?'只用目前檔案':o.textContent]),g:()=>C.mix||'current',s:v=>{ C.mix=v; const e=$('#sMix'); if(e) e.value=v; sceneChanged(true,true); setTimeout(()=>st3Inspector(),400); }},...((C.mix||'current')==='current'?[]:docs)]}]; } /* r165 攝影棚也能選分配方式；只用目前檔案時不列勾選（勾了也不會用到） */
+      {h:'檔案',f:[{l:'分配',t:'sel',o:[...document.querySelectorAll('#sMix option')].map(o=>[o.value,o.value==='current'?'只用目前檔案':o.textContent]),g:()=>C.mix||'current',s:v=>{ C.mix=v; const e=$('#sMix'); if(e) e.value=v; sceneChanged(true,true); setTimeout(()=>st3Inspector(),400); }},...((C.mix||'current')==='current'?[]:C.mix==='plan'?planRows:docs)]}]; } /* r165 攝影棚也能選分配方式；只用目前檔案時不列勾選（勾了也不會用到） */
   if(sel==='studio') return [{h:'棚景',f:[{l:'類型',t:'sel',o:Object.entries(SETS),g:()=>ST3P.set,s:v=>{ ST3P.set=v; stBuildSet(); st._bgKey=''; const e=$('#st3Set'); if(e) e.value=v; }},
       {l:'顏色',t:'color',g:()=>C.bg||'#3a3a3c',s:v=>{ C.bg=v; try{ syncSceneValues(); }catch(e){ globalThis.fpW&&fpW(e); } saveSoon(); }},
       {l:'材質',t:'sel',o:[['solid','素色'],['matte','霧面'],['gloss','亮面']],g:()=>C.bgMat||'solid',s:v=>{ C.bgMat=v; saveSoon(); }}]}];
@@ -5897,7 +5951,7 @@ function glowSet(on){ GLOW.on=on; try{ localStorage.setItem('fp.glow',on?'1':'0'
    與 3D 攝影棚共用材質（studioMat）：燙箔金屬、雷射繞射、UV 亮油、壓凸凹、凸版。
    畫布貼齊 #card3d 的位置與大小（縮放、平移照舊），滑鼠決定光源方向與卡片微傾；DOM 卡片仍在下面負責版面與點擊。 */
 const CV3=window.CV3={on:false,ready:null,ptr:{px:.5,py:.5,hov:0},dirty:true};
-window.FP={get S(){return S;},sceneChanged:(...a)=>sceneChanged(...a),applyShotPreset:(i)=>applyShotPreset(i)};
+window.FP={get S(){return S;},sceneChanged:(...a)=>sceneChanged(...a),applyShotPreset:(i)=>applyShotPreset(i),rotateDoc:id=>rotateDoc(id),docMM:d=>{ const st=d.id===S.docId?{vb:S.vb}:ensureDocParsed(d); const w=cardMMWOf(d); return [w,w*st.vb[1]/st.vb[0]]; },switchDoc:id=>switchDoc(id)};
 CV3.want=true; /* 卡片模式只用 WebGL */
 async function cvInit(){ if(CV3.ready) return CV3.ready; return CV3.ready=(async()=>{ await studioLoad(); const T=ST3.THREE;
   const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setPixelRatio(Math.min(2,devicePixelRatio)); R.toneMapping=T.NeutralToneMapping; /* 卡片模式：Neutral 色調對應保留油墨飽和度（ACES 會把孔版色洗淡） */ R.outputColorSpace=T.SRGBColorSpace;
@@ -6047,7 +6101,7 @@ function sceneUIOn(on){ document.body.classList.toggle('scene-ui',on); if(on){ r
 /* 圖示：仿 SF Symbols 的線條圖示（自繪 SVG；Apple 的 SF Symbols 授權不允許用在網頁） */
 const ICON={
  'chevron.left':'<path d="M10 3.5 5.5 8l4.5 4.5"/>','chevron.right':'<path d="M6 3.5 10.5 8 6 12.5"/>','chevron.down':'<path d="M3.5 6 8 10.5 12.5 6"/>',
- 'plus':'<path d="M8 3v10M3 8h10"/>','minus':'<path d="M3 8h10"/>','xmark':'<path d="M4 4l8 8M12 4l-8 8"/>',
+ 'plus':'<path d="M8 3v10M3 8h10"/>','rotate.right':'<path d="M13 8.5a5 5 0 1 1-1.6-3.7"/><path d="M11.9 1.9v3h-3"/>','minus':'<path d="M3 8h10"/>','xmark':'<path d="M4 4l8 8M12 4l-8 8"/>',
  'ellipsis':'<circle cx="3.5" cy="8" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".9" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8" r=".9" fill="currentColor" stroke="none"/>',
  'arrow.left.and.right':'<path d="M2.5 8h11M5 5.5 2.5 8 5 10.5M11 5.5 13.5 8 11 10.5"/>','arrow.up.and.down':'<path d="M8 2.5v11M5.5 5 8 2.5 10.5 5M5.5 11 8 13.5 10.5 11"/>'};
 const ICON_OF={'‹':'chevron.left','›':'chevron.right','⌄':'chevron.down','＋':'plus','+':'plus','−':'minus','－':'minus','✕':'xmark','×':'xmark','⋯':'ellipsis','↔':'arrow.left.and.right','↕':'arrow.up.and.down'};
@@ -6089,7 +6143,8 @@ applyThumbSize();
 function bindPick(id){ const a=S.docs.find(x=>x.id===PICK), b=S.docs.find(x=>x.id===id); PICK=null; if(a&&b&&a!==b&&sameSize(a,b)&&!b.frontOf&&!b.backOf) linkDocs(a,b); else if(b&&a!==b) toastErr('兩份檔案大小不一樣，不能當正反面。'); setTimeout(renderFilesPage,300); }
 function cardMMWOf(d){ const k=withDocId; try{ withDocId=d.id; return cardMMW(); } finally{ withDocId=k; } }
 function renderEditHead(){ const h=$('#editHead'); if(!h) return; const d=activeDoc&&activeDoc(); if(!d) return; const mm=cardMMW(), ar=S.vb?S.vb[1]/S.vb[0]:1, pair=d.frontOf||d.backOf;
-  h.innerHTML=`<button class="eh-back">‹</button><span class="eh-n">${esc(d.name||'SVG')}</span>${pair?`<span class="eh-side"><button class="${d.backOf?'':'on'}">正</button><button class="${d.backOf?'on':''}">反</button></span>`:''}<button class="eh-more" title="顯示選項">⋯</button>`;
+  h.innerHTML=`<button class="eh-back">‹</button><span class="eh-n">${esc(d.name||'SVG')}</span>${pair?`<span class="eh-side"><button class="${d.backOf?'':'on'}">正</button><button class="${d.backOf?'on':''}">反</button></span>`:''}<button class="eh-rot" title="轉 90°">${sfIcon('rotate.right')}</button><button class="eh-more" title="顯示選項">⋯</button>`;
+  h.querySelector('.eh-rot').onclick=()=>{ rotateDoc(d.id); setTimeout(renderEditHead,50); };
   h.querySelector('.eh-back').onclick=()=>navTo('files');
   h.querySelectorAll('.eh-side button').forEach((b,i)=>b.onclick=()=>{ const id=i===0?(d.backOf||d.id):(d.frontOf||d.id); if(id!==S.docId) switchDoc(id); renderEditHead(); });
   h.querySelector('.eh-more').onclick=e=>{ e.stopPropagation(); popMenu(e.currentTarget,THUMB_SIZES.map(([k,l])=>({label:l,thumb:'',on:thumbSize()===k,k})),it=>{ try{ localStorage.setItem('fp.thumb',it.k); }catch(e){ globalThis.fpW&&fpW(e); } applyThumbSize(); renderLayerList(); }); };
@@ -6417,8 +6472,13 @@ requestAnimationFrame(loop);
 new ResizeObserver(()=>{ if(S){ fitCard(); fitScene(); } }).observe(stage);
 
 /* ---------- paper controls ---------- */
-$('#pColor').addEventListener('input', e=>{ S.paper.color=e.target.value; applyPaper(); save(); });
-$('#pTex').addEventListener('change', e=>{ const P=S.paper; P.texture=e.target.value; const t=paperInfo(P); if(e.target.value.startsWith('u:')){ const u=texSource(P); if(u&&u.color) P.color=u.color; P.strength=.45; P.grain=.3; P.gloss=.1; P.relief=1; applyPaper(); save(); return; } P.grain=t.grain; P.gloss=t.gloss; P.relief=1; if(t.color) P.color=t.color; if(t.strength!=null) P.strength=t.strength; if(t.gsm&&t.gsm.length){ const g=t.gsm.includes(300)?300:t.gsm[Math.min(t.gsm.length-1,Math.floor(t.gsm.length/2))]; P.thickMM=+(g/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); } applyPaper(); save(); }); // 紙樣：帶預設紙色與常用克重（有 300 就用 300）
+$('#pColor').addEventListener('input', e=>{ S.paper.color=e.target.value; S.paper.colorManual=true; applyPaper(); save(); }); /* r166 手動選過紙色 → 換紙質地時保留 */
+/* r166 換紙質地：帶出該紙的預設色（你手動選過紙色就保留）、預設紋理與常用克重 */
+function texDefaults(P){ const t=paperInfo(P); if(P.texture.startsWith('u:')){ const u=texSource(P); if(u&&u.color&&!P.colorManual) P.color=u.color; P.strength=.45; P.grain=.3; P.gloss=.1; P.relief=1; return; } P.grain=t.grain; P.gloss=t.gloss; P.relief=1; if(t.color&&!P.colorManual) P.color=t.color; if(t.strength!=null) P.strength=t.strength; if(t.gsm&&t.gsm.length){ const g=t.gsm.includes(300)?300:t.gsm[Math.min(t.gsm.length-1,Math.floor(t.gsm.length/2))]; P.thickMM=+(g/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); } }
+$('#pTex').addEventListener('change', e=>{ const P=S.paper; P.texture=e.target.value; texDefaults(P); applyPaper(); save(); });
+/* r166 紙張重設：紙質地不變，其餘回到預設（紙色回到這種紙的預設色） */
+function paperReset(){ const P=S.paper, d=defaultPaper(); ['strength','relief','grain','scale','az','blend','gloss','tilt','auto','thickMM','reliefK','backBlur','backK','backBlurManual','colorManual','color'].forEach(k=>P[k]=d[k]); texDefaults(P); clearMasks(); applyPaper(); renderFx(); save(); toast('紙張已重設'); }
+$('#pReset').addEventListener('click', e=>{ e.stopPropagation(); paperReset(); });
 $('#pBlend').addEventListener('change', e=>{ S.paper.blend=e.target.value; applyPaper(); save(); });
 [['#pStrength','strength'],['#pRelief','relief'],['#pAz','az'],['#pGrain','grain'],['#pScale','scale'],['#pGloss','gloss'],['#pTilt','tilt'],['#pRadius','radius']].forEach(([sel,p])=>{
   $(sel).addEventListener('input', e=>{ S.paper[p]=+e.target.value; applyPaper(); save(); });
@@ -6432,7 +6492,7 @@ $('#pThickMM').addEventListener('input', e=>{ const P=S.paper; P.thickMM=+e.targ
 $('#pReliefK').addEventListener('input', e=>{ S.paper.reliefK=+e.target.value; applyPaper(); renderFx(); save(); });
 $('#pBackBlur').addEventListener('input', e=>{ S.paper.backBlur=+e.target.value; S.paper.backBlurManual=true; clearMasks(); applyPaper(); renderFx(); save(); });
 $('#pBackK').addEventListener('input', e=>{ S.paper.backK=+e.target.value; clearMasks(); applyPaper(); renderFx(); save(); });
-PAPER_SWATCHES.forEach(([c,n])=>{ const b=document.createElement('button'); b.style.background=c; b.title=n; b.dataset.c=c; b.addEventListener('click',()=>{ S.paper.color=c; applyPaper(); save(); }); $('#pSwatches').appendChild(b); });
+PAPER_SWATCHES.forEach(([c,n])=>{ const b=document.createElement('button'); b.style.background=c; b.title=n; b.dataset.c=c; b.addEventListener('click',()=>{ S.paper.color=c; S.paper.colorManual=true; applyPaper(); save(); }); $('#pSwatches').appendChild(b); });
 
 /* ---------- (i) 說明：每個可調項目旁的小圓 i，點一下顯示詳細說明 ---------- */
 const HELP = {
@@ -6691,7 +6751,10 @@ document.addEventListener('click', async e=>{ const b=e.target.closest('[data-sw
   const nm='樣本卡 · '+b.textContent.replace(/\s*·\s*\d+\s*格\s*$/,''); const ex=(S.docs||[]).find(d=>d.name===nm||d.name===b.dataset.swatch); if(ex){ switchDoc(ex.id); } else { addDoc(t, nm); const d=activeDoc(); if(d){ d.use=false; d.mmW=+(S.vb[0]/96*25.4).toFixed(1); sceneChanged(true,true); } } /* 樣本卡預設不進場景 */ if(viewMode!=='single') setViewMode('single'); try{ navTo('edit'); }catch(x){ globalThis.fpW&&fpW(x); } /* r122：載入後直接進入編輯，右欄不再空白 */ toast('效果樣本卡：點任一格可複製該效果，切到你的檔案後在效果圖層按「貼上效果」'); }); // 每類一張，比一張 44 格省效能；已載入過就直接切換
 $('#file').addEventListener('change', e=>{ [...e.target.files].forEach((f,i)=>readFile(f,i>0||!!(S.docs&&S.docs.length))); e.target.value=''; });
 ['#fileAdd'].forEach(sel=>$(sel).addEventListener('change', e=>{ [...e.target.files].forEach(f=>readFile(f,true)); e.target.value=''; }));
-$('#btnCompare').addEventListener('click',()=>{ const C=S.scene; const n=Math.max(1,(S.docs||[]).filter(d=>d.use!==false && !d.backOf).length+(S.docs||[]).filter(d=>d.frontOf).length); C.layout='grid'; C.gridFill=false; C.gridOff=0; C.cols=n; C.rows=1; C.mix='cycle'; C.includeCurrent=true; C.size=Math.min(60, Math.floor(90/n)); sceneChanged(true); if(viewMode!=='scene') setViewMode('scene'); });
+function compareRow(){ const C=S.scene; const n=Math.max(1,(S.docs||[]).filter(d=>d.use!==false && !d.backOf).length+(S.docs||[]).filter(d=>d.frontOf).length); C.layout='grid'; C.gridFill=false; C.gridOff=0; C.cols=n; C.rows=1; C.mix='plan'; C.order='cycle'; C.planFit=true; C.planRow=true; C._planCols=n; C.docN={}; (S.docs||[]).forEach(d=>{ if(!d.backOf&&d.use!==false&&d.frontOf) C.docN[d.id]=2; }); C.includeCurrent=true; C.size=Math.min(60, Math.floor(90/n)); C.multiInit=true; C.yaw=0; /* 一字排開時鏡頭擺正，整列水平 */ }
+$('#btnCompare').addEventListener('click',()=>{ compareRow(); sceneChanged(true); if(viewMode!=='scene') setViewMode('scene'); });
+/* r166 第一次帶著多個檔案進攝影棚：預設每個檔案一張、橫向一字排開（之後你改過就不再自動套用） */
+function multiAutoRow(){ const C=S&&S.scene; if(!C||C.multiInit) return false; const n=(S.docs||[]).filter(d=>d.use!==false && !d.backOf).length; if(n<2) return false; if((C.mix||'current')!=='current'){ C.multiInit=true; return false; } compareRow(); return true; }
 /* ===== r135 匯入 Illustrator .ai（PDF 相容）／PDF：以 PDF.js 讀取，每個 Illustrator 圖層（PDF 選用內容群組 OCG）各轉成一個具名 <g>，
    保留原始圖層名稱與上下順序、向量路徑、位置與尺寸；隱藏的圖層保留但不印。不含 PDF 相容資料的舊版 .ai 會提示改存。 ===== */
 let pdfjsP=null;
@@ -7311,7 +7374,8 @@ function renderVariantList(){
   if(!(S.variants||[]).length) host.innerHTML='<p class="note">還沒有版本。調好一組效果（例如燙金版）後按「＋ 存成版本」，再調另一組存第二個版本，版面就會混搭排列。</p>';
 }
 $('#btnAddVariant').addEventListener('click',()=>{ S.variants=S.variants||[]; const n=S.variants.length+1; S.variants.push(snapshotVariant(`版本 ${String.fromCharCode(64+n)}`)); if(S.scene.mix==='current') S.scene.mix='cycle'; sceneChanged(true,true); toast('已存成版本'); });
-$('#sMix').addEventListener('change',e=>{ S.scene.mix=e.target.value; sceneChanged(true); });
+$('#sMix').addEventListener('change',e=>{ S.scene.mix=e.target.value; sceneChanged(true,true); renderDocList(); });
+$('#sOrder').addEventListener('change',e=>{ S.scene.order=e.target.value; sceneChanged(true,true); });
 $('#sIncCur').addEventListener('change',e=>{ S.scene.includeCurrent=e.target.checked; sceneChanged(true); });
 $('#sFlip').addEventListener('input',e=>{ S.scene.flipRatio=+e.target.value; sceneChanged(true); });
 
@@ -7362,7 +7426,25 @@ function pathParams(){ const C=S.scene, toss=C.layout==='toss', v=(k,d)=>C[k]??d
 function tossParams(){ const C=S.scene, cl=(v,a,b)=>Math.max(a,Math.min(b,+v)); return {max:cl(C.tossMax??9,0,40), land:cl(C.tossLand??30,0,100), flip:cl(C.tossFlip??70,0,180)}; }
 /* r162：鋪磚併入格狀（錯開 0％＝整齊、50％＝磚牆）；舊檔的 brick 讀入時轉成格狀並沿用原本的錯開值 */
 function normLayout(C){ if(C&&C.layout==='brick'){ C.layout='grid'; C.gridOff=C.brickOff??50; } return C; }
-function layoutSlots(){ normLayout(S.scene);
+/* r167 每檔張數：每個檔案放幾張（0＝不用）、順序（輪流／成組／全隨機）；總數跟著張數時，鋪法的張數自動等於各檔張數相加 */
+function planN(d){ const C=S.scene; if(!d||d.backOf||d.use===false) return 0; const k=C.docN&&C.docN[d.id]; return k==null?1:Math.max(0,k|0); }
+function planSetN(d,k){ const C=S.scene; k=Math.max(0,Math.min(99,Math.round(+k||0))); C.docN=C.docN||{}; C.docN[d.id]=k; d.use=k>0; if(!(S.docs||[]).some(x=>planN(x)>0)){ C.docN[d.id]=1; d.use=true; } }
+function planTotal(){ return Math.max(1,(S.docs||[]).reduce((a,d)=>a+planN(d),0)); }
+function planFitOn(){ const C=S.scene; return C.mix==='plan'&&C.planFit!==false; }
+function planFitCounts(C){ if(!planFitOn()) return; const T=planTotal();
+  if(C.layout==='grid'){ C.gridFill=false; if(C.planRow&&C.cols===C._planCols){ if(C.cols!==T) C.size=Math.min(60,Math.floor(90/T)); C.cols=T; C._planCols=T; } else C.planRow=false; /* 一字排開：張數變了仍維持一列，自己改過欄數就照欄數 */
+    C.cols=Math.max(1,Math.min(T,C.cols|0||T)); C.rows=Math.max(1,Math.ceil(T/C.cols)); }
+  else if(C.layout==='random') C.rn=T; else if(C.layout==='fan'||C.layout==='cascade'||C.layout==='toss') C.n=T; }
+function planSeq(pool,n){ const C=S.scene, by=new Map(); pool.forEach((pe,pi)=>{ if(!by.has(pe.doc)) by.set(pe.doc,[]); const u=by.get(pe.doc); u.push({pi,side:'front'}); if(pe.back) u.push({pi,side:'back'}); });
+  const rnd=mulberry(C.seed*389+3), ord=C.order||'cycle', flip=(C.flipRatio??50)/100, out=[];
+  const docs=(S.docs||[]).filter(d=>by.has(d.id)).map(d=>({u:by.get(d.id),k:planN(d)})).filter(x=>x.k>0);
+  if(!docs.length) return pool.map((pe,pi)=>({pi,side:'front'}));
+  if(ord==='group') docs.forEach(x=>{ for(let j=0;j<x.k;j++) out.push(x.u[j%x.u.length]); });
+  else { /* 輪流：加權平均分散（多張的檔案均勻插在其他檔案之間） */ const tot=docs.reduce((a,x)=>a+x.k,0), cw=docs.map(()=>0), used=docs.map(()=>0);
+    for(let s=0;s<tot;s++){ let b=0; docs.forEach((x,di)=>{ cw[di]+=x.k; if(cw[di]>cw[b]) b=di; }); cw[b]-=tot; const x=docs[b]; out.push(x.u[used[b]++%x.u.length]); } }
+  if(ord==='random'){ for(let i=out.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [out[i],out[j]]=[out[j],out[i]]; } return out.map(u=>pool[u.pi].back?{pi:u.pi,side:rnd()<flip?'back':'front'}:u); }
+  return out; }
+function layoutSlots(){ normLayout(S.scene); planFitCounts(S.scene);
   const C=S.scene, [vw,vh]=S.vb, ar=sceneRef().ar, W=C.W, H=C.H;
   const cw=W*C.size/100, ch=cw/ar, out=[];
   const rnd=mulberry(C.seed*7919+11);
@@ -7428,6 +7510,7 @@ function layoutSlots(){ normLayout(S.scene);
   // 自然微傾：每張再加一點隨機的 3 軸旋轉，看起來不那麼機械（跟種子走）
   { const xr=mulberry(C.seed*131+7), ru=a=>(xr()*2-1)*Math.abs(a||0); out.forEach(sl=>{ sl.rxE=(sl.rx||0)+(C.tossRX||0); sl.ryE=(sl.ry||0)+(C.tossRY||0); /* 明確指定的 X/Z 旋轉（統一＋逐張遞增），放在地上時完整保留 */ sl.rx=(sl.rx||0)+(C.tossRX||0)+ru(C.tossRXR); sl.ry=(sl.ry||0)+(C.tossRY||0)+ru(C.tossRYR); sl.r=(sl.r||0)+(C.tossRZ||0)+ru(C.tossRZR); }); } /* 所有擺法：XYZ 統一＋隨機 */
   out.forEach(sl=>{ sl.rz=sl.r; sl._m=null; });
+  if(planFitOn()&&S.scene.layout==='grid'){ const T=planTotal(); if(out.length>T) out.length=T; }
   return out;
 }
 /* 線框用的內容輪廓：每份文件一個 <symbol>（把 SVG 複製一份，樣式全部改成細線），卡片以 <use> 引用 */
@@ -7459,7 +7542,9 @@ function renderScene(){
   // 正反面：有背面的池項目展開成「正、反」兩個單位；依序／逐列／逐欄輪流時正反交替，其餘依「翻面比例」隨機翻
   const units=[]; pool.forEach((pe,pi)=>{ units.push({pi,side:'front'}); if(pe.back) units.push({pi,side:'back'}); });
   const n=pool.length, nu=units.length, flip=(C.flipRatio??50)/100, cl=(v,m)=>Math.max(0,Math.min(m-1,v));
+  const seq=C.mix==='plan'?planSeq(pool):null;
   const pickUnit=(sl,i)=>{
+    if(seq) return seq[i%seq.length];
     const byUnit=k=>units[((k%nu)+nu)%nu]; const bySide=pi=>({pi, side:(pool[pi].back && rnd()<flip)?'back':'front'});
     if(nu===1) return units[0];
     switch(C.mix){ case 'random': return bySide(Math.floor(rnd()*n)); case 'rows': return byUnit(sl.row??i); case 'cols': return byUnit(sl.col??i);
@@ -7597,6 +7682,7 @@ function fitScene(){
   $('#scene').style.transform=`scale(${k})`; Object.assign($('#scenebox').style,{width:(C.W*k)+'px',height:(C.H*k)+'px'});
 }
 function setViewMode(v){
+  if(v==='scene'){ try{ if(multiAutoRow()){ sceneDirty=true; setTimeout(()=>{ try{ sceneChanged(true,true); }catch(e){ globalThis.fpW&&fpW(e); } },0); } }catch(e){ globalThis.fpW&&fpW(e); } }
   viewMode=v; document.body.dataset.mode=v; $('#modeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   showTab(v, tabSel[v]||(v==='scene'?'layout':'paper'));
   $('#cardwrap').style.display = v==='scene'?'none':''; $('#scenewrap').hidden = v!=='scene';
@@ -7647,7 +7733,7 @@ function syncSceneValues(){
   $('#sFocusPick').classList.toggle('primary',!!focusPick);
   setRange('#sCols',C.cols,v=>v); setRange('#sRows',C.rows,v=>v); setRange('#sN',C.n,v=>v+' 張'); setRange('#sJitter',C.jitter??50,v=>v+'%'); setRange('#sSize',C.size,v=>v+'%'); setRange('#sGap',C.gap,v=>v+'px'); setRange('#sRot',C.rot,v=>v+'°'); setRange('#sRot2',C.rot2||0,v=>v+'°'); setRange('#sBleed',C.bleed,v=>v+'%');
   setRange('#sPitch',C.pitch,v=>v+'°'); setRange('#sYaw',C.yaw,v=>v+'°'); setRange('#sFov',C.fov,v=>Math.round(v/C.W*36)+'mm'); setRange('#sZoom',C.zoom,v=>(+v).toFixed(2)+'×'); setRange('#sShift',C.shift,v=>v+'%'); setRange('#sRoll',C.roll||0,v=>v+'°');
-  $('#sMix').value=C.mix||'current'; $('#sIncCur').checked=C.includeCurrent!==false; setRange('#sFlip',C.flipRatio??50,v=>v+'%'); document.querySelectorAll('[data-scene-pane] [data-link]').forEach(r=>{ r.style.display=(S.docs||[]).some(d=>d.backOf)?'':'none'; });
+  $('#sMix').value=C.mix||'current'; $('#sOrder').value=C.order||'cycle'; document.querySelectorAll('[data-plan]').forEach(r=>r.style.display=C.mix==='plan'?'':'none'); $('#sIncCur').checked=C.includeCurrent!==false; setRange('#sFlip',C.flipRatio??50,v=>v+'%'); document.querySelectorAll('[data-scene-pane] [data-link]').forEach(r=>{ r.style.display=(S.docs||[]).some(d=>d.backOf)?'':'none'; });
   $('#sBg').value=C.bg; $('#sBgHex').textContent=C.bg; setRange('#sGlow',C.glow,PCT); setRange('#sLx',C.lx ?? .3,v=>Math.round(v*100)+'%'); setRange('#sDist',C.lz??.6,v=>(+v).toFixed(2)+'×W'); setRange('#sLsize',C.lsize??1,v=>(+v).toFixed(2)+'×'); setRange('#sInt',C.intensity??1,v=>Math.round(v*100)+'%'); setRange('#sSpot',C.spot??.35,PCT); setRange('#sSoft',C.soft??.6,PCT); setRange('#sKelvin',C.kelvin??5500,v=>v+'K');
   $('#sUseLC').checked=!!C.useLightColor; $('#sLC').value=C.lightColor||'#ffe9c8'; $('#sLCHex').textContent=C.lightColor||'#ffe9c8';
   setRange('#sElev',C.elev??8,v=>v+'px'); setRange('#sThick',C.thick??2,v=>(+v).toFixed(1)+'px'); setRange('#sContact',C.contact??.5,PCT); setRange('#sLy',C.ly ?? .25,v=>Math.round(v*100)+'%'); setRange('#sTx',C.ax ?? .5,v=>Math.round(v*100)+'%'); setRange('#sTy',C.ay ?? .5,v=>Math.round(v*100)+'%'); setRange('#sVig',C.vig,PCT); setRange('#sShadow',C.shadow,PCT);
@@ -7727,7 +7813,7 @@ function resetCamera(){ const d=defaultScene(); CAM_KEYS.forEach(k=>{ S.scene[k]
 $('#sCamReset').addEventListener('click', resetCamera);
 document.addEventListener('keydown',e=>{ const t=e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return; if(e.key==='0' && !e.metaKey && !e.ctrlKey && !e.altKey && viewMode==='scene'){ e.preventDefault(); resetCamera(); } });
 $('#sLayoutReset').addEventListener('click',()=>{ const d=defaultScene(); LAYOUT_KEYS.forEach(k=>{ if(k!=='layout' && k!=='seed') S.scene[k]=d[k]; }); sceneChanged(true); toast('排列數值已重設（鋪法不變）'); }); // 只重設數值，不換鋪法
-[['#sCols','cols'],['#sRows','rows'],['#sN','n'],['#sRN','rn'],['#sFanD','fanD'],['#sFanA0','fanA0'],['#sFanA1','fanA1'],['#sFanCx','fanCx'],['#sFanCy','fanCy'],['#sFanRx','fanRx'],['#sFanRy','fanRy'],['#sBrickOff','gridOff'],['#sTossSpread','tossSpread'],['#sTossX','tossX'],['#sRotX','tossRX'],['#sRotXR','tossRXR'],['#sRotY','tossRY'],['#sRotYR','tossRYR'],['#sRotZ','tossRZ'],['#sRotZR','tossRZR'],['#sTossAir','tossAir'],['#sTossH','tossH'],['#sRandRx','randRx'],['#sRandRy','randRy'],['#sTilt3','tilt3'],['#sJitter','jitter'],['#sSize','size'],['#sGap','gap'],['#sRot','rot'],['#sRot2','rot2'],['#sBleed','bleed']].forEach(([sel,p])=>$(sel).addEventListener('input',e=>{ S.scene[p]=+e.target.value; if(/^fan(D|Cx|Cy|A0|A1)$/.test(p)) ['fanOX','fanOZ','fanRA','fanRB'].forEach(k=>delete S.scene[k]); /* 舊滑桿改扇形：回到舊換算 */ sceneChanged(true); }));
+[['#sCols','cols'],['#sRows','rows'],['#sN','n'],['#sRN','rn'],['#sFanD','fanD'],['#sFanA0','fanA0'],['#sFanA1','fanA1'],['#sFanCx','fanCx'],['#sFanCy','fanCy'],['#sFanRx','fanRx'],['#sFanRy','fanRy'],['#sBrickOff','gridOff'],['#sTossSpread','tossSpread'],['#sTossX','tossX'],['#sRotX','tossRX'],['#sRotXR','tossRXR'],['#sRotY','tossRY'],['#sRotYR','tossRYR'],['#sRotZ','tossRZ'],['#sRotZR','tossRZR'],['#sTossAir','tossAir'],['#sTossH','tossH'],['#sRandRx','randRx'],['#sRandRy','randRy'],['#sTilt3','tilt3'],['#sJitter','jitter'],['#sSize','size'],['#sGap','gap'],['#sRot','rot'],['#sRot2','rot2'],['#sBleed','bleed']].forEach(([sel,p])=>$(sel).addEventListener('input',e=>{ if(['n','rn','rows'].includes(p)&&planFitOn()) S.scene.planFit=false; S.scene[p]=+e.target.value; if(/^fan(D|Cx|Cy|A0|A1)$/.test(p)) ['fanOX','fanOZ','fanRA','fanRB'].forEach(k=>delete S.scene[k]); /* 舊滑桿改扇形：回到舊換算 */ sceneChanged(true); }));
 [['#sPitch','pitch'],['#sYaw','yaw'],['#sFov','fov'],['#sZoom','zoom'],['#sShift','shift'],['#sShiftX','shiftX'],['#sAperture','aperture'],['#sEV','ev'],['#sBgScale','bgScale'],['#sBgTex','bgTex'],['#sBgGloss','bgGloss'],['#sBgImgScale','bgImgScale'],['#sBgImgX','bgImgX'],['#sBgImgY','bgImgY'],['#sBgImgRot','bgImgRot'],['#sRoll','roll'],['#sLx','lx'],['#sLy','ly'],['#sTx','ax'],['#sTy','ay'],['#sDist','lz'],['#sLsize','lsize'],['#sInt','intensity'],['#sSpot','spot'],['#sSoft','soft'],['#sKelvin','kelvin'],['#sGlow','glow'],['#sVig','vig'],['#sShadow','shadow']].forEach(([sel,p])=>$(sel).addEventListener('input',e=>{ S.scene[p]=+e.target.value; if(p==='kelvin') S.scene.useLightColor=false; sceneChanged(false); }));
 $('#sUseLC').addEventListener('change',e=>{ S.scene.useLightColor=e.target.checked; sceneChanged(false); });
 $('#sLC').addEventListener('input',e=>{ S.scene.lightColor=e.target.value; S.scene.useLightColor=true; sceneChanged(false); });
