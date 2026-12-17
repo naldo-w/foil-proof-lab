@@ -5412,8 +5412,8 @@ function stBuildSet(){ const st=ST3, T=st.THREE; if(st.bg){ st.scene.remove(st.b
   const add=geo=>{ const x=new T.Mesh(geo,m); x.receiveShadow=true; g.add(x); return x; };
   if(ST3P.set==='floor'){ add(new T.PlaneGeometry(8,8)).rotation.x=-Math.PI/2; }
   else if(ST3P.set==='corner'){ add(new T.PlaneGeometry(8,8)).rotation.x=-Math.PI/2; const w=add(new T.PlaneGeometry(8,3)); w.position.set(0,1.5,Math.min(-.3,(st.cardMinZ??0)-.15)); }
-  else { const ext=Math.max(.3,(st.cardR||.3)), r=Math.max(.35,ext*.6), back=Math.min(-.6,(st.cardMinZ??0)-.25-r*.3), prof=[[4,0]]; for(let i=0;i<=20;i++){ const a=i/20*Math.PI/2; prof.push([back+r-Math.sin(a)*r, r-Math.cos(a)*r]); } prof.push([back,3]);
-    const geo=new T.PlaneGeometry(8,1,1,prof.length-1), p=geo.attributes.position; for(let j=0;j<prof.length;j++) for(let i=0;i<2;i++) p.setXYZ(j*2+i,(i?1:-1)*4,prof[j][1],prof[j][0]); geo.computeVertexNormals(); add(geo); }
+  else { const ext=Math.max(.3,(st.cardR||.3)), r=Math.max(.35,ext*.6), back=Math.min(-.6,(st.cardMinZ??0)-.25-r*.3), prof=[[12,0]]; for(let i=0;i<=20;i++){ const a=i/20*Math.PI/2; prof.push([back+r-Math.sin(a)*r, r-Math.cos(a)*r]); } prof.push([back,12]); /* 牆做高、地面做長：直式短片視角變大時也看不到邊 */
+    const geo=new T.PlaneGeometry(24,1,1,prof.length-1), p=geo.attributes.position; for(let j=0;j<prof.length;j++) for(let i=0;i<2;i++) p.setXYZ(j*2+i,(i?1:-1)*12,prof[j][1],prof[j][0]); geo.computeVertexNormals(); add(geo); }
   st.scene.add(g); st.bg=g; }
 function stCardFrame(){ const st=ST3, T=st.THREE, c=st.cards[0]; const q=c.quaternion; return {c:c.position.clone(), n:new T.Vector3(0,1,0).applyQuaternion(q), up:new T.Vector3(0,0,-1).applyQuaternion(q), rt:new T.Vector3(1,0,0).applyQuaternion(q)}; }
 function stApplyPose(){ stPlaceCards(); stCamFromScene(); return; const st=ST3, c=st.cards[0]; if(!c) return; const h=c.userData.dim.h, t=c.userData.dim.t; c.rotation.set(0,0,0);
@@ -5491,25 +5491,54 @@ function stSweep(on){ const st=ST3; if(!st||!st.lamp) return; if(on===undefined)
   if(st._sweep) return; st._sweep=stSweepInit(+(S.scene.sweepSec||4)); st._sweep.t0=performance.now(); st.key.width=st._sweep.kw; st.key.height=st._sweep.kh; btn&&btn.classList.add('on');
   (function tick(){ const sw=st._sweep; if(!sw) return; if(!st.on&&!st._rec){ stSweep(false); return; } if(!st._rec) st.lamp.position.copy(stSweepPos(sw,(performance.now()-sw.t0)/1000)); requestAnimationFrame(tick); })(); }
 window.stSweep=stSweep;
+/* 掃光短片：逐格算好再編碼（WebCodecs H.264 + 自己寫的一般 MP4 封裝，moov 在前），每格時間固定 30fps，iPhone／QuickTime 都能播；電腦再慢也不會掉格 */
+const SWEEP_SIZES=[['cam','跟相機'],['story','限動 9:16'],['sq','方形 1:1'],['ig','直式 4:5'],['wide','橫幅 16:9']], SWEEP_WH={story:[1080,1920],sq:[1080,1080],ig:[1080,1350],wide:[1920,1080]};
+function sweepWH(){ const C=S.scene, z=SWEEP_WH[C.sweepSize]; if(z) return z; const [cw,ch]=camWH(), k=Math.min(1,1920/Math.max(cw,ch)); return [Math.round(cw*k/2)*2,Math.round(ch*k/2)*2]; }
+function mp4Mux(W,H,fps,desc,chunks){ /* chunks: [{data:Uint8Array,key,pts}]（解碼順序） */
+  const u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255], u16=n=>[n>>8&255,n&255], str=t=>[...t].map(c=>c.charCodeAt(0));
+  const box=(t,...p)=>{ const b=p.flat(Infinity); return [...u32(b.length+8),...str(t),...b]; }, full=(t,v,f,...p)=>box(t,v,(f>>16)&255,(f>>8)&255,f&255,...p);
+  const TS=fps*1000, D=1000, n=chunks.length, dur=n*D, M=[0x10000,0,0,0,0x10000,0,0,0,0x40000000].flatMap(u32);
+  const pts=chunks.map(c=>Math.round(c.pts*TS/1e6)), sorted=[...pts].sort((x,y)=>x-y), cts=pts.map((p,i)=>p-sorted[i]), needC=cts.some(x=>x);
+  const stbl=off=>box('stbl', full('stsd',0,0,u32(1), box('avc1',[0,0,0,0,0,0],u16(1),new Array(16).fill(0),u16(W),u16(H),u32(0x480000),u32(0x480000),u32(0),u16(1),new Array(32).fill(0),u16(24),u16(0xffff), box('avcC',[...desc]))),
+    full('stts',0,0,u32(1),u32(n),u32(D)), full('stss',0,0,u32(chunks.filter(c=>c.key).length),chunks.map((c,i)=>c.key?u32(i+1):[])),
+    needC?full('ctts',1,0,u32(n),cts.map(x=>[u32(1),u32(x>>>0)])):[], full('stsc',0,0,u32(1),u32(1),u32(n),u32(1)), full('stsz',0,0,u32(0),u32(n),chunks.map(c=>u32(c.data.length))), full('stco',0,0,u32(1),u32(off)));
+  const moov=off=>box('moov', full('mvhd',0,0,u32(0),u32(0),u32(1000),u32(Math.round(dur/TS*1000)),u32(0x10000),u16(0x100),new Array(10).fill(0),M,new Array(24).fill(0),u32(2)),
+    box('trak', full('tkhd',0,3,u32(0),u32(0),u32(1),u32(0),u32(Math.round(dur/TS*1000)),new Array(8).fill(0),u16(0),u16(0),u16(0),u16(0),M,u32(W<<16),u32(H<<16)),
+      box('mdia', full('mdhd',0,0,u32(0),u32(0),u32(TS),u32(dur),u16(0x55c4),u16(0)), full('hdlr',0,0,u32(0),str('vide'),new Array(12).fill(0),str('VideoHandler'),0),
+        box('minf', full('vmhd',0,1,new Array(8).fill(0)), box('dinf', full('dref',0,0,u32(1), full('url ',0,1))), stbl(off)))));
+  const ftyp=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41')), len=moov(0).length, mdatLen=chunks.reduce((s,c)=>s+c.data.length,0)+8;
+  return new Blob([new Uint8Array(ftyp),new Uint8Array(moov(ftyp.length+len+8)),new Uint8Array([...u32(mdatLen),...str('mdat')]),...chunks.map(c=>c.data)],{type:'video/mp4'}); }
+async function sweepEncoder(W,H,fps){ if(!window.VideoEncoder||!window.VideoFrame) return null;
+  for(const codec of ['avc1.640033','avc1.640028','avc1.4d0028','avc1.42e028']){ const cfg={codec,width:W,height:H,bitrate:Math.round(W*H*fps*.25),framerate:fps,avc:{format:'avc'}};
+    try{ if((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; }catch(e){ globalThis.fpW&&fpW(e); } } return null; }
 async function st3SweepRec(){ const st=ST3; if(!st||!st.on||st._rec||window.__expBusy) return; const cv0=st.R.domElement;
-  if(!window.MediaRecorder||!cv0.captureStream){ toast('這個瀏覽器不支援錄成短片'); return; }
-  const C=S.scene, sec=+(C.sweepSec||4), [cw,ch]=camWH(), k=Math.min(1,1920/Math.max(cw,ch)), W=Math.round(cw*k/2)*2, H=Math.round(ch*k/2)*2;
-  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'], mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const C=S.scene, sec=+(C.sweepSec||4), fps=30, [W,H]=sweepWH(), [cw,ch]=camWH(), cfg=await sweepEncoder(W,H,fps);
+  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'], mime=!cfg&&window.MediaRecorder&&cv0.captureStream?types.find(t=>MediaRecorder.isTypeSupported(t))||'':null;
+  if(!cfg&&mime===null){ toast('這個瀏覽器不支援錄成短片'); return; }
   const live=!!st._sweep; if(live) stSweep(false); const sw=stSweepInit(sec); st.key.width=sw.kw; st.key.height=sw.kh;
   st._rec=true; const was=st.on; st.on=false; window.__expBusy=true;
   const hide=[st.camHelper,st.camBody,st.grid,st.pathG,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[]),...xlAux()].filter(Boolean), keep=hide.map(o=>o.visible); hide.forEach(o=>o.visible=false);
   const aux=[]; [st.lamp,st.reflG].forEach(g=>g.traverse(o=>{ if(o!==g&&!o.isLight&&o.visible&&(o.type==='LineSegments'||o.type==='Line'||o.isMesh)){ aux.push(o); o.visible=false; } })); (st.key.children||[]).forEach(o=>o.traverse(q=>{ if(q.visible&&!q.isLight){ aux.push(q); q.visible=false; } }));
-  const ps=new st.THREE.Vector2(); st.R.getSize(ps); const pr=st.R.getPixelRatio(); st.R.setPixelRatio(1); st.R.setSize(W,H,false); st._fa=W/H; stCamFromScene();
+  /* 比例和相機不同時：相機框住的畫面完整留在短片裡，多出來的地方補背景 */
+  const fa=cw/ch, a2=W/H, f0=C.fov3d||35; st._ffov=a2<fa?2*Math.atan(Math.tan(f0*Math.PI/360)*fa/a2)*180/Math.PI:0;
+  const ps=new st.THREE.Vector2(); st.R.getSize(ps); const pr=st.R.getPixelRatio(); st.R.setPixelRatio(1); st.R.setSize(W,H,false); cv0.style.objectFit='contain'; st._fa=a2; stCamFromScene();
   const pill=document.createElement('div'); pill.id='st3RecPill'; pill.textContent='錄製掃光短片…'; st.host.appendChild(pill);
-  const chunks=[], stream=cv0.captureStream(0), trk=stream.getVideoTracks()[0], rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:12e6}); /* 每畫一格就送一格，避免畫面沒合成時漏格 */ rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
-  const draw=t=>{ st.lamp.position.copy(stSweepPos(sw,t)); if(S.scene.aim!==false) st.lamp.lookAt(st.target.position); glowRender(st,'G',st.R,st.scene,st.shot); try{ trk.requestFrame&&trk.requestFrame(); }catch(e){ globalThis.fpW&&fpW(e); } };
-  try{ draw(0); const done=new Promise(r=>rec.onstop=r); rec.start(200); const t0=performance.now();
-    await new Promise(r=>{ (function f(){ const t=(performance.now()-t0)/1000; if(t>=sec){ r(); return; } draw(t); pill.textContent=`錄製掃光短片 ${Math.ceil(sec-t)}`; requestAnimationFrame(f); })(); });
-    draw(sec); await new Promise(r=>setTimeout(r,120)); rec.stop(); await done;
-    const ext=/mp4/.test(rec.mimeType||mime)?'mp4':'webm'; const blob=new Blob(chunks,{type:(rec.mimeType||mime||'video/webm').split(';')[0]});
-    await saveBlob(blob,`${camFile(st3Cams()[C.camI])||'studio'}_掃光.${ext}`); toast(`掃光短片 ${sec} 秒（${W}×${H}）已匯出`);
+  const draw=t=>{ st.lamp.position.copy(stSweepPos(sw,t)); if(S.scene.aim!==false) st.lamp.lookAt(st.target.position); glowRender(st,'G',st.R,st.scene,st.shot); };
+  const tag=C.sweepSize&&SWEEP_WH[C.sweepSize]?`_${W>H?'16x9':W===H?'1x1':H/W>1.5?'9x16':'4x5'}`:'', base=`${camFile(st3Cams()[C.camI])||'studio'}_掃光${tag}`;
+  try{ let blob, ext='mp4';
+    if(cfg){ const out=[]; let desc=null, err=null; const enc=new VideoEncoder({output:(c,m)=>{ if(m&&m.decoderConfig&&m.decoderConfig.description){ const x=m.decoderConfig.description; desc=ArrayBuffer.isView(x)?new Uint8Array(x.buffer,x.byteOffset,x.byteLength).slice():new Uint8Array(x).slice(); } const d=new Uint8Array(c.byteLength); c.copyTo(d); out.push({data:d,key:c.type==='key',pts:c.timestamp}); },error:e=>{ err=e; }});
+      enc.configure(cfg); const N=Math.round(sec*fps);
+      for(let i=0;i<N;i++){ if(err) throw err; draw(i/fps); const fr=new VideoFrame(cv0,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps),alpha:'discard'}); enc.encode(fr,{keyFrame:i%fps===0}); fr.close();
+        pill.textContent=`錄製掃光短片 ${Math.round(i/N*100)}%`; while(enc.encodeQueueSize>4) await new Promise(r=>setTimeout(r,5)); if(i%3===2) await new Promise(r=>setTimeout(r,0)); }
+      await enc.flush(); enc.close(); if(err) throw err; if(!desc) throw new Error('no avcC'); blob=mp4Mux(W,H,fps,desc,out); }
+    else{ const chunks=[], stream=cv0.captureStream(0), trk=stream.getVideoTracks()[0], rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:12e6}); rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+      const dr=t=>{ draw(t); try{ trk.requestFrame&&trk.requestFrame(); }catch(e){ globalThis.fpW&&fpW(e); } };
+      dr(0); const done=new Promise(r=>rec.onstop=r); rec.start(200); const t0=performance.now();
+      await new Promise(r=>{ (function f(){ const t=(performance.now()-t0)/1000; if(t>=sec){ r(); return; } dr(t); pill.textContent=`錄製掃光短片 ${Math.ceil(sec-t)}`; requestAnimationFrame(f); })(); });
+      dr(sec); await new Promise(r=>setTimeout(r,120)); rec.stop(); await done; ext=/mp4/.test(rec.mimeType||mime)?'mp4':'webm'; blob=new Blob(chunks,{type:(rec.mimeType||mime||'video/webm').split(';')[0]}); }
+    await saveBlob(blob,`${base}.${ext}`); toast(`掃光短片 ${sec} 秒（${W}×${H}）已匯出`);
   }catch(e){ globalThis.fpW&&fpW(e); toast('錄製失敗'); }
-  finally{ pill.remove(); stSweepEnd(sw); delete st._fa; st.R.setPixelRatio(pr); st.R.setSize(ps.x,ps.y,false); cv0.style.width=ps.x+'px'; cv0.style.height=ps.y+'px'; hide.forEach((o,i)=>o.visible=keep[i]); aux.forEach(o=>o.visible=true); st.on=was; st._rec=false; window.__expBusy=false; stCamFromScene(); ST3._sig=''; if(live) stSweep(true); } }
+  finally{ pill.remove(); stSweepEnd(sw); delete st._fa; delete st._ffov; cv0.style.objectFit=''; st.R.setPixelRatio(pr); st.R.setSize(ps.x,ps.y,false); cv0.style.width=ps.x+'px'; cv0.style.height=ps.y+'px'; hide.forEach((o,i)=>o.visible=keep[i]); aux.forEach(o=>o.visible=true); st.on=was; st._rec=false; window.__expBusy=false; stCamFromScene(); ST3._sig=''; if(live) stSweep(true); } }
 window.st3SweepRec=st3SweepRec;
 /* 編輯視角取景：把卡片、鏡頭、主燈、反光板全部框進畫面（同 Blender 的 Home） */
 function st3Fog(){ const st=ST3, T=st.THREE, r=Math.max(.3,(st.ext||.3)); st.scene.fog=new T.Fog(0x1a1a1a,r*2.2,r*7); }
@@ -5560,7 +5589,7 @@ function st3View(v){ const st=ST3; ST3E.view=v; const shot=v==='shot'; st.cam=sh
   document.querySelectorAll('#st3view button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 /* 拍攝鏡頭：有手動擺過（cam3d）就用；否則依場景俯角／方位自動取景 */
 function stCamFromScene(){ const st=ST3, C=S.scene, D=Math.PI/180, V=st.THREE.Vector3, cam=st.shot||st.cam; let T=st.target.position;
-  { const [a,b]=camWH(); cam.aspect=st._fa||a/b; } cam.fov=C.fov3d||35; cam.updateProjectionMatrix();
+  { const [a,b]=camWH(); cam.aspect=st._fa||a/b; } cam.fov=st._ffov||C.fov3d||35; cam.updateProjectionMatrix();
   if(C.cam3d){ cam.position.fromArray(C.cam3d.p); if(C.cam3d.q) cam.quaternion.fromArray(C.cam3d.q); else cam.lookAt(new V().fromArray(C.cam3d.t)); } /* 有四元數＝保留 Z 軸滾轉（真正的三軸旋轉） */
   else { /* 自動取景：依俯角／方位決定方向，再依「卡片實際擺放範圍」算距離，讓所有卡片剛好落在畫面內（不再依畫布尺寸） */
     const pitch=ST3P.pose==='flat'?(C.pitch||0):Math.max(70,90-(C.pitch||0)), yaw=(C.yaw||0)*D, el=(90-pitch)*D;
@@ -5830,7 +5859,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
         {l:'',t:'btn',txt:on?`套用到這個場景勾選的相機（${on}）`:'套用到勾選的相機',dis:!on,s:()=>{ const k=+(D.globalScale||2); cams.forEach(c=>{ if(c.out!==false) c.scale=k; }); st3Inspector(); saveSoon(); toast(`「${sc.name}」${on} 台相機設為 ${k}×`); }}]}); });
     return [...groups,
       {h:'',f:[{l:'',t:'btn',txt:`匯出勾選的相機（${nOn}）`,dis:!nOn,s:()=>st3ExportCams()}]},
-      {h:'掃光短片',f:[{l:'長度',t:'sel',o:[['3','3 秒'],['4','4 秒'],['6','6 秒'],['8','8 秒']],g:()=>String(S.scene.sweepSec||4),s:v=>{ S.scene.sweepSec=+v; if(ST3._sweep){ stSweep(false); stSweep(true); } saveSoon(); }},{l:'',t:'btn',txt:'錄製目前相機',s:()=>st3SweepRec()}]}]; }
+      {h:'掃光短片',f:[{l:'長度',t:'sel',o:[['3','3 秒'],['4','4 秒'],['6','6 秒'],['8','8 秒']],g:()=>String(S.scene.sweepSec||4),s:v=>{ S.scene.sweepSec=+v; if(ST3._sweep){ stSweep(false); stSweep(true); } saveSoon(); }},{l:'尺寸',t:'sel',o:SWEEP_SIZES,g:()=>S.scene.sweepSize||'cam',s:v=>{ if(v==='cam') delete S.scene.sweepSize; else S.scene.sweepSize=v; saveSoon(); }},{l:'',t:'btn',txt:'錄製目前相機',s:()=>st3SweepRec()}]}]; }
   if(sel==='card'){ const c=(st.cards||[])[ST3E.cardI]; if(!c||!c.userData.bp) return [{h:'卡片',f:[{l:'',t:'btn',txt:'選取主體',s:()=>st3Select('cards')}]}];
     const cp=(i)=>({l:'XYZ'[i],u:'cm',live:1,g:()=>CM(c.position.getComponent(i)),s:v=>{ c.position.setComponent(i,FROM_CM(v)); st3CardOffSave(c); }});
     const cr=(i)=>({l:'XYZ'[i],u:'°',live:1,g:()=>DEG([c.rotation.x,c.rotation.y,c.rotation.z][i]),s:v=>{ c.rotation[['x','y','z'][i]]=RAD(v); st3CardOffSave(c); }});
@@ -5884,7 +5913,7 @@ function camFname(c,used){ const b=`${camFile(c)}-${camK(c)}x`; let f=b+'.png', 
 function camWH(c){ const C=S.scene; c=c||st3Cams()[C.camI]; return [(c&&c.W)||C.W,(c&&c.H)||C.H]; }
 function st3ExpBtn(){ const b=$('#btnExport'); if(b&&viewMode==='scene'&&window.ST3&&ST3.on){ const [w,h]=camWH(); b.textContent=`匯出 ${w}×${h}`; } }
 function st3FitShot(){ const st=ST3; if(!st||!st.shot||!st.host) return; const C=S.scene, [fw,fh]=camWH(), fa=fw/fh, f0=C.fov3d||35; let m=$('#st3frame');
-  if(ST3E.view!=='shot'||st._fa){ st.shot.aspect=st._fa||fa; st.shot.fov=f0; st.shot.updateProjectionMatrix(); if(m&&!st._fa) m.hidden=true; return; }
+  if(ST3E.view!=='shot'||st._fa){ st.shot.aspect=st._fa||fa; st.shot.fov=st._ffov||f0; st.shot.updateProjectionMatrix(); if(m&&!st._fa) m.hidden=true; return; }
   const w=st.host.clientWidth, h=st.host.clientHeight; if(!w||!h) return; const ha=w/h, hh=(ha>=fa?h:w/fa)*.9, ww=hh*fa; /* 鏡頭視角：畫面外框置中，外面壓暗（同 Blender 的 passepartout） */
   st.shot.aspect=ha; st.shot.fov=2*Math.atan(Math.tan(f0*Math.PI/360)*h/hh)*180/Math.PI; st.shot.updateProjectionMatrix();
   if(!m){ m=document.createElement('div'); m.id='st3frame'; st.host.appendChild(m); } m.hidden=false; Object.assign(m.style,{left:(w-ww)/2+'px',top:(h-hh)/2+'px',width:ww+'px',height:hh+'px'}); }
