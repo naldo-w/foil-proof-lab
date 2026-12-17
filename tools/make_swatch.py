@@ -138,3 +138,57 @@ def make_riso(fname='swatch-riso.svg'):
 bundle['swatch-riso.svg']=make_riso()
 (OUT/'swatches.json').write_text(json.dumps(bundle, ensure_ascii=False))
 print('→',OUT/'swatches.json (+riso)')
+
+# 刮刮膜與加工：上＝三種顏色的刮刮膜（膜下印著獎項字，攝影棚試刮看得到）；中＝軋形（1pt 封閉路徑挖孔）；下＝騎縫線（1pt 線條，切 3 留 1）與存根
+def make_process(fname='swatch-process.svg'):
+    paper='#f4f2ec'; ink='#1c1c1c'; mute='#6d6a64'; knife='#ff5511'; PT=1.333  # 1pt = 1.333px
+    top=PAD+LOGO_H+GAP; IW=W-PAD*2
+    fw=(IW-2*CGAP)/3; fh=64; fy=top+22
+    hy=fy+fh+24+16+36+GAP          # 軋形段落起點
+    sy=hy+22                        # 軋形圖形
+    py=sy+64+24+16+36+GAP           # 騎縫線 y
+    H=int(py+20+16+48+PAD)
+    out=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
+         f'  <g id="刀模"><rect x="0" y="0" width="{W}" height="{H}" rx="{RADIUS}" fill="none" stroke="{knife}" stroke-width="1"/></g>',
+         f'  <g id="紙_銅版紙 {paper} 0.35mm"><rect x="0" y="0" width="{W}" height="{H}" rx="{RADIUS}" fill="{paper}"/></g>']
+    hidden=[]; films=[]; txt=[]
+    def T(x,y,s,fs=12,fill=ink,anchor='start',w=400):
+        txt.append(f'    <text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-family="{FONT}" font-size="{fs}" font-weight="{w}" fill="{fill}">{esc(s)}</text>')
+    # 1 刮刮膜
+    T(PAD,fy-10,'刮刮膜',12,ink,w=600)
+    for i,(nm,prize) in enumerate([('銀','頭獎'),('金','NT$100'),('黑','再來一張')]):
+        x=PAD+i*(fw+CGAP)
+        hidden.append(f'    <text x="{x+fw/2:.1f}" y="{fy+fh/2+7:.1f}" text-anchor="middle" font-family="{FONT}" font-size="20" font-weight="700" fill="{ink}">{esc(prize)}</text>')
+        films.append(f'  <g id="刮刮膜_{nm}"><rect x="{x:.1f}" y="{fy}" width="{fw:.1f}" height="{fh}" rx="10" fill="#9a9a9a"/></g>')
+        T(x+fw/2,fy+fh+18,f'刮刮膜_{nm}',11,mute,'middle')
+    T(PAD,fy+fh+48,'圖層命名「刮刮膜_顏色」：銀／金／黑或 #色碼；色塊＝刮開範圍。',10,mute)
+    T(PAD,fy+fh+64,'攝影棚雙擊卡片 → 試刮；每張卡的刮痕分開記錄。',10,mute)
+    # 2 軋形
+    T(PAD,hy,'軋形',12,ink,w=600)
+    cut=[f'    <circle cx="{PAD+32}" cy="{sy+32}" r="28"/>',
+         f'    <rect x="{PAD+92}" y="{sy+8}" width="120" height="48" rx="24"/>',
+         f'    <path d="M{PAD+268} {sy+4} L{PAD+296} {sy+60} L{PAD+240} {sy+60} Z"/>',
+         f'    <rect x="{PAD+320}" y="{sy+8}" width="48" height="48" rx="4"/>']
+    out.append(f'  <g id="軋形" fill="none" stroke="{knife}" stroke-width="{PT}">'); out+=cut; out.append('  </g>')
+    T(PAD,sy+64+24,'1pt 封閉路徑，圖層命名「軋形」＝挖空成孔。',10,mute)
+    T(PAD,sy+64+40,'線條本身不印，只在 3D 卡片上切開。',10,mute)
+    # 3 騎縫線
+    T(PAD,py-14,'騎縫線',12,ink,w=600)
+    out.append(f'  <g id="騎縫線_3-1"><line x1="0" y1="{py}" x2="{W}" y2="{py}" stroke="{knife}" stroke-width="{PT}"/></g>')
+    T(PAD,py+22,'1pt 線條，命名「騎縫線_切-留」（mm）：3-1＝切 3 留 1。',10,mute)
+    T(PAD,py+22+28,'存根 No.0001',12,ink)
+    T(W-PAD,py+22+28,'沿線撕下',10,mute,'end')
+    logo=''
+    if logo_inner:
+        inner,vx,vy,vw,vh=logo_inner; k=LOGO_H/vh
+        logo=f'    <g id="logo" transform="translate({PAD} {PAD}) scale({k:.5f}) translate({-vx} {-vy})">{inner}</g>'
+    out.insert(3,'  <g id="印刷_黑墨 獎項">'); out.insert(4,'\n'.join(hidden)); out.insert(5,'  </g>')
+    out+=films
+    out.append('  <g id="印刷_黑墨 說明">'); out.append(logo); out+=txt
+    out.append(f'    <text x="{W-PAD}" y="{PAD+LOGO_H/2+TITLE*0.36:.1f}" text-anchor="end" font-family="{FONT}" font-size="{TITLE}" font-weight="600" fill="{ink}">刮刮膜與加工</text>')
+    out.append('  </g>'); out.append('</svg>')
+    s='\n'.join(out)+'\n'; (OUT/fname).write_text(s); print('→',OUT/fname,f'{W}×{H}px'); return s
+
+bundle['swatch-process.svg']=make_process()
+(OUT/'swatches.json').write_text(json.dumps(bundle, ensure_ascii=False))
+print('→',OUT/'swatches.json (+process)')
