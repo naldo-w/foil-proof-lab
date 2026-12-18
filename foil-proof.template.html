@@ -4943,6 +4943,7 @@ async function studioMaps(docId){
       put(cvx,tinted(f.img,'#fff')); put(clx,tinted(f.img,f.tint)); put(mtx,tinted(f.img,`rgb(${mv},${mv},${mv})`)); th=Math.max(th,f.th); }
     if(cut){ cvx.globalCompositeOperation='multiply'; cvx.drawImage(cut,0,0,FW,FH); cvx.globalCompositeOperation='source-over'; } /* 膜不蓋在挖空處 */
     film={cov,col:colC,met,th,mmW:G.mmW}; }
+  { /* 燙箔等金屬面蓋住紙：pvis 扣掉金屬度，箔面不吃紙色紋，起伏也只留一點（熱壓會燙平紙纖維） */ const vx=pvis.getContext('2d'), t=document.createElement('canvas'); t.width=pvis.width; t.height=pvis.height; const tx=t.getContext('2d'); tx.globalCompositeOperation='lighten'; for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) tx.drawImage(metal,dx,dy,t.width,t.height); /* 外擴 1px：pvis 只有半解析度，邊緣才不會混到紙紋 */ tx.globalCompositeOperation='difference'; tx.fillStyle='#fff'; tx.fillRect(0,0,t.width,t.height); vx.globalCompositeOperation='multiply'; vx.drawImage(t,0,0); vx.globalCompositeOperation='source-over'; }
   return {film,holes,cut,geo:G.geo,radius:(G.paper&&G.paper.radius)||0,vbW:vb[0],W,H,base,metal,rough,bump,coat,irid,grat,pid:pidC,pids:[...PIDS].sort((a,b)=>a-b),lid:lidC,lids:LIDS,mmW:G.mmW,mmH:G.mmW*vb[1]/vb[0],thick:(G.paper&&G.paper.thickMM)||.35,pbase,pbump,pvis,pgr,pbig,paperSparkle:((PAPERS[(G.paper&&G.paper.texture)||'']||{}).gloss||0)>=.5,paperRelief:((PAPERS[(G.paper&&G.paper.texture)||'']||{}).relief||1)*((G.paper&&G.paper.relief)??1),paperColor:(G.paper&&G.paper.color)||'#f4efe4'};
 }
 /* ===== r163 刮刮膜：一層獨立的膜（貼在卡片正面上方，高度＝膜厚），每張卡的刮痕各自記在 S.scene.scratch[卡片鍵]（PNG） ===== */
@@ -5328,11 +5329,11 @@ vec3 fpTone(vec3 c,float d){ float L=dot(c,vec3(.2126,.7152,.0722)); return max(
 function paperInject(sh,T,front){ sh.uniforms.paperCol={value:T.col}; sh.uniforms.paperGr={value:T.gr}; sh.uniforms.paperBig={value:T.big}; sh.uniforms.paperBigP={value:T.bigP}; sh.uniforms.paperBigR={value:T.bigR}; if(front){ sh.uniforms.paperVis={value:T.vis}; sh.uniforms.paperLin={value:T.lin}; }
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 pofs; varying vec2 vPUv; varying vec3 vPofs;').replace('#include <uv_vertex>','#include <uv_vertex>\n{ vPofs=pofs; vec2 u=uv; if(mod(pofs.z,2.)>.5) u.x=1.-u.x; if(pofs.z>1.5) u.y=1.-u.y; vPUv=u+pofs.xy; }');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPUv; varying vec3 vPofs; uniform sampler2D paperCol; uniform sampler2D paperGr;'+(front?' uniform sampler2D paperVis; uniform vec3 paperLin;':'')+'\n'+FP_BIG_GLSL)
-    /* 紙紋起伏併進 bump 的高度：同一個取樣方式（前向差分），只是紙紋那一份照每張卡的 pofs 錯位；箔也照樣吃到紙紋 */
+    /* 紙紋起伏併進 bump 的高度：同一個取樣方式（前向差分），只是紙紋那一份照每張卡的 pofs 錯位；箔經過熱壓會被燙平，只留 8% 紙紋起伏 */
     .replace('#include <bumpmap_pars_fragment>',`#ifdef USE_BUMPMAP
   uniform sampler2D bumpMap; uniform float bumpScale;
   vec2 fpPx(vec2 u){ if(mod(vPofs.z,2.)>.5) u.x=1.-u.x; if(vPofs.z>1.5) u.y=1.-u.y; return u+vPofs.xy; }
-  float fpH(vec2 u){ return texture2D(bumpMap,u).x+texture2D(paperGr,fpPx(u)).x-.5+(paperBigP.z>0.?(fpBig(u)-.5)*paperBigP.z:0.); }
+  float fpH(vec2 u){ return texture2D(bumpMap,u).x+texture2D(paperGr,fpPx(u)).x-.5+(paperBigP.z>0.?(fpBig(u)-.5)*paperBigP.z*${front?'mix(.08,1.,texture2D(paperVis,u).r)':'1.'}:0.); }
   vec2 dHdxy_fwd(){ vec2 dSTdx=dFdx(vBumpMapUv), dSTdy=dFdy(vBumpMapUv); float Hll=bumpScale*fpH(vBumpMapUv); return vec2(bumpScale*fpH(vBumpMapUv+dSTdx)-Hll, bumpScale*fpH(vBumpMapUv+dSTdy)-Hll); }
   vec3 perturbNormalArb(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDirection){ vec3 vSigmaX=normalize(dFdx(surf_pos.xyz)), vSigmaY=normalize(dFdy(surf_pos.xyz)), vN=surf_norm, R1=cross(vSigmaY,vN), R2=cross(vN,vSigmaX); float fDet=dot(vSigmaX,R1)*faceDirection; vec3 vGrad=sign(fDet)*(dHdxy.x*R1+dHdxy.y*R2); return normalize(abs(fDet)*surf_norm-vGrad); }
 #endif`);
