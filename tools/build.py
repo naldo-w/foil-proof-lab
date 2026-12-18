@@ -12,10 +12,15 @@ LINK='原始碼：<a href="https://github.com/naldo-w/foil-proof-lab" target="_b
 PRE='<!doctype html>\n<html lang="zh-Hant">\n'
 rd=lambda p,d: (ROOT/p).read_text() if (ROOT/p).exists() else d
 swatch,papertex,i18n=rd('swatch/swatches.json','{}'),rd('swatch/paper-tex.json','{}'),rd('i18n/i18n.json','{"en":{},"ja":{}}')
+import base64
+_pt=json.loads(papertex)
+# 離線版：原圖大張紋理（swatch/paper/*.webp）內嵌成 data URI；線上版保留路徑，選到那款紙才下載
+_off={k:(dict(v,uri='data:image/webp;base64,'+base64.b64encode((ROOT/v['file']).read_bytes()).decode()) if v.get('file') and (ROOT/v['file']).exists() else v) for k,v in _pt.items()}
+papertex_off=json.dumps(_off,ensure_ascii=False,separators=(',',':'))
 base=T.replace('__SAMPLE_CREDIT__',CREDIT).replace('__SOURCE_LINK__',LINK)
-off=PRE+base.replace('__PAPER_TEX__',papertex).replace('__SWATCH_SVG__',swatch).replace('__I18N__',i18n.replace('</','<\\/'))
+off=PRE+base.replace('__PAPER_TEX__',papertex_off).replace('__SWATCH_SVG__',swatch).replace('__I18N__',i18n.replace('</','<\\/'))
 (ROOT/'foil-proof-lab-offline.html').write_text(off)
-meta={k:{x:v[x] for x in ('mm','color') if x in v} for k,v in json.loads(papertex).items()}
+meta={k:{x:v[x] for x in ('mm','color','file','flat','regular','rel','sigma') if x in v} for k,v in _pt.items()}
 on=base.replace('<script type="application/json" id="swatchSvg">__SWATCH_SVG__</script>','')
 on=on.replace('<script type="application/json" id="paperTex">__PAPER_TEX__</script>','<script type="application/json" id="paperTexMeta">'+json.dumps(meta,ensure_ascii=False,separators=(',',':'))+'</script>')
 on=on.replace('window.FP_I18N=__I18N__;',"window.FP_I18N=null; window.FP_I18N_URL='i18n/i18n.json';")
