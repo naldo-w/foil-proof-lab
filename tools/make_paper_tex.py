@@ -25,6 +25,17 @@ MAP = {
   'country':      ('DSC01438.png','auto'),   # 鄉村紙
   'cotton622':    ('DSC01440.png','auto'),   # 高級查冠純棉紙 622
   'chipboard':    ('DSC01441.png','auto'),   # 黃心模型紙板
+  # 光速印 美術紙樣（N 的 vivo X200 Ultra 近拍，1536×2260，底部浮水印；萊妮紋週期 ≈ 21.8px ≈ 1mm → 仍用 22 px/mm）
+  'gspIvory':     ('IMG_20260213_143940.jpeg',(512,760)),   # 手感象牙
+  # 雪銅 太平滑：近拍只剩 JPEG 方塊，不做照片紙紋（用程序紋）
+  'gspMuguang':   ('IMG_20260213_144516.jpeg',(512,760)),   # 沐光紙
+  'gspNingxue':   ('IMG_20260213_144739.jpeg',(512,760)),   # 凝雪映畫
+  'gspGrid':      ('IMG_20260213_144848.jpeg',(512,760)),   # 細格紙
+  'gspLiqi':      ('IMG_20260213_145015.jpeg',(512,760)),   # 麗綺紙
+  'gspLaid':      ('IMG_20260213_145117.jpeg',(512,760)),   # 萊妮紙
+  'gspCountry':   ('IMG_20260213_145211.jpeg',(512,760)),   # 鄉村
+  'gspCrystal':   ('IMG_20260213_145352.jpeg',(512,760)),   # 晶鑽紙（白）
+  'gspStar':      ('IMG_20260213_145443.jpeg',(512,760)),   # 星幻紙
 }
 
 def find_clean(im, size):
@@ -83,7 +94,7 @@ def height_map(crop, blur=40, target_sigma=40):
     return out, sigma
 
 def encode(im, limit=56000):
-    for q in (78,68,58,50,42):
+    for q in (78,68,58,50,42,34,26):
         buf=io.BytesIO(); im.convert('RGB').save(buf,'WEBP',quality=q,method=6); b=buf.getvalue()
         if len(b)<=limit: return 'data:image/webp;base64,'+base64.b64encode(b).decode(), len(b), f'webp q{q}'
     buf=io.BytesIO(); im.save(buf,'PNG',optimize=True); b=buf.getvalue()
@@ -94,7 +105,7 @@ def main():
     ap.add_argument('--sheet',default=None); ap.add_argument('--size',type=int,default=512); ap.add_argument('--pxmm',type=float,default=22.0); ap.add_argument('--only',default=None)
     a=ap.parse_args(); src=pathlib.Path(a.src)
     if a.sheet:
-        fs=sorted(src.glob('*.png'))+sorted(src.glob('*.jpg')); W=480; tiles=[]
+        fs=sorted(src.glob('*.png'))+sorted(src.glob('*.jpg'))+sorted(src.glob('*.jpeg')); W=480; tiles=[]
         for f in fs:
             im=ImageOps.exif_transpose(Image.open(f)).convert('RGB'); im.thumbnail((W,W)); tiles.append((f.name,im))
         cols=4; rows=(len(tiles)+cols-1)//cols; h=max(t.height for _,t in tiles)+18
