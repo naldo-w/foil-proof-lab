@@ -2624,7 +2624,7 @@ function switchDoc(id, fresh=false){
   syncDocFromS(); const d=S.docs.find(x=>x.id===id); if(!d) return;
   if(docStore[id]){ docStore[id].root.remove(); delete docStore[id]; }
   const prev=activeDoc(); if(prev && prev.id!==id){ delete docStore[prev.id]; }
-  S.docId=id; S.name=d.name; S.svgText=d.svgText; S.svgV=d.svgV||'0'; S.assign=d.assign||{}; S.layers=d.layers||[]; S.paper=Object.assign(defaultPaper(), d.paper||{}); if(S.paper&&/^matisseF\d/.test(S.paper.texture||'')) S.paper.texture='matisse'; /* 舊的馬諦斯單色紙材併回馬諦斯（紙紋跟色號走） */ if(d.paper&&d.paper.colorManual===undefined){ const t0=PAPERS[d.paper.texture]; S.paper.colorManual=!!d.paper.color&&d.paper.color!=='#121214'&&!(t0&&t0.color===d.paper.color); } /* r166 舊檔：紙色跟預設不同就當成手動選過 */ S.variants=d.variants||[]; S.koGap=d.koGap??2; S.diecut=d.diecut||null; S._dc=undefined;
+  S.docId=id; S.name=d.name; S.svgText=d.svgText; S.svgV=d.svgV||'0'; S.assign=d.assign||{}; S.layers=d.layers||[]; S.paper=Object.assign(defaultPaper(), d.paper||{}); if(S.paper&&/^matisseF\d/.test(S.paper.texture||'')) S.paper.texture='matisse'; if(S.paper&&/^shinbaidai\d/.test(S.paper.texture||'')) S.paper.texture='shinbaidai'; /* 舊的新百代 01／03 併回新百代（紙紋跟色號走） */ /* 舊的馬諦斯單色紙材併回馬諦斯（紙紋跟色號走） */ if(d.paper&&d.paper.colorManual===undefined){ const t0=PAPERS[d.paper.texture]; S.paper.colorManual=!!d.paper.color&&d.paper.color!=='#121214'&&!(t0&&t0.color===d.paper.color); } /* r166 舊檔：紙色跟預設不同就當成手動選過 */ S.variants=d.variants||[]; S.koGap=d.koGap??2; S.diecut=d.diecut||null; S._dc=undefined;
   S.layers.forEach(normalizeLayer); S.active=S.layers.find(l=>l.type!=='hide')?.id || S.layers[0]?.id;
   uid=Math.max(uid, ...S.docs.flatMap(x=>(x.layers||[]).map(l=>+String(l.id).slice(1)+1)), 1);
   start(S.svgText, S.name, fresh);
@@ -2919,7 +2919,7 @@ const PAPERS = {
   recycled: {label:'再生紙',        group:'再生／特殊', bf:'.5',  oct:3, relief:1.2, grain:.35, gloss:.1, speck:true, note:'再生紙，散布的深色纖維斑點。'},
   felt:     {label:'毛氈紙',                group:'再生／特殊', bf:'.3',  oct:4, relief:2.2, grain:.5, gloss:.05, note:'鬆軟不規則的毛面，吸光。'},
   /* 台灣印刷廠常用名 */
-  shinbaidai:{label:'新百代',               group:'紙樣', bf:'.6', oct:3, relief:1.6, grain:.3, gloss:.1, color:'#dedbd6', gsm:[120,250,300,450], strength:0.45, note:'英國 新百代 02：細緻的毛氈面、微起伏，偏灰的冷白；120／250／300／450 gsm。名片、卡片常用。'},
+  shinbaidai:{label:'新百代',               group:'紙樣', bf:'.6', oct:3, relief:1.6, grain:.3, gloss:.1, color:'#dedbd6', gsm:[120,250,300,450], strength:0.45, note:'英國 新百代 Keaykolour：40 色，每個色號帶自己的紙色；01、03 用各自的近拍紋理，其他色號用 02 的近拍。02：細緻的毛氈面、微起伏，偏灰的冷白；120／250／300／450 gsm。名片、卡片常用。'},
   sakemat:  {label:'酒墊紙',                group:'紙樣', bf:'.9', oct:2, relief:1.0, grain:.2, gloss:.12, color:'#e8e6e1', gsm:[300,570], strength:0.3, note:'日本 酒墊紙：手感佳、紙面精緻、硬挺度極佳，偏灰的冷白像沒上釉的白瓷；300／570 gsm，凸版壓痕深而俐落。'},
   beercard: {label:'啤酒卡',                group:'紙樣', bf:'.7', oct:3, relief:1.2, grain:.3, gloss:.1, color:'#e4e2dd', gsm:[285,480,570], strength:0.35, note:'SS 啤酒卡：乾淨紙面帶自然觸感，厚、輕、硬挺、吸水性強；285／480／570 gsm，可做杯墊，適合各種加工。'},
   matisse:  {label:'馬諦斯',                group:'紙樣', bf:'1.0', oct:2, relief:.7, grain:.2, gloss:.15, color:'#ecebe8', gsm:[100,300], strength:0.25, note:'德國 馬諦斯 Colors Matt：48 色，極細的均勻毛氈紋理、平滑；每個色號用自己那張樣紙照片的紋理；100／300 gsm（部分色號 120／200／240）。'},
@@ -2929,8 +2929,6 @@ const PAPERS = {
   hanf100:  {label:'Gmund Hanf 100%',      group:'紙樣', bf:'1.0', oct:2, relief:1.0, grain:.25, gloss:.05, color:'#f5f5ea', strength:0.35, note:'Gmund Hanf 大麻紙 100%：純麻纖維，起伏與 50% 相近。'},
   scent:    {label:'香氛紙',                group:'紙樣', bf:'.28', oct:4, relief:2.6, grain:.4, gloss:.06, color:'#e9e4da', gsm:[100,130,190,250,300,350], strength:0.7, note:'香氛紙：米白、無塗佈、吸墨性強，毛氈般的粗起伏，手感溫柔；100–350 gsm。'},
   vanilla:  {label:'香草紙',                group:'紙樣', bf:'.4', oct:4, relief:2.0, grain:.45, gloss:.05, color:'#e2dfd9', gsm:[70,90,115,200,250,300], strength:0.6, note:'香草紙：輕量蓬鬆、偏灰白，纖維細緻無塗佈，手感溫柔氣質自然；70–300 gsm。'},
-  shinbaidai01:{label:'新百代 01',          group:'紙樣', bf:'.6', oct:3, relief:1.0, grain:.3, gloss:.1, color:'#e3e2e4', gsm:[120,250,300], strength:.45, note:'英國 新百代 01：共 40 種顏色、色澤飽滿；自然無壓紋塗佈，帶原始觸感。'},
-  shinbaidai03:{label:'新百代 03',          group:'紙樣', bf:'.6', oct:3, relief:1.0, grain:.3, gloss:.1, color:'#e9dccb', gsm:[120,250,300], strength:.45, note:'英國 新百代 03：奶油色，線影／古典圖案效果佳。'},
   beercardA:{label:'特A啤酒卡',             group:'紙樣', bf:'.7', oct:3, relief:1.0, grain:.3, gloss:.1, color:'#efece9', gsm:[285,450,550], strength:.4, note:'特 A 啤酒卡：正白、手感厚實紋路自然，印刷效果實橫，打凹效果明顯。'},
   beerUS:   {label:'美國啤酒紙',            group:'紙樣', bf:'.6', oct:3, relief:1.0, grain:.35, gloss:.08, color:'#e6e3e0', gsm:[180,270,427], strength:.45, note:'美國 啤酒紙：紙身堅挺、超強吸水性，遇水不易破、乾燥可再用；用來做杯墊材料。'},
   country:  {label:'鄉村紙',                group:'紙樣', bf:'.45', oct:3, relief:1.0, grain:.4, gloss:.06, color:'#cdc1b3', gsm:[100,115,180,250,300], strength:.5, note:'鄉村紙：輕量且具蓬鬆厚度，紙張顏色偏黃、表面無塗佈，帶有古樸年代感。'},
