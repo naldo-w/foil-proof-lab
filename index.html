@@ -2070,12 +2070,15 @@ body:not(.viewer) .stage>.bmc{display:none!important}
         <div class="row"><label>吸墨</label><input type="range" id="pAbsorb" min="0" max="1" step="0.01"><span class="val"></span></div>
       </div>
       <div class="sec" data-sec="p-color">
-        <div class="sec-h" data-help="sec-pcolor">紙色</div>
+        <div class="sec-h" data-help="sec-pcolor">紙色 <span><button class="btn small ghost" id="pAdjReset" hidden>重設</button></span></div>
         <div class="row two"><label>顏色</label>
           <div class="colorwrap"><input type="color" id="pColor"><span class="hex" id="pColorHex"></span></div></div>
         <div class="row two" style="margin-top:6px"><label>常用</label>
           <div id="pSwatches"></div></div>
         <div class="pdb" id="pDB" hidden></div>
+        <div class="row"><label>色相</label><input type="range" id="pHue" min="-30" max="30" step="1"><span class="val"></span></div>
+        <div class="row"><label>明度</label><input type="range" id="pLight" min="-20" max="20" step="1"><span class="val"></span></div>
+        <div class="row"><label>飽和度</label><input type="range" id="pSat" min="-50" max="50" step="1"><span class="val"></span></div>
       </div>
       <div class="sec" data-sec="p-show">
         <div class="sec-h" data-help="sec-show">展示</div>
@@ -4175,7 +4178,7 @@ function fillBackTex(){ const sel=$('#pBackTex'); if(!sel) return; if(!sel.optio
   $('#pBackColor').addEventListener('input',e=>{ S.paper.backColor=e.target.value; applyPaper(); }); $('#pBackColor').addEventListener('change',()=>save()); }
   sel.value=S.paper.backTex||''; const bp=backPaperOf(S.paper); $('#pBackColorRow').hidden=!S.paper.backTex; $('#pBackColor').value=bp.color; $('#pBackHex').textContent=bp.color.replace('#','').toUpperCase(); }
 function applyPaper(){
-  const P=S.paper;
+  const P=S.paper; paperAdjSync(P);
   const ll=$('#layerList'); if(ll){ ll.style.setProperty('--pc',P.color); ll.style.setProperty('--ptile',reliefURI(P)); }
   paperApply([...document.querySelectorAll('.card[data-v="current"]')], P); paperApply([$('#cardBack')], backPaperOf(P));
   { const a=activeDoc(); const o=a && S.docs.find(x=>x.id===(a.backOf||a.frontOf)); if(o){ o.paper=deep(P); (o.layers||[]).forEach(L=>{ if(L.type==='ink'||L.type==='relief') $('#cardBack').querySelectorAll(`.fx[data-layer="${L.id}"]`).forEach(x=>styleFx(x,L,P)); }); } } // 已綁定正反面：另一面的紙跟著同步
@@ -4191,7 +4194,8 @@ function applyPaper(){
   setRange('#pGrain',P.grain,PCT); setRange('#pScale',P.scale,v=>(+v).toFixed(2)+'×'); setRange('#pGloss',P.gloss,PCT); setRange('#pAbsorb',P.absorb||0,v=>Math.round(v*100)+'%'); setRange('#pTilt',P.tilt,v=>v+'°'); setRange('#pRadius',P.radius,v=>v+'px');
   $('#pAuto').checked=P.auto; layoutFields();
   fillBackTex(); glpApplyAll(); try{ cvDirty(); }catch(e){ globalThis.fpW&&fpW(e); }
-  $('#pSwatches').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.c===P.color)); pswTab();
+  $('#pSwatches').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.c===pBase(P))); pswTab();
+  { const A=P.cadj||{}; setRange('#pHue',A.h||0,v=>(+v)+'°'); setRange('#pLight',A.l||0,v=>(+v)+'%'); setRange('#pSat',A.s||0,v=>(+v)+'%'); $('#pAdjReset').hidden=!adjOn(A); }
 }
 function setRange(sel,v,f){ const i=$(sel); i.value=v; i.parentElement.querySelector('.val').textContent = f(v); if(window.__rangeFill) window.__rangeFill(i); }
 const PCT=v=>Math.round(v*100)+'%';
@@ -4726,12 +4730,12 @@ function layerRowsUX(host){
 }
 function paperColorField(){ const inp=$('#pColor'), sw=$('#pSwatches'); if(!inp||document.getElementById('pcField')) return; const row=inp.closest('.row'), swRow=sw&&sw.closest('.row');
   const f=document.createElement('div'); f.className='row cf-row'; f.id='pcField'; f.innerHTML=`<label>顏色</label><div class="cf"><button type="button" class="cf-sw"><i></i></button><input class="cf-hex" spellcheck="false" maxlength="7"></div>`;
-  const i=f.querySelector('.cf-sw i'), hx=f.querySelector('.cf-hex'), nm=document.createElement('span'); nm.className='cf-nm'; f.querySelector('.cf').appendChild(nm); const sync=()=>{ i.style.background=inp.value; hx.value=inp.value.replace('#','').toUpperCase(); const k=kkOf(inp.value), g=!k&&gmOf(inp.value); nm.textContent=k?`${k[0]} ${/^en/.test(document.documentElement.lang)?k[2]:k[1]}`:g?g[0]:''; nm.title=k?kkName(k):g?'馬諦斯 '+g[0]:''; };
+  const i=f.querySelector('.cf-sw i'), hx=f.querySelector('.cf-hex'), nm=document.createElement('span'); nm.className='cf-nm'; f.querySelector('.cf').appendChild(nm); const sync=()=>{ i.style.background=inp.value; hx.value=inp.value.replace('#','').toUpperCase(); const P=S&&S.paper, bc=P&&P.color===inp.value?pBase(P):inp.value, k=kkOf(bc), g=!k&&gmOf(bc), db=!k&&!g&&P&&paperDB(P.texture), d=db&&db.find(x=>x.c===String(bc).toLowerCase()); nm.textContent=k?`${k[0]} ${/^en/.test(document.documentElement.lang)?k[2]:k[1]}`:g?g[0]:d?d.n:''; nm.title=k?kkName(k):g?'馬諦斯 '+g[0]:d?d.t:''; };
   const setC=v=>{ if(!/^#?[0-9a-f]{6}$/i.test(v)) return; inp.value=v[0]==='#'?v:'#'+v; inp.dispatchEvent(new Event('input',{bubbles:true})); sync(); };
   hx.onchange=()=>setC(hx.value.trim()); f.querySelector('.cf-sw').onclick=e=>{ e.stopPropagation(); openPicker(f,inp,sw,c=>{ setC(c); }); };
   inp.addEventListener('input',sync); new MutationObserver(sync).observe(inp,{attributes:true}); row.before(f); row.classList.add('cf-hidden'); swRow&&swRow.classList.add('cf-hidden'); sync(); setInterval(()=>{ if(hx!==document.activeElement) sync(); },800); }
 function paperBlockInit(){ setTimeout(paperColorField,0); const body=$('#paperBody'), pane=$('#tab-paper'); if(!body||!pane||body.dataset.moved) return; body.dataset.moved=1; [...pane.children].forEach(n=>body.appendChild(n)); $('#paperHead').onclick=()=>{ $('#paperBlock').classList.remove('closed'); navTo('paper'); }; $('#paperHead').insertAdjacentHTML('beforebegin',''); document.querySelector('.tabs button[data-t="paper"]')?.setAttribute('hidden',''); }
-function paperName(){ const n=$('#paperName'); if(n&&S&&S.paper){ const t=$('#pTex'); n.textContent=(t&&t.selectedOptions[0]?t.selectedOptions[0].textContent:'')+' '+(kkOf(S.paper.color)?kkName(kkOf(S.paper.color)):(S.paper.color||'')); } }
+function paperName(){ const n=$('#paperName'); if(n&&S&&S.paper){ const t=$('#pTex'); n.textContent=(t&&t.selectedOptions[0]?t.selectedOptions[0].textContent:'')+' '+(kkOf(pBase(S.paper))?kkName(kkOf(pBase(S.paper))):(pBase(S.paper)||'')); } }
 
 /* ===== 兩層導覽：檔案清單 → 編輯檔案（→ 紙材設定） ===== */
 function navTo(v){ const a=document.querySelector('aside.panel:not(.lpanel)'); a.dataset.nav=v; const lp=$('#leftPanel'); if(lp) lp.dataset.nav=v; if(v==='files') renderFilesPage(); if(v==='edit'){ renderEditHead(); if(S.layers&&S.layers.length&&!document.querySelector('#layerList>.layer')) renderLayerList(); } }
@@ -6665,13 +6669,26 @@ function gmPick(k){ const P=S.paper; /* 紙材優先：只換紙色；紙紋會�
   applyPaper(); try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); }
 /* 紙材優先（N 12-21）：紙色預設獨立；紙材有紙色資料庫（新百代、馬諦斯）時，紙色下列出色票按鈕＋編號，換到這種紙材時紙色對到色庫裡最接近的色號 */
 function paperDB(tex){ tex=tex||''; if(/^shinbaidai/.test(tex)) return KEAYKOLOUR.map(k=>({n:k[0],c:k[3],t:kkName(k),pick:()=>kkPick(k)})); if(/^matisse/.test(tex)) return GMUND.map(k=>({n:k[0],c:k[1],t:'馬諦斯 '+k[0],pick:()=>gmPick(k)})); if(tex==='typo90') return TYPO90.map(k=>({n:k[0],c:k[1],t:'彩虹色紙 90g-'+k[0],pick:()=>dbPick(k[1])})); if(tex==='cotton') return COTTON.map(k=>({n:k[0],c:k[1],t:'Colors Cotton '+k[0],pick:()=>dbPick(k[1])})); return null; }
+/* 紙色微調（N 12-21）：色相／明度／飽和度在 OKLCH 裡調（色相轉角度、明度往白或往黑移、飽和度放大縮小，超出色域就降飽和度）。
+   P.color 存調好的顏色（畫面、3D、匯出都直接用它），P.colorBase 存原本選的顏色（色庫比對、紙紋色號用它）；別處換了紙色，微調自動歸零 */
+function okFromHex(h){ const [r,g,b]=hexToRGB01(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4); const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b), m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b), q=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b); return [.2104542553*l+.793617785*m-.0040720468*q, 1.9779984951*l-2.428592205*m+.4505937099*q, .0259040371*l+.7827717662*m-.808675766*q]; }
+function linFromOk(L,a,b){ const l=(L+.3963377774*a+.2158037573*b)**3, m=(L-.1055613458*a-.0638541728*b)**3, q=(L-.0894841775*a-1.291485548*b)**3; return [4.0767416621*l-3.3077115913*m+.2309699292*q, -1.2684380046*l+2.6097574011*m-.3413193965*q, -.0041960863*l-.7034186147*m+1.707614701*q]; }
+function paperAdj(hex,A){ if(!hex||!A||(!A.h&&!A.s&&!A.l)) return hex; let [L,a,b]=okFromHex(hex), C=Math.hypot(a,b); const H=Math.atan2(b,a)+(A.h||0)*Math.PI/180; L+=(A.l||0)/100*((A.l||0)>0?1-L:L); C*=1+(A.s||0)/100;
+  let lin=linFromOk(L,C*Math.cos(H),C*Math.sin(H)); for(let i=0;i<40&&C>1e-4&&!lin.every(v=>v>-.0005&&v<1.0005);i++){ C*=.93; lin=linFromOk(L,C*Math.cos(H),C*Math.sin(H)); }
+  return '#'+lin.map(v=>{ v=Math.min(1,Math.max(0,v)); v=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055; return Math.round(v*255).toString(16).padStart(2,'0'); }).join(''); }
+const adjOn=A=>!!(A&&(A.h||A.s||A.l));
+function pBase(P){ return P&&adjOn(P.cadj)&&P.colorBase&&paperAdj(P.colorBase,P.cadj)===P.color ? P.colorBase : (P&&P.color); }
+function paperAdjSync(P){ if(adjOn(P.cadj)&&!(P.colorBase&&paperAdj(P.colorBase,P.cadj)===P.color)){ P.cadj={h:0,s:0,l:0}; delete P.colorBase; } }
+function paperAdjSet(k,v){ const P=S.paper, base=pBase(P); P.cadj=Object.assign({h:0,s:0,l:0},P.cadj,{[k]:v}); P.colorBase=base; P.color=paperAdj(base,P.cadj); if(!adjOn(P.cadj)) delete P.colorBase; applyPaper(); }
+[['#pHue','h'],['#pLight','l'],['#pSat','s']].forEach(([sel,k])=>{ const i=$(sel); i.addEventListener('input',e=>paperAdjSet(k,+e.target.value)); i.addEventListener('change',()=>{ try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); }); i.addEventListener('dblclick',()=>{ paperAdjSet(k,0); try{ renderFx(); }catch(e){} save(); }); });
+$('#pAdjReset').addEventListener('click',e=>{ e.stopPropagation(); const P=S.paper; P.color=pBase(P); P.cadj={h:0,s:0,l:0}; delete P.colorBase; applyPaper(); try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); });
 /* 紙紋跟著紙材＋目前紙色：有色庫的紙材，紙色是色庫裡的色號、且有那個色號的照片紙紋（key＝紙材@色號）就用它，否則用紙材的底紋 */
-function paperTexKey(P){ const k=(P&&P.texture)||''; if(typeof paperDB!=='function') return k; const db=paperDB(k); if(!db) return k; const c=String(P.color||'').toLowerCase(), d=db.find(x=>x.c===c); return d&&PAPER_TEX[k+'@'+d.n]&&PAPERS[k] ? k+'@'+d.n : k; }
-function paperDBSnap(P){ const db=paperDB(P.texture); if(!db) return; const cur=String(P.color||'').toLowerCase(); if(db.some(d=>d.c===cur)) return; const [r,g,b]=hexToRGB01(cur||'#ffffff'); let best=db[0], bd=9; db.forEach(d=>{ const [r2,g2,b2]=hexToRGB01(d.c), e=(r-r2)**2*.3+(g-g2)**2*.59+(b-b2)**2*.11; if(e<bd){ bd=e; best=d; } }); P.color=best.c; }
+function paperTexKey(P){ const k=(P&&P.texture)||''; if(typeof paperDB!=='function') return k; const db=paperDB(k); if(!db) return k; const c=String(pBase(P)||'').toLowerCase(), d=db.find(x=>x.c===c); return d&&PAPER_TEX[k+'@'+d.n]&&PAPERS[k] ? k+'@'+d.n : k; }
+function paperDBSnap(P){ const db=paperDB(P.texture); if(!db) return; const cur=String(pBase(P)||'').toLowerCase(); if(db.some(d=>d.c===cur)) return; const [r,g,b]=hexToRGB01(cur||'#ffffff'); let best=db[0], bd=9; db.forEach(d=>{ const [r2,g2,b2]=hexToRGB01(d.c), e=(r-r2)**2*.3+(g-g2)**2*.59+(b-b2)**2*.11; if(e<bd){ bd=e; best=d; } }); P.color=best.c; }
 function paperDBUI(){ const h=$('#pDB'); if(!h||!S||!S.paper) return; const P=S.paper, db=paperDB(P.texture), key=db?P.texture.replace(/^(matisse|shinbaidai).*/,'$1'):'';
   if(h.dataset.k!==key){ h.dataset.k=key; h.innerHTML=''; h.hidden=!db; (db||[]).forEach(d=>{ const b=document.createElement('button'); b.type='button'; b.title=d.t; b.dataset.c=d.c; b.innerHTML=`<i style="background:${d.c}"></i><span>${d.n}</span>`; b.addEventListener('click',d.pick); h.appendChild(b); }); }
-  const cur=String(P.color||'').toLowerCase(); h.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===cur)); }
-function pswTab(){ const h=$('#pSwatches'), P=S&&S.paper; if(!h||!P) return; const t=(/^shinbaidai/.test(P.texture||'')||!!kkOf(P.color))?1:(/^matisse/.test(P.texture||'')||!!gmOf(P.color))?2:0; h.querySelectorAll('.lp-tabbar span').forEach((x,i)=>x.classList.toggle('on',i===t)); h.querySelectorAll('.lp-pane').forEach((x,i)=>x.hidden=i!==t); }
+  const cur=String(pBase(P)||'').toLowerCase(); h.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===cur)); }
+function pswTab(){ const h=$('#pSwatches'), P=S&&S.paper; if(!h||!P) return; const t=(/^shinbaidai/.test(P.texture||'')||!!kkOf(pBase(P)))?1:(/^matisse/.test(P.texture||'')||!!gmOf(pBase(P)))?2:0; h.querySelectorAll('.lp-tabbar span').forEach((x,i)=>x.classList.toggle('on',i===t)); h.querySelectorAll('.lp-pane').forEach((x,i)=>x.hidden=i!==t); }
 { const host=$('#pSwatches'); host.innerHTML='<div class="lp-tabbar"><span class="on">常用</span><span>新百代 Keaykolour</span><span>馬諦斯 Colors Matt</span></div><div class="lp-pane swatches"></div><div class="lp-pane swatches" hidden></div><div class="lp-pane swatches" hidden></div>';
   const [ps,pk,pg]=host.querySelectorAll('.lp-pane'), mk=(pane,c,n,fn)=>{ const b=document.createElement('button'); b.type='button'; b.style.background=c; b.title=n; b.dataset.c=c; b.addEventListener('click',fn); pane.appendChild(b); };
   PAPER_SWATCHES.forEach(([c,n])=>mk(ps,c,n,()=>{ S.paper.color=c; S.paper.colorManual=true; applyPaper(); save(); }));
@@ -6767,7 +6784,7 @@ const HELP = {
   'sec-bg':'桌面材質：素色／霧面／亮面只差在反光；木材、石材、布、皮革會疊上程序紋理（可調尺寸與強度），顏色仍由色盤決定（木材另有深淺快選）。反光關掉 = 消光桌面（絨布），光只照亮卡片；光斑 = 燈在桌面上留下的漫反射；光澤 = 鏡面高光（落在反光區）。',
   'sec-light':'單一主燈固定在桌面空間（像 3D 軟體的聚光燈）：燈球 = 位置（拖曳在同高度移動）、▲▼ 或 Shift+拖曳 = 高度、十字 = 照向的目標。改視角時燈不動，反光區（小白點）由真實鏡面幾何算出，所以俯角、方位一改，高光會落到不同的卡上。聚焦 = 光錐大小（虛線圓）、柔光 = 錐緣漸變；大小 = 燈的面積：小燈高光銳利、影子硬。壓痕與打凸打凹的明暗方向跟著燈走；背光或傾斜的卡會變暗。',
   'sec-card':'紙厚：卡片下緣露出實心紙邊，交疊時後放的卡依厚度墊高；卡片依疊放順序繪製，微傾也不會互相穿透。離桌越高影子越遠、越糊、越淡。',
-  'sec-pcolor':'紙張本身的顏色。上傳時若偵測到滿版底色矩形，會自動當成紙色並移到「不印」圖層。紙色和紙材各自設定，換紙材不會改紙色。紙材有紙色資料庫時（新百代、馬諦斯），紙色下會列出它的色票和編號，換到這種紙材時紙色會對到最接近的色號。',
+  'sec-pcolor':'紙張本身的顏色。上傳時若偵測到滿版底色矩形，會自動當成紙色並移到「不印」圖層。紙色和紙材各自設定，換紙材不會改紙色。紙材有紙色資料庫時（新百代、馬諦斯），紙色下會列出它的色票和編號，換到這種紙材時紙色會對到最接近的色號。色相、明度、飽和度可微調（雙擊滑桿歸零）；換別的紙色時微調會歸零。',
   'sec-ptex':'紙質決定表面凹凸；紋理以高度圖打光生成，可調強度、深度、顆粒、尺寸、光源角度與混合方式。',
   'sec-show':'單張模式的展示設定：滑鼠傾斜幅度、圓角、閒置自動掃光。不影響版面與匯出。',
   'sec-file':'文字若未轉外框，會以系統已安裝字型顯示；交付打樣前建議在 Illustrator／Affinity 先「建立外框」再上傳。上傳的 SVG 只在本機處理。',
