@@ -1903,6 +1903,31 @@ html[data-ui="dark"] .modal .box .presets button.on{background:rgba(255,255,255,
 #sceneOutline details.so-cards[open]>summary::before{transform:rotate(90deg)}
 #sceneOutline details.so-cards>summary em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;opacity:.55;font-size:11px}
 #sceneOutline .so-card{padding-left:44px!important;min-height:26px}
+#sceneOutline .so-off{opacity:.4}
+#sceneOutline .so-stp{display:flex;align-items:center;gap:0;margin-left:auto;flex:none;font-weight:400}
+#sceneOutline .so-stp button{all:unset;width:20px;height:20px;display:grid;place-items:center;border-radius:5px;color:var(--fg2);cursor:pointer;font-size:13px}
+#sceneOutline .so-stp button:hover{background:var(--track,rgba(127,127,127,.15));color:var(--fg)}
+#sceneOutline .so-stp em{font-style:normal;min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
+#sceneOutline .so-row.on .so-stp button,#sceneOutline .so-row.on .so-stp{color:#fff}
+#sceneOutline .so-tot{min-height:24px!important;cursor:default}#sceneOutline .so-tot em{margin-left:auto;font-style:normal;font-size:11px;opacity:.55}
+#sceneOutline details.so-dg>summary{list-style:none;padding-left:30px!important;min-height:28px!important;font-size:12px}
+#sceneOutline details.so-dg>summary::-webkit-details-marker{display:none}
+#sceneOutline details.so-dg>summary em{margin-left:auto;font-style:normal;font-size:11px;opacity:.55}
+#sceneOutline details.so-dg .so-card{padding-left:56px!important}
+#st3insp .si-seg .si-segs{display:flex;flex-wrap:wrap;gap:2px;flex:1;background:var(--track,rgba(127,127,127,.12));border-radius:7px;padding:2px}
+#st3insp .si-seg .si-segs button{all:unset;flex:1;text-align:center;padding:4px 6px;border-radius:5px;font-size:12px;color:var(--fg2);cursor:pointer;white-space:nowrap}
+#st3insp .si-seg .si-segs button.on{background:var(--panel2,rgba(255,255,255,.16));color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+#st3insp .smap{display:grid;grid-template-columns:14px repeat(var(--sc),minmax(0,1fr));gap:3px;margin:6px 0 4px;user-select:none;-webkit-user-select:none;touch-action:none;max-height:320px;overflow:auto}
+#st3insp .smap.strip{grid-template-columns:repeat(var(--sc),minmax(0,1fr))}
+#st3insp .sm-h{font:500 10px/1 -apple-system,sans-serif;color:var(--fg2);display:grid;place-items:center;border-radius:4px;cursor:grab;min-height:14px}
+#st3insp .sm-h:hover,#st3insp .sm-h.tg{background:var(--accent,#f51);color:#fff}
+#st3insp .sm-cell{position:relative;aspect-ratio:1.6;border-radius:3px;background:#333 center/cover no-repeat;cursor:pointer;outline:1px solid rgba(255,255,255,.08)}
+#st3insp .sm-cell em{position:absolute;right:2px;bottom:1px;font:600 9px/1 -apple-system,sans-serif;font-style:normal;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+#st3insp .sm-cell.bk{filter:brightness(.6)}
+#st3insp .sm-cell.on{outline:2px solid var(--accent,#f51);outline-offset:1px}
+#st3insp .sm-cell.tg{outline:2px dashed #6ea0ff;outline-offset:1px}
+#st3insp .smap.mv .sm-cell{cursor:grabbing}
+#st3insp .sm-x{min-height:0}
 #sceneOutline .so-card.on .so-dot{background:#fff}
 #sceneOutline .so-card .so-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:auto}
 
@@ -2172,7 +2197,7 @@ body:not(.viewer) .stage>.bmc{display:none!important}
       <div class="sec" data-sec="variants">
         <div class="sec-h" data-help="sec-variants">版本混搭 <button class="btn small" id="btnAddVariant">＋ 存成版本</button></div>
         <div class="row two"><label>分配</label><select id="sMix"><option value="current">只用目前檔案的目前設定</option><option value="plan">每檔張數</option><option value="cycle">依序輪流</option><option value="random">隨機</option><option value="rows">逐列輪流</option><option value="cols">逐欄輪流</option><option value="half">左右對照</option><option value="halfv">上下對照</option></select></div>
-        <div class="row two" data-plan><label>順序</label><select id="sOrder"><option value="cycle">輪流</option><option value="group">成組</option><option value="random">全隨機</option></select></div>
+        <div class="row two" data-plan><label>順序</label><select id="sOrder"><option value="custom">自訂</option><option value="group">成組</option><option value="cycle">輪流</option><option value="random">隨機</option><option value="cols">逐欄</option></select></div>
         <div class="row two"><label>目前</label><label class="toggle"><input type="checkbox" id="sIncCur"> 目前設定也算一個版本</label></div>
         <div class="row" data-link><label>翻面比例</label><input type="range" id="sFlip" min="0" max="100" step="5"><span class="val"></span></div>
         <div id="variantList" style="margin-top:8px"></div>
@@ -5943,7 +5968,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
     const num=(l,k,u,min=0)=>({l,u,g:()=>C[k]??0,s:v=>{ if(planFitOn()&&(k==='n'||k==='rows')){ C.planFit=false; setTimeout(()=>st3Inspector(),400); } /* 自己定張數＝總數跟著鋪法 */ ch(k,Math.max(min,+v)); }});
     const rows=[{l:'拍攝預設',t:'sel',o:[['','—'],...SHOT_PRESETS.map((p,i)=>[String(i),p[0]])],g:()=>'',s:v=>{ if(v!==''){ applyShotPreset(+v); setTimeout(()=>st3Inspector(),600); } }},
       {l:'鋪法',t:'sel',o:[['single','單張置中'],['grid','格狀'],['random','隨機鋪滿'],['fan','扇形展開'],['cascade','階梯堆疊'],['toss','空中灑落']],g:()=>lay,s:v=>{ C.layout=v; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }},
-      num('卡片寬','size','%',3)];
+      num('顯示縮放','size','%',3)];
     const cmf=(l,g,sv,u='cm')=>({l,u,g:()=>(+g()).toFixed(1),s:v=>{ sv(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }});
     if(lay==='grid'){ rows.push({l:'範圍',t:'sel',o:[['0','指定欄列'],['1','鋪滿畫面']],g:()=>C.gridFill?'1':'0',s:v=>{ C.gridFill=v==='1'; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }});
       if(!C.gridFill) rows.push(num('欄','cols','',1),num('列','rows','',1)); rows.push(cmf('間距',()=>(C.gap||0)/ppcNow(),v=>C.gap=v*ppcNow()),num('錯開','gridOff','%')); if(C.gridFill) rows.push(num('出血','bleed','%')); }
@@ -5975,11 +6000,10 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
       {l:'總數',t:'sel',o:[['fit','跟著張數'],['layout','跟著鋪法']],g:()=>C.planFit===false?'layout':'fit',s:v=>{ C.planFit=v==='fit'; replan(); }},
       ...(S.docs||[]).filter(d=>!d.backOf).map(d=>({l:(d.name||'SVG').replace(/^樣本卡\s*·\s*/,''),u:'張',g:()=>planN(d),s:v=>{ planSetN(d,v); replan(); }})),
       {l:'',t:'btn',txt:`每個檔案一張（共 ${(S.docs||[]).filter(d=>!d.backOf).length} 張）`,s:()=>{ C.docN={}; (S.docs||[]).forEach(d=>{ if(!d.backOf) d.use=true; }); replan(); }}];
-    return [xyz(st.grp,'整組位置'),rot(st.grp),{h:'',f:[{l:'',t:'btn',txt:'整組歸零',s:()=>{ delete C.grp3d; stPlaceCards(); stCamFromScene(); st3Inspector(); saveSoon(); }},...(C.cardOff&&Object.keys(C.cardOff).length?[{l:'',t:'btn',txt:`還原單張調整（${Object.keys(C.cardOff).length} 張）`,s:()=>{ delete C.cardOff; stPlaceCards(); st3Inspector(); saveSoon(); }}]:[])]},
+    return [...st3PlanGroups(),xyz(st.grp,'整組位置'),rot(st.grp),{h:'',f:[{l:'',t:'btn',txt:'整組歸零',s:()=>{ delete C.grp3d; stPlaceCards(); stCamFromScene(); st3Inspector(); saveSoon(); }},...(C.cardOff&&Object.keys(C.cardOff).length?[{l:'',t:'btn',txt:`還原單張調整（${Object.keys(C.cardOff).length} 張）`,s:()=>{ delete C.cardOff; stPlaceCards(); st3Inspector(); saveSoon(); }}]:[])]},
       {h:'擺法',f:rows},...(lay==='random'&&(C.rn|0)>0?[{h:'範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>randBox()[i],s:v=>{ const b=randBox(); C.boxX=b[0]; C.boxY=b[1]; C.boxZ=b[2]; C['box'+a]=Math.abs(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }}))}]:[]),...(lay==='fan'?[fo(),fp3('起點・第一張','A'),fa2('起點・圓上','A'),pr3('起點旋轉','A'),fp3('終點・最後一張','B'),fa2('終點・圓上','B'),pr3('終點旋轉','B')]:[]),...(path?[p3('起點・第一張','A'),pr3('起點旋轉','A'),p3('終點・最後一張','B'),pr3('終點旋轉','B'),{h:'間隔',f:[{l:'間隔',u:'cm',ro:true,g:()=>{ const P=pathParams(), n=Math.max(1,C.n|0), d=Math.hypot(...[0,1,2].map(i=>P.B[i]-P.A[i])), g=(P.gapInc||0)/100; let tot=0; for(let i=1;i<n;i++) tot+=Math.pow(1+g,i-1); const a=d/(tot||1); return n>1?(g&&n>2?a.toFixed(1)+' → '+(a*Math.pow(1+g,n-2)).toFixed(1):a.toFixed(1)):'—'; }},{l:'間隔遞增',u:'%',g:()=>pathParams().gapInc||0,s:v=>ch('gapInc',Math.max(-90,+v||0))}]},
         {h:'位置・隨機範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>pathParams().posR[i],s:v=>ch('posR'+a,Math.abs(+v||0))}))}]:[]),
-      ...(path||lay==='fan'?[]:[r6('每張旋轉・統一','','°')]),r6('每張旋轉・隨機範圍','R','±°'),{h:'',f:[{l:'',t:'btn',txt:'重新隨機',s:()=>{ $('#sShuffle').click(); }}]},
-      {h:'檔案',f:[{l:'分配',t:'sel',o:[...document.querySelectorAll('#sMix option')].map(o=>[o.value,o.value==='current'?'只用目前檔案':o.textContent]),g:()=>C.mix||'current',s:v=>{ C.mix=v; const e=$('#sMix'); if(e) e.value=v; sceneChanged(true,true); setTimeout(()=>st3Inspector(),400); }},...((C.mix||'current')==='current'?[]:C.mix==='plan'?planRows:docs)]}]; } /* r165 攝影棚也能選分配方式；只用目前檔案時不列勾選（勾了也不會用到） */
+      ...(path||lay==='fan'?[]:[r6('每張旋轉・統一','','°')]),r6('每張旋轉・隨機範圍','R','±°'),{h:'',f:[{l:'',t:'btn',txt:'重新隨機',s:()=>{ $('#sShuffle').click(); }}]}]; } /* r165 攝影棚也能選分配方式；只用目前檔案時不列勾選（勾了也不會用到） */
   if(sel==='studio') return [{h:'棚景',f:[{l:'類型',t:'sel',o:Object.entries(SETS),g:()=>ST3P.set,s:v=>{ ST3P.set=v; stBuildSet(); st._bgKey=''; const e=$('#st3Set'); if(e) e.value=v; }},
       {l:'顏色',t:'color',g:()=>C.bg||'#3a3a3c',s:v=>{ C.bg=v; try{ syncSceneValues(); }catch(e){ globalThis.fpW&&fpW(e); } saveSoon(); }},
       {l:'材質',t:'sel',o:[['solid','素色'],['matte','霧面'],['gloss','亮面']],g:()=>C.bgMat||'solid',s:v=>{ C.bgMat=v; saveSoon(); }}]}];
@@ -5998,7 +6022,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
   if(sel==='card'){ const c=(st.cards||[])[ST3E.cardI]; if(!c||!c.userData.bp) return [{h:'卡片',f:[{l:'',t:'btn',txt:'選取主體',s:()=>st3Select('cards')}]}];
     const cp=(i)=>({l:'XYZ'[i],u:'cm',live:1,g:()=>CM(c.position.getComponent(i)),s:v=>{ c.position.setComponent(i,FROM_CM(v)); st3CardOffSave(c); }});
     const cr=(i)=>({l:'XYZ'[i],u:'°',live:1,g:()=>DEG([c.rotation.x,c.rotation.y,c.rotation.z][i]),s:v=>{ c.rotation[['x','y','z'][i]]=RAD(v); st3CardOffSave(c); }});
-    return [{h:'位置',f:[0,1,2].map(cp)},{h:'旋轉',f:[0,1,2].map(cr)},...(c.userData.film?[{h:'刮刮膜',f:[{l:'',t:'btn',txt:'試刮',s:()=>scrOpen(ST3E.cardI)},{l:'',t:'btn',txt:'重刮',s:()=>scrReset(ST3E.cardI,false)},{l:'',t:'btn',txt:'全開',s:()=>scrReset(ST3E.cardI,true)}]}]:[]),...((ST3E.multi||[]).length>1?[{h:`對齊（${ST3E.multi.length} 張）`,f:[{t:'btns',b:[['靠左','al.l',()=>st3Align('l')],['左右置中','al.c',()=>st3Align('c')],['靠右','al.r',()=>st3Align('r')],['左右平均','ds.h',()=>st3Align('dh')]]},{t:'btns',b:[['靠上','al.t',()=>st3Align('t')],['上下置中','al.m',()=>st3Align('m')],['靠下','al.b',()=>st3Align('b')],['上下平均','ds.v',()=>st3Align('dv')]]}]}]:[]),
+    return [...st3SizeGroups([(c.userData.slot&&c.userData.slot.doc)||S.docId]),{h:'位置',f:[0,1,2].map(cp)},{h:'旋轉',f:[0,1,2].map(cr)},...(c.userData.film?[{h:'刮刮膜',f:[{l:'',t:'btn',txt:'試刮',s:()=>scrOpen(ST3E.cardI)},{l:'',t:'btn',txt:'重刮',s:()=>scrReset(ST3E.cardI,false)},{l:'',t:'btn',txt:'全開',s:()=>scrReset(ST3E.cardI,true)}]}]:[]),...((ST3E.multi||[]).length>1?[{h:`對齊（${ST3E.multi.length} 張）`,f:[{t:'btns',b:[['靠左','al.l',()=>st3Align('l')],['左右置中','al.c',()=>st3Align('c')],['靠右','al.r',()=>st3Align('r')],['左右平均','ds.h',()=>st3Align('dh')]]},{t:'btns',b:[['靠上','al.t',()=>st3Align('t')],['上下置中','al.m',()=>st3Align('m')],['靠下','al.b',()=>st3Align('b')],['上下平均','ds.v',()=>st3Align('dv')]]}]}]:[]),
       {h:'',f:[{l:'拖曳吸附',t:'chk',g:()=>S.scene.snap!==false,s:v=>{ S.scene.snap=!!v; saveSoon(); }},{l:'',t:'btn',txt:'對準這張',s:()=>st3FocusCard(ST3E.cardI)},{l:'',t:'btn',txt:'還原這張',s:()=>{ const O=C.cardOff||{}; delete O[(st.cardKeys||[])[ST3E.cardI]]; stPlaceCards(); st3Inspector(); try{ renderOutliner(); }catch(e){ globalThis.fpW&&fpW(e); } saveSoon(); }}]}]; }
   if(sel==='amb') return [{h:'環境光',f:[{l:'強度',u:'×',rg:[0,1,.01,'lum'],g:()=>(C.ambK??.15).toFixed(2),s:v=>{ C.ambK=+v; sync(); }},{l:'色溫',u:'K',rg:[2000,10000,100,'kelvin'],g:()=>C.ambKelvin??6500,s:v=>{ C.ambKelvin=+v; sync(); }}]}];
   return null;
@@ -6017,6 +6041,8 @@ function st3Inspector(valuesOnly){ let box=$('#st3insp'); const rp=document.quer
       else if(f.t==='color') h+=`<div class="si-r"><label>${f.l}</label><label class="si-f"><input type="color" data-i="${i}" value="${f.g()}" style="width:18px;flex:none"><input data-i="${i}" value="${f.g()}"></label></div>`;
       else if(f.t==='chk') h+=`<div class="si-r"><label>${f.l}</label><input type="checkbox" data-i="${i}"${f.g()?' checked':''}></div>`;
       else if(f.t==='btn') h+=`<div class="si-r"><label></label><button type="button" data-i="${i}"${f.dis?' disabled':''}>${f.txt}</button></div>`;
+      else if(f.t==='seg') h+=`<div class="si-r si-seg">${f.l?`<label>${f.l}</label>`:''}<div class="si-segs">${f.o.map(([v,t])=>`<button type="button" data-sg="${i}" data-v="${v}"${f.g()===v?' class="on"':''}>${t}</button>`).join('')}</div></div>`;
+      else if(f.t==='html') h+=`<div class="si-html" data-hm="${i}"></div>`;
       else if(f.t==='btns') h+=`<div class="si-r si-btns">${f.b.map(([t,ic],j)=>`<button type="button" data-bi="${i}:${j}" title="${t}" aria-label="${t}">${ic?sfIcon(ic):t}</button>`).join('')}</div>`;
       else if(f.t==='camx'){ const c=f.c, K=`${f.si??S.sceneI}:${f.i}`, cw=c.W||S.scene.W, ch=c.H||S.scene.H, here=(f.si??S.sceneI)===S.sceneI; h+=`<div class="si-cx${here&&f.i===S.scene.camI?' on':''}"><div class="si-r si-shot"><input type="checkbox" data-i="${i}"${c.out!==false?' checked':''}><span>${esc(c.name)}<u>${cw}×${ch}</u></span><button type="button" data-cgo="${K}">切換</button></div>
         <div class="si-r si-cxo"><label class="si-f"><input data-cf="${K}" value="${esc(camFile(c))}" spellcheck="false"><u>-${camK(c)}x.png</u></label><select data-ck="${K}">${[1,2,3,4].map(k=>`<option value="${k}"${camK(c)===k?' selected':''}>${k}×</option>`).join('')}</select><button type="button" data-cex="${K}">匯出</button></div></div>`; }
@@ -6034,6 +6060,8 @@ function st3Inspector(valuesOnly){ let box=$('#st3insp'); const rp=document.quer
   box.querySelectorAll('[data-cf]').forEach(el=>{ el.onchange=()=>{ const c=camByKey(el.dataset.cf); c.file=camSlug(el.value); el.value=camFile(c); saveSoon(); }; });
   box.querySelectorAll('[data-ck]').forEach(el=>{ el.onchange=()=>{ const c=camByKey(el.dataset.ck); c.scale=+el.value; const u=el.previousElementSibling.querySelector('u'); if(u) u.textContent=`-${c.scale}x.png`; saveSoon(); }; });
   box.querySelectorAll('[data-cex]').forEach(b=>b.onclick=()=>st3ExportCams(b.dataset.cex));
+  box.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{ box._flat[+b.dataset.sg].s(b.dataset.v); });
+  box.querySelectorAll('[data-hm]').forEach(el=>{ try{ box._flat[+el.dataset.hm].mount(el); }catch(e){ globalThis.fpW&&fpW(e); } });
   box.querySelectorAll('[data-bi]').forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.bi.split(':').map(Number); box._flat[i].b[j][2](); });
   box.querySelectorAll('[data-i]').forEach(el=>{ const f=box._flat[+el.dataset.i]; if(f.t==='cam'||f.t==='camx'){ el.onchange=()=>{ const c=(f.t==='camx'&&f.si!=null?camByKey(f.si+':'+f.i):st3Cams()[f.i])||f.c; c.out=el.checked; saveSoon(); if(f.t==='camx') st3Inspector(); }; return; } if(f.t==='shot'){ el.onchange=()=>{ f.x.on=el.checked; save(); }; return; }
     if(el.type==='color'){ el.oninput=()=>{ f.s(el.value); el.nextElementSibling.value=el.value; }; return; } if(el.tagName==='BUTTON') el.onclick=()=>f.s(); else if(el.type==='checkbox') el.onchange=()=>f.s(el.checked); else if(el.tagName==='SELECT') el.onchange=()=>f.s(el.value);
@@ -6299,7 +6327,12 @@ function sceneIcon(i){ return `<svg class="sfi" viewBox="0 0 16 16" width="16" h
 function soCards(){ const st=window.ST3; if(!st||!st.on||!st.cards||!st.cards.length) return ''; const n=st.cards.length, open=window.__soCardsOpen??(n<=12), O=S.scene.cardOff||{}, keys=st.cardKeys||[];
   const selI=ST3E.sel==='card'?ST3E.cardI:-1;
   let h=`<details class="so-cards"${open?' open':''}><summary class="so-row so-sub">${sceneIcon('<rect x="3.5" y="2.5" width="9" height="11" rx="1"/>')}<span>卡片</span><em>${n}</em></summary>`;
-  for(let i=0;i<n;i++) h+=`<div class="so-row so-sub so-card${i===selI?' on':''}" data-k="cards" data-card="${i}"><span>卡片 ${i+1}</span>${O[keys[i]]?'<b class="so-dot" aria-label="已調整"></b>':''}</div>`;
+  const row=i=>`<div class="so-row so-sub so-card${i===selI?' on':''}" data-k="cards" data-card="${i}"><span>卡片 ${i+1}</span>${O[keys[i]]?'<b class="so-dot" aria-label="已調整"></b>':''}</div>`;
+  /* r175 同一款的卡收合成一組（點開才列出每張）；只用來選卡，順序在格位圖調 */
+  const by=new Map(); for(let i=0;i<n;i++){ const c=st.cards[i], id=(c.userData.slot&&c.userData.slot.doc)||S.docId; if(!by.has(id)) by.set(id,[]); by.get(id).push(i); }
+  if(by.size<2){ for(let i=0;i<n;i++) h+=row(i); return h+'</details>'; }
+  const OP=window.__soDocOpen||(window.__soDocOpen={});
+  by.forEach((ix,id)=>{ const d=(S.docs||[]).find(x=>x.id===id), op=OP[id]??ix.includes(selI); h+=`<details class="so-dg" data-dg="${id}"${op?' open':''}><summary class="so-row so-sub so-dgs"><i class="so-t" style="background-image:${d?docThumb(d):'none'}"></i><span>${esc(((d&&d.name)||'SVG').replace(/\.(ai|svg|pdf)$/i,''))}</span><em>×${ix.length}</em></summary>${ix.map(row).join('')}</details>`; });
   return h+'</details>'; }
 /* ===== r133 多場景：每個場景各自保存擺法、棚景、燈光（含新增光源）、相機（含各自輸出設定）、使用中的檔案與輸出設定；
    作用中的場景就是 S.scene，其餘存在 S.scenes[i].data。切換時先存回目前場景，再整份換入，不帶走上一個場景的相機、燈光或控制器狀態 ===== */
@@ -6332,7 +6365,7 @@ function renderOutliner(){ const lp=$('#leftPanel'), rp=document.querySelector('
   const docs=(S.docs||[]).filter(d=>!d.backOf);
   const SC=scnList(), on3=window.ST3&&ST3.on;
   o.innerHTML=`<div class="so-head"><span>場景</span>${on3?`<button type="button" class="so-add" data-add="scene" title="新增場景" aria-label="新增場景">${sfIcon('plus')}</button>`:''}</div>`+(on3&&SC.length>1||on3&&SOBJ_SEL==='scene'?SC.map((x,i)=>`<div class="so-row so-scn${i===S.sceneI?' cur':''}${i===S.sceneI&&SOBJ_SEL==='scene'?' on':''}" data-scn="${i}">${sceneIcon('<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/>'+(i===S.sceneI?'<circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>':''))}<span>${esc(x.name)}</span></div>`).join('')+'<div class="so-sep"></div>':(on3?`<div class="so-row so-scn cur" data-scn="${S.sceneI}">${sceneIcon('<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>')}<span>${esc(SC[S.sceneI].name)}</span></div><div class="so-sep"></div>`:''))+SOBJ.map(it=>`<div class="so-row${it.k===SOBJ_SEL&&!(it.k==='cards'&&window.ST3E&&ST3E.sel==='card')?' on':''}" data-k="${it.k}">${sceneIcon(it.icon)}<span>${it.label}</span>${(it.k==='lights'||it.k==='camera')&&window.ST3&&ST3.on?`<button type="button" class="so-add" data-add="${it.k}" title="${it.k==='lights'?'新增光源':'新增相機（編輯視角時從目前視角建立）'}" aria-label="${it.k==='lights'?'新增光源':'新增相機'}">${sfIcon('plus')}</button>`:''}</div>`+
-    (it.k==='cards'?docs.map(d=>`<div class="so-row so-sub" data-k="cards" data-doc="${d.id}"><i class="so-t" style="background-image:${docThumb(d)}"></i><span>${esc(d.name||'SVG')}</span></div>`).join('')+soCards():'')+
+    (it.k==='cards'?docs.map(d=>{ const k=on3?planCount(d):1; return `<div class="so-row so-sub${on3&&!k?' so-off':''}" data-k="cards" data-doc="${d.id}"><i class="so-t" style="background-image:${docThumb(d)}"></i><span>${esc(d.name||'SVG')}</span>${on3&&docs.length>1?`<b class="so-stp"><button type="button" data-stp="-1" aria-label="少一張">−</button><em>${k}</em><button type="button" data-stp="1" aria-label="多一張">＋</button></b>`:''}</div>`; }).join('')+(on3&&docs.length>1?`<div class="so-row so-sub so-tot" data-k="cards"><span></span><em>共 ${docs.reduce((a,d)=>a+planCount(d),0)} 張</em></div>`:'')+soCards():'')+
     (it.k==='camera'&&cams.length?cams.map((c,i)=>`<div class="so-row so-sub so-cam${i===S.scene.camI?' on-cam':''}" data-k="camera" data-cam="${i}">${sceneIcon('<circle cx="8" cy="8" r="'+(i===S.scene.camI?3:2)+'"/>')}<span>${esc(c.name)}</span></div>`).join(''):'')+
     
     (it.kids?it.kids.map(c=>`<div class="so-row so-sub so-kid${c.k===SOBJ_SEL?' on':''}" data-k="${c.k}">${sceneIcon(c.icon)}<span>${c.label}</span></div>`+(c.k==='key'&&window.ST3&&ST3.on?xlList().map(x=>`<div class="so-row so-sub so-kid${'xl:'+x.id===SOBJ_SEL?' on':''}${x.on===false?' so-off':''}" data-k="xl:${x.id}">${sceneIcon(x.type==='area'?'<rect x="3" y="4" width="10" height="8" rx="1"/>':x.type==='sun'?'<circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/>':x.type==='point'?'<circle cx="8" cy="8" r="3.5"/>':'<path d="M5 3h6l2.5 10h-11z"/>')}<span>${esc(x.name)}</span></div>`).join(''):'')).join(''):'')).join('');
@@ -6340,6 +6373,9 @@ function renderOutliner(){ const lp=$('#leftPanel'), rp=document.querySelector('
   o.querySelectorAll('.so-scn').forEach(r=>r.onclick=e=>{ e.stopPropagation(); const i=+r.dataset.scn; SOBJ_SEL='scene'; try{ ST3E.sel='scene'; }catch(x){ globalThis.fpW&&fpW(x); } if(i!==S.sceneI) scnUse(i); else { renderOutliner(); applySceneObj(); } });
   o.querySelectorAll('.so-sub[data-doc]').forEach(r=>docThumbLive(r.querySelector('.so-t'),r.dataset.doc));
   { const dc=o.querySelector('details.so-cards'); if(dc) dc.addEventListener('toggle',()=>{ window.__soCardsOpen=dc.open; }); }
+  o.querySelectorAll('details.so-dg').forEach(g=>docThumbLive(g.querySelector('.so-t'),g.dataset.dg));
+  o.querySelectorAll('details.so-dg').forEach(g=>g.addEventListener('toggle',()=>{ (window.__soDocOpen||(window.__soDocOpen={}))[g.dataset.dg]=g.open; }));
+  o.querySelectorAll('[data-stp]').forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); planStep(b.closest('[data-doc]').dataset.doc,+b.dataset.stp); }; });
   o.querySelectorAll('.so-row[data-card]').forEach(r=>r.onclick=e=>{ e.stopPropagation(); SOBJ_SEL='cards'; ST3E.cardI=+r.dataset.card; try{ st3Select('card'); }catch(x){ globalThis.fpW&&fpW(x); } renderOutliner(); });
   o.querySelectorAll('.so-row:not([data-card]):not(summary):not(.so-scn)').forEach(r=>r.onclick=()=>{ SOBJ_SEL=r.dataset.k; try{ if(window.ST3E) ST3E.sel=r.dataset.k; }catch(x){ globalThis.fpW&&fpW(x); } if(r.dataset.cam) st3CamUse(+r.dataset.cam,false); if(r.dataset.shot){ const x=S.shots[+r.dataset.shot]; if(x){ applyShot(x); sceneChanged(true,true); toast(`已套用鏡頭「${x.name}」`); } } renderOutliner(); applySceneObj(); }); }
 function applySceneObj(){ try{ if(window.ST3&&ST3.shot) st3Select(SOBJ_SEL); }catch(e){ globalThis.fpW&&fpW(e); } ['#sFixture','#sReflKind','#sReflK','#sReflSize','#sAmbK','#sAmbKelvin'].forEach(id=>{ const el=$(id), row=el&&el.closest('.row'), lm=row&&row.closest('details.lmore'); if(lm){ lm.parentNode.insertBefore(row,lm); } }); { const fx=$('#sFixture')?.closest('.row'), sec=fx&&fx.closest('.sec'), first=sec&&sec.querySelector(':scope>.row'); if(fx&&first&&first!==fx) sec.insertBefore(fx,first); }
@@ -7704,8 +7740,86 @@ function planFitCounts(C){ if(!planFitOn()) return; const T=planTotal();
   if(C.layout==='grid'){ C.gridFill=false; if(C.planRow&&C.cols===C._planCols){ if(C.cols!==T) C.size=Math.min(60,Math.floor(90/T)); C.cols=T; C._planCols=T; } else C.planRow=false; /* 一字排開：張數變了仍維持一列，自己改過欄數就照欄數 */
     C.cols=Math.max(1,Math.min(T,C.cols|0||T)); C.rows=Math.max(1,Math.ceil(T/C.cols)); }
   else if(C.layout==='random') C.rn=T; else if(C.layout==='fan'||C.layout==='cascade'||C.layout==='toss') C.n=T; }
+/* r175 第 9 段：設計清單（每款張數）＋排列（自訂、成組、輪流、隨機、逐欄）＋格位圖。張數只在一個地方設，排列只在格位圖調 */
+const PLAN_ORD=[['custom','自訂'],['group','成組'],['cycle','輪流'],['random','隨機'],['cols','逐欄']];
+function planKey(u,pool){ return pool[u.pi].doc+(u.side==='back'?'|b':''); }
+function planArrange(pool,slots){ const C=S.scene, seq=planSeq(pool), n=slots.length; if(!seq.length) return [];
+  const base=Array.from({length:n},(_,i)=>seq[i%seq.length]), ord=C.order||'cycle';
+  if(ord==='cols'&&n&&slots[0].row!=null){ const R=Math.max(...slots.map(s=>s.row))+1; return slots.map(s=>base[Math.min(n-1,s.col*R+s.row)]); } /* 逐欄：成組，但一欄一欄往下填 */
+  if(ord!=='custom') return base;
+  const by=new Map(); base.forEach(u=>{ const k=planKey(u,pool); if(!by.has(k)) by.set(k,[]); by.get(k).push(u); }); const out=new Array(n).fill(null);
+  (C.slotOrder||[]).slice(0,n).forEach((k,i)=>{ const a=by.get(k); if(a&&a.length) out[i]=a.shift(); }); /* 張數改過：保留還在的位置，缺的照成組補上 */
+  const rest=[...by.values()].flat(); for(let i=0;i<n;i++) if(!out[i]) out[i]=rest.shift(); C.slotOrder=out.map(u=>planKey(u,pool)); return out; }
+function planCount(d){ const C=S.scene; if(C.mix==='plan') return planN(d); const sl=($('#table')&&$('#table')._slots)||[]; return sl.filter(x=>x.doc===d.id).length; }
+function planDocs(){ return (S.docs||[]).filter(d=>!d.backOf); }
+function planEnsure(){ const C=S.scene; if(C.mix==='plan'){ if(!C.planMode) C.planMode=planGuessMode(); return; }
+  const sl=($('#table')&&$('#table')._slots)||[], cnt={}; sl.forEach(x=>{ if(x.doc) cnt[x.doc]=(cnt[x.doc]||0)+1; });
+  C.docN={}; planDocs().forEach(d=>{ const k=cnt[d.id]||0; C.docN[d.id]=k; d.use=k>0; }); if(!planDocs().some(d=>planN(d)>0)){ const a=activeDoc(); if(a){ C.docN[a.id]=1; a.use=true; } }
+  C.order=({cols:'cols',halfv:'cols',random:'random',cycle:'cycle'})[C.mix]||'group'; C.mix='plan'; C.planFit=true; C.planMode=planGuessMode(); }
+function planGuessMode(){ const on=planDocs().filter(d=>planN(d)>0); return on.length<=1?'one':on.every(d=>planN(d)===1)?'multi':'mix'; }
+function planModeOf(){ const C=S.scene; return C.mix==='plan'?(C.planMode||planGuessMode()):(planDocs().length>1&&C.mix!=='current'?'mix':'one'); }
+function planTheOne(){ const on=planDocs().filter(d=>planN(d)>0); if(on.length===1) return on[0]; const st=window.ST3, c=st&&st.cards&&st.cards[ST3E.cardI]; const id=ST3E.sel==='card'&&c&&c.userData.slot&&c.userData.slot.doc; return planDocs().find(d=>d.id===id)||activeDoc()||planDocs()[0]; }
+function planSetMode(m){ planEnsure(); const C=S.scene, D=planDocs(), T=planTotal();
+  if(m==='one'){ const one=planTheOne(); D.forEach(d=>planSetN(d,d===one?Math.max(1,T):0)); }
+  else if(m==='multi') D.forEach(d=>planSetN(d,1));
+  C.planMode=m; if(C.order==='custom') C.order='group'; sceneChanged(true,true); setTimeout(()=>{ try{ renderOutliner(); st3Inspector(); }catch(e){ globalThis.fpW&&fpW(e); } },450); saveSoon(); }
+function planStep(id,delta){ planEnsure(); const C=S.scene, D=planDocs(), d=D.find(x=>x.id===id); if(!d) return; const m=C.planMode, k=planN(d);
+  if(m==='one'){ if(k>0) planSetN(d,Math.max(1,k+delta)); else { const T=planTotal(); D.forEach(x=>planSetN(x,x===d?T:0)); } }
+  else if(m==='multi'){ if(delta>0&&k>=1){ C.planMode='mix'; planSetN(d,k+1); } else planSetN(d,delta>0?1:0); }
+  else planSetN(d,Math.max(0,k+delta));
+  sceneChanged(true,true); setTimeout(()=>{ try{ renderOutliner(); st3Inspector(); }catch(e){ globalThis.fpW&&fpW(e); } },450); saveSoon(); }
+function planSetOrder(v){ planEnsure(); const C=S.scene; if(v==='custom'&&!C.slotOrder){ const sl=($('#table')&&$('#table')._slots)||[]; C.slotOrder=sl.map(x=>x.doc+(x.side==='back'?'|b':'')); } C.order=v; const e=$('#sOrder'); if(e) e.value=v; sceneChanged(true,true); setTimeout(()=>st3Inspector(),450); saveSoon(); }
+/* 格位圖：點一格選取、再點另一格互換；從空白（未選的格）拖出方框多選；拖已選的格到別處＝整塊移過去；拖欄頭／列頭＝整欄／整列移位（同 Excel） */
+const SMAP={sel:new Set()};
+function smapKeys(){ const sl=($('#table')&&$('#table')._slots)||[]; return sl.map(x=>x.doc+(x.side==='back'?'|b':'')); }
+function smapCommit(keys){ planEnsure(); const C=S.scene; C.slotOrder=keys; C.order='custom'; const e=$('#sOrder'); if(e) e.value='custom'; sceneChanged(true,true); setTimeout(()=>st3Inspector(),450); saveSoon(); }
+function smapMount(el){ const st=window.ST3, sl=($('#table')&&$('#table')._slots)||[], n=sl.length; if(!n){ el.innerHTML=''; return; }
+  const grid=S.scene.layout==='grid'&&sl[0].row!=null, R=grid?Math.max(...sl.map(x=>x.row))+1:Math.ceil(n/Math.min(n,8)), Cn=grid?Math.max(...sl.map(x=>x.col))+1:Math.min(n,8);
+  const at=(r,c)=>grid?sl.findIndex(x=>x.row===r&&x.col===c):(r*Cn+c<n?r*Cn+c:-1), rc=i=>grid?[sl[i].row,sl[i].col]:[Math.floor(i/Cn),i%Cn];
+  const D=Object.fromEntries((S.docs||[]).map(d=>[d.id,d])), A=i=>String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');
+  let h=`<div class="smap${grid?'':' strip'}" style="--sc:${Cn}">`; if(grid){ h+='<i class="sm-c"></i>'; for(let c=0;c<Cn;c++) h+=`<b class="sm-h" data-col="${c}">${A(c)}</b>`; }
+  for(let r=0;r<R;r++){ if(grid) h+=`<b class="sm-h" data-row="${r}">${r+1}</b>`; for(let c=0;c<Cn;c++){ const i=at(r,c); if(i<0){ h+='<i class="sm-x"></i>'; continue; } const d=D[sl[i].doc]; h+=`<span class="sm-cell${SMAP.sel.has(i)?' on':''}${sl[i].side==='back'?' bk':''}" data-ci="${i}" title="${esc((d&&d.name)||'')}" style="background-image:${d?docThumb(d):'none'}"><em>${i+1}</em></span>`; } }
+  h+='</div>'; el.innerHTML=h; const box=el.firstChild; box.querySelectorAll('.sm-cell').forEach(x=>{ x.style.backgroundImage=''; docThumbLive(x,sl[+x.dataset.ci].doc); });
+  const hl=()=>{ box.querySelectorAll('.sm-cell').forEach(x=>x.classList.toggle('on',SMAP.sel.has(+x.dataset.ci))); try{ ST3E.multi=[...SMAP.sel]; st3MultiHL(); }catch(e){} };
+  const cellAt=e=>{ const t=document.elementFromPoint(e.clientX,e.clientY); return t&&t.closest&&t.closest('.sm-cell'); };
+  box.querySelectorAll('.sm-cell').forEach(cel=>{ cel.onpointerdown=e=>{ e.preventDefault(); const i0=+cel.dataset.ci, moving=SMAP.sel.has(i0)&&!e.shiftKey; let moved=false, last=i0; const [r0,c0]=rc(i0);
+      cel.setPointerCapture(e.pointerId); box.classList.toggle('mv',moving);
+      cel.onpointermove=m=>{ const t=cellAt(m); if(!t) return; const j=+t.dataset.ci; if(j===last&&!moved) return; moved=moved||j!==i0; last=j;
+        if(moving){ box.querySelectorAll('.sm-cell').forEach(x=>x.classList.toggle('tg',+x.dataset.ci===j)); return; }
+        const [r1,c1]=rc(j); SMAP.sel=new Set(); for(let r=Math.min(r0,r1);r<=Math.max(r0,r1);r++) for(let c=Math.min(c0,c1);c<=Math.max(c0,c1);c++){ const k=at(r,c); if(k>=0) SMAP.sel.add(k); } hl(); };
+      cel.onpointerup=()=>{ cel.onpointermove=cel.onpointerup=null; box.classList.remove('mv'); box.querySelectorAll('.tg').forEach(x=>x.classList.remove('tg'));
+        const keys=smapKeys();
+        if(moving&&moved){ const sel=[...SMAP.sel].sort((a,b)=>a-b); if(sel.length===1){ [keys[sel[0]],keys[last]]=[keys[last],keys[sel[0]]]; } else if(!SMAP.sel.has(last)){ const mv=sel.map(i=>keys[i]), rest=keys.filter((_,i)=>!SMAP.sel.has(i)), pos=keys.slice(0,last).filter((_,q)=>!SMAP.sel.has(q)).length+(last>sel[0]?1:0); rest.splice(Math.min(pos,rest.length),0,...mv); keys.splice(0,keys.length,...rest); } /* 多格：整塊移到放開的那格（往後拖放在它後面，往前拖放在它前面） */
+          SMAP.sel=new Set(); smapCommit(keys); return; }
+        if(moved){ return; } /* 框選完成 */
+        if(e.shiftKey){ SMAP.sel.has(i0)?SMAP.sel.delete(i0):SMAP.sel.add(i0); hl(); return; }
+        if(SMAP.sel.size===1&&!SMAP.sel.has(i0)){ const a=[...SMAP.sel][0]; [keys[a],keys[i0]]=[keys[i0],keys[a]]; SMAP.sel=new Set(); smapCommit(keys); return; } /* 點兩格＝互換 */
+        SMAP.sel=SMAP.sel.has(i0)&&SMAP.sel.size===1?new Set():new Set([i0]); hl(); }; }; });
+  box.querySelectorAll('.sm-h').forEach(hd=>{ hd.onpointerdown=e=>{ e.preventDefault(); const isC=hd.dataset.col!=null, k0=+(isC?hd.dataset.col:hd.dataset.row); let k1=k0; hd.setPointerCapture(e.pointerId);
+      const pick=()=>{ SMAP.sel=new Set(); sl.forEach((x,i)=>{ if((isC?x.col:x.row)===k0) SMAP.sel.add(i); }); hl(); }; pick();
+      hd.onpointermove=m=>{ const t=document.elementFromPoint(m.clientX,m.clientY), h2=t&&t.closest&&t.closest(isC?'.sm-h[data-col]':'.sm-h[data-row]'); if(!h2) return; k1=+(isC?h2.dataset.col:h2.dataset.row); box.querySelectorAll('.sm-h').forEach(x=>x.classList.toggle('tg',x===h2&&k1!==k0)); };
+      hd.onpointerup=()=>{ hd.onpointermove=hd.onpointerup=null; box.querySelectorAll('.tg').forEach(x=>x.classList.remove('tg')); if(k1===k0) return;
+        const keys=smapKeys(), M=[]; for(let r=0;r<R;r++){ M.push([]); for(let c=0;c<Cn;c++) M[r].push(at(r,c)); }
+        const perm=isC?[...Array(Cn).keys()]:[...Array(R).keys()]; perm.splice(k0,1); perm.splice(k1,0,k0); /* 整欄／整列拿出來插到新位置，其他依序讓位 */
+        const out=keys.slice(); for(let r=0;r<R;r++) for(let c=0;c<Cn;c++){ const to=M[r][c]; if(to<0) continue; const from=isC?M[r][perm[c]]:M[perm[r]][c]; if(from>=0) out[to]=keys[from]; }
+        SMAP.sel=new Set(); smapCommit(out); }; }; }); }
+function st3PlanGroups(){ const C=S.scene, D=planDocs(); if(!D.length) return [];
+  const ordG=[{l:'排列',t:'seg',o:PLAN_ORD,g:()=>C.mix==='plan'?(C.order||'cycle'):'',s:v=>planSetOrder(v)},
+    {l:'格數',t:'sel',o:[['fit','跟著張數'],['layout','跟著鋪法']],g:()=>C.mix==='plan'&&C.planFit===false?'layout':'fit',s:v=>{ planEnsure(); C.planFit=v==='fit'; sceneChanged(true,true); setTimeout(()=>st3Inspector(),450); saveSoon(); }},
+    {t:'html',mount:smapMount}];
+  const one=D.filter(d=>planCount(d)>0).length<2; /* 只放一款：排列、格位圖用不到，只留格數 */
+  return [...(D.length>1?[{h:'',f:[{t:'seg',o:[['one','一款'],['multi','多款'],['mix','混合']],g:planModeOf,s:planSetMode}]}]:[]),{h:'',f:one?[ordG[1]]:ordG},...st3SizeGroups(D.filter(d=>C.mix==='plan'?planN(d)>0:(d.use!==false&&(C.mix!=='current'||d.id===S.docId))).map(d=>d.id))]; }
+/* 尺寸、紙厚：每款各自（3D 卡片照實際尺寸、照紙厚擠出） */
+function docPaperOf(d){ return d.id===S.docId?S.paper:(d.paper||(d.paper=defaultPaper())); }
+function docSetMM(d,v){ v=Math.max(5,Math.min(2000,+v||90)); d.mmW=+v.toFixed(2); if(d.id===S.docId){ const e=$('#docMM'); if(e) e.value=d.mmW; } try{ renderFx(); }catch(e){} sceneChanged(true,true); saveSoon(); }
+function docSetThick(d,v){ const P=docPaperOf(d); P.thickMM=Math.max(.1,Math.min(3,+v||.35)); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); if(d.id===S.docId){ const e=$('#pThickMM'); if(e){ e.value=P.thickMM; e.dispatchEvent(new Event('input')); } } else { d.svgV=Date.now().toString(36); } sceneChanged(true,true); saveSoon(); }
+function st3SizeGroups(ids){ const D=(ids||[]).map(id=>(S.docs||[]).find(d=>d.id===id)).filter(d=>d&&!d.isRaster); if(!D.length) return [];
+  const nm=d=>(d.name||'SVG').replace(/^樣本卡\s*·\s*/,'').replace(/\.(ai|svg|pdf)$/i,''), mm=d=>withDoc(d.id,()=>cardMMW()), hh=d=>{ const vb=d.vb||(docStore[d.id]&&docStore[d.id].vb)||withDoc(d.id,()=>S.vb)||[1,1]; return mm(d)*vb[1]/vb[0]; }, f1=x=>Math.round(x*10)/10;
+  const th=d=>f1((docPaperOf(d).thickMM??.35)*100)/100;
+  if(D.length===1){ const d=D[0]; return [{h:'尺寸',f:[{l:'寬',u:'mm',g:()=>f1(mm(d)),s:v=>docSetMM(d,v)},{l:'高',u:'mm',g:()=>f1(hh(d)),s:v=>{ const r=mm(d)/hh(d); docSetMM(d,(+v||0)*r); }},{l:'紙厚',u:'mm',g:()=>th(d),s:v=>docSetThick(d,v)}]}]; }
+  return [{h:'寬',f:D.map(d=>({l:nm(d),u:'mm',g:()=>f1(mm(d)),s:v=>docSetMM(d,v)}))},{h:'紙厚',f:D.map(d=>({l:nm(d),u:'mm',g:()=>th(d),s:v=>docSetThick(d,v)}))}]; }
 function planSeq(pool,n){ const C=S.scene, by=new Map(); pool.forEach((pe,pi)=>{ if(!by.has(pe.doc)) by.set(pe.doc,[]); const u=by.get(pe.doc); u.push({pi,side:'front'}); if(pe.back) u.push({pi,side:'back'}); });
-  const rnd=mulberry(C.seed*389+3), ord=C.order||'cycle', flip=(C.flipRatio??50)/100, out=[];
+  const rnd=mulberry(C.seed*389+3), ord0=C.order||'cycle', ord=(ord0==='custom'||ord0==='cols')?'group':ord0, flip=(C.flipRatio??50)/100, out=[];
   const docs=(S.docs||[]).filter(d=>by.has(d.id)).map(d=>({u:by.get(d.id),k:planN(d)})).filter(x=>x.k>0);
   if(!docs.length) return pool.map((pe,pi)=>({pi,side:'front'}));
   if(ord==='group') docs.forEach(x=>{ for(let j=0;j<x.k;j++) out.push(x.u[j%x.u.length]); });
@@ -7811,9 +7925,9 @@ function renderScene(){
   // 正反面：有背面的池項目展開成「正、反」兩個單位；依序／逐列／逐欄輪流時正反交替，其餘依「翻面比例」隨機翻
   const units=[]; pool.forEach((pe,pi)=>{ units.push({pi,side:'front'}); if(pe.back) units.push({pi,side:'back'}); });
   const n=pool.length, nu=units.length, flip=(C.flipRatio??50)/100, cl=(v,m)=>Math.max(0,Math.min(m-1,v));
-  const seq=C.mix==='plan'?planSeq(pool):null;
+  const seq=C.mix==='plan'?planArrange(pool,slots):null;
   const pickUnit=(sl,i)=>{
-    if(seq) return seq[i%seq.length];
+    if(seq) return seq[i];
     const byUnit=k=>units[((k%nu)+nu)%nu]; const bySide=pi=>({pi, side:(pool[pi].back && rnd()<flip)?'back':'front'});
     if(nu===1) return units[0];
     switch(C.mix){ case 'random': return bySide(Math.floor(rnd()*n)); case 'rows': return byUnit(sl.row??i); case 'cols': return byUnit(sl.col??i);
