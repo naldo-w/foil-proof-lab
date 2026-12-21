@@ -5514,10 +5514,12 @@ function stSweepInit(sec,mode){ const st=ST3, T=st.THREE, {ax,dz}=stSweepAxes(),
   if(mode==='each'){ /* r172 逐張：不同款的卡，鏡頭照路徑順序逐張拉近、停下掃光（卡浮起輕搖＋跟著卡的 hover 燈），再移到下一張，最後拉回全景；同一款多張就不拉近，整組一起掃光 */
     const gq=new T.Quaternion(); (cards[0].parent||st.scene).getWorldQuaternion(gq); gq.invert(); const cam=st.shot||st.cam, cs=cards.filter(c=>c.isMesh), dk=c=>(c.userData.slot&&c.userData.slot.doc)||S.docId;
     const vis=cs.filter(c=>{ const v=c.getWorldPosition(new T.Vector3()).project(cam); return Math.abs(v.x)<=1&&Math.abs(v.y)<=1&&v.z<1; }), pool=vis.length?vis:cs, docs=new Set(pool.map(dk));
-    if(docs.size<2){ /* 同一款：整組輕搖，hover 燈沿路徑走過整組 */
-      const P=stPathWorld(pool,path,dep*1.6), hov=stHovLight(dep,dep*.8); hov.userData.I*=2.5; /* 整組：卡片少搖、燈加亮，亮點走過才看得出來 */
-      return {mode:'group', sec:+(S.scene.sweepSec||4), keep, base:st.lamp.position.clone(), ax, P, hov, kw:keep.w, kh:keep.h, a1:ax.clone().applyQuaternion(gq), a2:dz.clone().applyQuaternion(gq), th:3.5*Math.PI/180,
-        cards:cs.map(c=>({c,q:c.quaternion.clone(),p:c.position.clone(),y0:stCardMinY(c)}))}; }
+    if(docs.size<2){ /* r173 同一款：hover 游標沿路徑走過整組，游標經過哪張，哪張自己跟著轉（同手動光：游標那邊壓下、對邊翹起），燈跟著走 */
+      const P=stPathWorld(pool,path,dep*1.6), hov=stHovLight(dep,dep*.8); hov.userData.I*=2.5; cam.updateMatrixWorld(true);
+      const box=c=>{ const bb=new T.Box3().setFromObject(c), xs=[], ys=[]; for(let i=0;i<8;i++){ const v=new T.Vector3(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z).project(cam); xs.push(v.x); ys.push(v.y); }
+        return {cx:(Math.min(...xs)+Math.max(...xs))/2, cy:(Math.min(...ys)+Math.max(...ys))/2, hx:(Math.max(...xs)-Math.min(...xs))/2||1, hy:(Math.max(...ys)-Math.min(...ys))/2||1}; };
+      return {mode:'group', sec:+(S.scene.sweepSec||4), keep, base:st.lamp.position.clone(), ax, P, hov, kw:keep.w, kh:keep.h, a1:ax.clone().applyQuaternion(gq), a2:dz.clone().applyQuaternion(gq), th:15*Math.PI/180, cam,
+        cards:cs.map(c=>({c,q:c.quaternion.clone(),p:c.position.clone(),y0:stCardMinY(c),b:box(c),x:0,y:0}))}; }
     const seen=new Set(), list=stPathOrder(pool,path).filter(c=>{ const d=dk(c); if(seen.has(d)) return false; seen.add(d); return true; }), each=Math.max(.3,+(S.scene.sweepEach||2)), mv=Math.max(0,+(S.scene.sweepMove??.8));
     const q0=cam.quaternion.clone(), p0=cam.position.clone(), cp=p0.clone(), fw=new T.Vector3(0,0,-1).applyQuaternion(q0), rt=new T.Vector3(1,0,0).applyQuaternion(q0), upv=new T.Vector3(0,1,0).applyQuaternion(q0), [cw,ch]=camWH(), tv=Math.tan((S.scene.fov3d||35)*Math.PI/360), asp=cw/ch; /* 用相機框本身的視角（畫面上的鏡頭視角會放寬露出框外） */
     const items=list.map(c=>{ const mm=stMirror([c]), d=c.userData.dim||{w:dep,h:dep}, sz=Math.max(d.w,d.h), up=cp.clone().sub(mm.c).normalize(), b=new T.Box3().setFromObject(c), ctr=b.getCenter(new T.Vector3()); let hw=0,hh=0;
@@ -5579,10 +5581,13 @@ function stSweepApply(sw,t){ const st=ST3, T=st.THREE, w=2*Math.PI*t/sw.sec, Q=T
       const dy=o.y0-stCardMinY(o.c); if(dy>0){ const wp=o.c.getWorldPosition(new T.Vector3()); wp.y+=dy; o.c.parent.worldToLocal(wp); o.c.position.copy(wp); } });
     if(k>=0){ const o=sw.items[k], e=Math.sin(Math.PI*u), c=o.hc.clone().addScaledVector(o.up,o.lift*e*e); sw.hov.position.copy(c).addScaledVector(o.rd,o.D); sw.hov.lookAt(c); sw.hov.intensity=sw.hov.userData.I*Math.min(1,e*3); } else sw.hov.intensity=0;
     st.lamp.position.copy(sw.base); }
-  else if(sw.mode==='group'){ const a=sw.th*Math.sin(w), b=sw.th*.35*Math.sin(2*w), Q=T.Quaternion; /* 同一款多張：整組一起輕搖，hover 燈沿路徑走一趟 */
-    sw.cards.forEach(o=>{ o.c.quaternion.copy(new Q().setFromAxisAngle(sw.a1,a).multiply(new Q().setFromAxisAngle(sw.a2,b))).multiply(o.q); o.c.position.copy(o.p);
-      const dy=o.y0-stCardMinY(o.c); if(dy>0){ const wp=o.c.getWorldPosition(new T.Vector3()); wp.y+=dy; o.c.parent.worldToLocal(wp); o.c.position.copy(wp); } });
-    const h=new T.Vector3(), u=(1-Math.cos(w))/2; sw.hov.position.copy(stPathAt(sw.P,u,h)); sw.hov.lookAt(h); sw.hov.intensity=sw.hov.userData.I*Math.min(1,Math.sin(Math.PI*u)*4+.15); st.lamp.position.copy(sw.base); }
+  else if(sw.mode==='group'){ const Q=T.Quaternion, h=new T.Vector3(), u=(1-Math.cos(w))/2, cl=v=>Math.max(-1,Math.min(1,v)); /* r173 同一款多張：每張各自看游標在牠上面的哪裡 */
+    sw.hov.position.copy(stPathAt(sw.P,u,h)); sw.hov.lookAt(h); const env=Math.min(1,Math.sin(w/2)*5); sw.hov.intensity=sw.hov.userData.I*Math.max(.15,env); st.lamp.position.copy(sw.base);
+    const v=h.clone().project(sw.cam);
+    sw.cards.forEach(o=>{ const nx=(v.x-o.b.cx)/o.b.hx, ny=(v.y-o.b.cy)/o.b.hy, e=Math.max(Math.abs(nx),Math.abs(ny))-1, k=e<=0?1:Math.max(0,1-e/.22), wk=k*k*(3-2*k)*env;
+      o.x=cl(nx)*wk; o.y=cl(ny)*wk;
+      o.c.quaternion.copy(new Q().setFromAxisAngle(sw.a1,-o.y*sw.th).multiply(new Q().setFromAxisAngle(sw.a2,o.x*sw.th))).multiply(o.q); o.c.position.copy(o.p);
+      const dy=o.y0-stCardMinY(o.c); if(dy>0){ const wp=o.c.getWorldPosition(new T.Vector3()); wp.y+=dy; o.c.parent.worldToLocal(wp); o.c.position.copy(wp); } }); }
   else if(sw.P){ const h=new T.Vector3(); sw.hov.position.copy(stPathAt(sw.P,(1-Math.cos(w))/2,h)); sw.hov.lookAt(h); st.lamp.position.copy(sw.base); }
   else { const p=sw.base.clone().addScaledVector(sw.ax,-sw.A*Math.cos(w)); p.y=Math.max(p.y,.02); st.lamp.position.copy(p); }
   if(S.scene.aim!==false) st.lamp.lookAt(st.target.position);
