@@ -7930,7 +7930,7 @@ function renderScene(){
     if(nu===1) return units[0];
     switch(C.mix){ case 'random': return bySide(Math.floor(rnd()*n)); case 'rows': return byUnit(sl.row??i); case 'cols': return byUnit(sl.col??i);
       case 'half': return bySide(cl(Math.floor(sl.x/C.W*n),n)); case 'halfv': return bySide(cl(Math.floor(sl.y/C.H*n),n)); default: return byUnit(i); } };
-  { const R=sceneRef(); slots.forEach((sl,i)=>{ const u=pickUnit(sl,i); owner[i]=u.pi; sl.side=u.side; sl.doc=pool[u.pi].doc; const vb=pool[u.pi].vb; if(R.of) sl.w*=R.of(sl.doc)/R.mm; if(vb && vb[1]) sl.h=sl.w*vb[1]/vb[0]; sl._m=null; }); } // 不同檔案比例不同：高度依各自 viewBox
+  { const R=sceneRef(); slots.forEach((sl,i)=>{ const u=pickUnit(sl,i); owner[i]=u.pi; sl.side=u.side; sl.doc=pool[u.pi].doc; const vb=pool[u.pi].vb; if(R.of) sl.w*=R.of(sl.doc)/R.mm; if(vb && vb[1]) sl.h=sl.w*vb[1]/vb[0]; sl._m=null; }); } try{ const hm=document.querySelector('#st3insp .si-html'); if(hm&&hm.querySelector('.smap')){ clearTimeout(window.__smT); window.__smT=setTimeout(()=>{ if(hm.isConnected&&!document.querySelector('#st3insp .smap.mv')) smapMount(hm); },60); } }catch(e){ globalThis.fpW&&fpW(e); } /* r175 卡片重新分配後，格位圖跟著更新 */ // 不同檔案比例不同：高度依各自 viewBox
   slots.forEach((sl,i)=>{
     const d=document.createElement('div'); d.className='slot'+(wire?' wire':'');
     const m=slotMatrix(sl); // 3 軸旋轉的正交投影 = 仿射矩陣（原點在卡片中心）
