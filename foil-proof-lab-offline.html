@@ -1352,7 +1352,7 @@ aside.panel .lay-row .lay-f input[type=number]{width:0!important;flex:1;min-widt
 .lay-link{width:8px;height:8px;margin:0 -1px;background:var(--track,rgba(127,127,127,.1));z-index:1}
 .lay-lock{margin-left:8px;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--fg2);display:grid;place-items:center;cursor:pointer}
 .lay-lock.on{background:rgba(13,153,255,.18);color:#5cb0ff}
-#pLink{margin-left:0;width:24px;height:22px}#pLink .brk{display:none}#pLink:not(.on) .brk{display:inline}
+.pdb{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:6px 4px;margin:8px 0 2px}.pdb button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--muted);font:9px/1 var(--mono,ui-monospace,monospace)}.pdb button i{width:24px;height:24px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.pdb button.on i{box-shadow:0 0 0 2px var(--panel,#fff),0 0 0 3.5px #0d99ff}.pdb button.on{color:var(--text)}
 /* 左欄 … 與縮圖大小 */
 #card3d{transform-origin:50% 50%}
 .fx2-del{display:block;width:calc(100% - 32px);margin:16px;height:28px;border:0;border-radius:6px;background:transparent;color:#ff453a;font:510 13px/28px -apple-system,'SF Pro','PingFang TC',sans-serif;cursor:pointer}
@@ -2046,11 +2046,12 @@ body:not(.viewer) .stage>.bmc{display:none!important}
         <div class="lay-row"><label class="lay-f"><span>W</span><input type="number" id="laW" step="0.1" min="5" max="2000"><u>mm</u></label><i class="lay-link"></i><label class="lay-f"><span>H</span><input type="number" id="laH" step="0.1" min="5" max="2000"><u>mm</u></label><button type="button" class="lay-lock on" id="laLock" title="按比例縮放"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="10" height="10" rx="1.5"/><path d="M6 6l4 4M10 7v3H7"/></svg></button></div>
       </div>
       <div class="sec" data-sec="p-color">
-        <div class="sec-h" data-help="sec-pcolor">紙色 <span><button type="button" class="lay-lock on" id="pLink" title="紙紋與紙色一起套用" aria-pressed="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6.6 9.4l2.8-2.8"/><path d="M7.4 4.6l1-1a2.4 2.4 0 013.4 3.4l-1 1"/><path d="M8.6 11.4l-1 1a2.4 2.4 0 01-3.4-3.4l1-1"/><path class="brk" d="M3 3l10 10"/></svg></button></span></div>
+        <div class="sec-h" data-help="sec-pcolor">紙色</div>
         <div class="row two"><label>顏色</label>
           <div class="colorwrap"><input type="color" id="pColor"><span class="hex" id="pColorHex"></span></div></div>
         <div class="row two" style="margin-top:6px"><label>常用</label>
           <div id="pSwatches"></div></div>
+        <div class="pdb" id="pDB" hidden></div>
       </div>
       <div class="sec" data-sec="p-tex">
         <div class="sec-h" data-help="sec-ptex">紙質 <span><button class="btn small ghost" id="pReset" title="紙質地不變，紙色、紋理、厚度回到預設">重設</button></span></div>
@@ -4181,7 +4182,7 @@ function applyPaper(){
   // paper tab controls
   $('#pColor').value=P.color; $('#pColorHex').textContent=P.color;
   refreshTexOptions();
-  $('#pTex').value=P.texture; $('#pTexNote').textContent=paperInfo(P).note; paperLinkUI();
+  $('#pTex').value=P.texture; $('#pTexNote').textContent=paperInfo(P).note; paperDBUI();
   { const u=P.texture.startsWith('u:') ? texSource(P) : null; $('#pTexDel').hidden=!u; const pv=$('#pTexPrev'); pv.hidden=!u; if(u) pv.style.backgroundImage=`url("${u.uri}")`; } $('#pBlend').value=P.blend;
   setRange('#pStrength',P.strength,PCT); setRange('#pRelief',P.relief,v=>(+v).toFixed(2)+'×'); setRange('#pAz',P.az,v=>v+'°');
   setRange('#pThickMM',P.thickMM??.35,v=>(+v).toFixed(2)+'mm'); setRange('#pReliefK',P.reliefK??1,v=>(+v).toFixed(2)+'×'); setRange('#pBackBlur',P.backBlur??2.1,v=>(+v).toFixed(1)+'px'); setRange('#pBackK',P.backK??1,v=>(+v).toFixed(2)+'×');
@@ -6633,10 +6634,10 @@ new ResizeObserver(()=>{ if(S){ fitCard(); fitScene(); } }).observe(stage);
 /* ---------- paper controls ---------- */
 $('#pColor').addEventListener('input', e=>{ S.paper.color=e.target.value; S.paper.colorManual=true; applyPaper(); save(); }); /* r166 手動選過紙色 → 換紙質地時保留 */
 /* r166 換紙質地：帶出該紙的預設色（你手動選過紙色就保留）、預設紋理與常用克重 */
-function texDefaults(P){ const t=paperInfo(P); if(P.texture.startsWith('u:')){ const u=texSource(P); if(u&&u.color&&!P.colorManual) P.color=u.color; P.strength=.45; P.grain=.3; P.gloss=.1; P.relief=1; return; } P.grain=t.grain; P.gloss=t.gloss; P.relief=1; if(t.color&&!P.colorManual) P.color=t.color; if(t.strength!=null) P.strength=t.strength; if(t.gsm&&t.gsm.length){ const g=t.gsm.includes(300)?300:t.gsm[Math.min(t.gsm.length-1,Math.floor(t.gsm.length/2))]; P.thickMM=+(g/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); } }
+function texDefaults(P){ const t=paperInfo(P); if(P.texture.startsWith('u:')){ const u=texSource(P); P.strength=.45; P.grain=.3; P.gloss=.1; P.relief=1; return; } P.grain=t.grain; P.gloss=t.gloss; P.relief=1; paperDBSnap(P); if(t.strength!=null) P.strength=t.strength; if(t.gsm&&t.gsm.length){ const g=t.gsm.includes(300)?300:t.gsm[Math.min(t.gsm.length-1,Math.floor(t.gsm.length/2))]; P.thickMM=+(g/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); } }
 $('#pTex').addEventListener('change', e=>{ const P=S.paper; P.texture=e.target.value; texDefaults(P); applyPaper(); save(); });
 /* r166 紙張重設：紙質地不變，其餘回到預設（紙色回到這種紙的預設色） */
-function paperReset(){ const P=S.paper, d=defaultPaper(); ['strength','relief','grain','scale','az','blend','gloss','tilt','auto','thickMM','reliefK','backBlur','backK','backBlurManual','colorManual','color'].forEach(k=>P[k]=d[k]); texDefaults(P); clearMasks(); applyPaper(); renderFx(); save(); toast('紙張已重設'); }
+function paperReset(){ const P=S.paper, d=defaultPaper(); ['strength','relief','grain','scale','az','blend','gloss','tilt','auto','thickMM','reliefK','backBlur','backK','backBlurManual','colorManual','color'].forEach(k=>P[k]=d[k]); { const t=paperInfo(P); if(t&&t.color) P.color=t.color; } texDefaults(P); clearMasks(); applyPaper(); renderFx(); save(); toast('紙張已重設'); }
 $('#pReset').addEventListener('click', e=>{ e.stopPropagation(); paperReset(); });
 $('#pBlend').addEventListener('change', e=>{ S.paper.blend=e.target.value; applyPaper(); save(); });
 [['#pStrength','strength'],['#pRelief','relief'],['#pAz','az'],['#pGrain','grain'],['#pScale','scale'],['#pGloss','gloss'],['#pTilt','tilt'],['#pRadius','radius']].forEach(([sel,p])=>{
@@ -6652,20 +6653,21 @@ $('#pReliefK').addEventListener('input', e=>{ S.paper.reliefK=+e.target.value; a
 $('#pBackBlur').addEventListener('input', e=>{ S.paper.backBlur=+e.target.value; S.paper.backBlurManual=true; clearMasks(); applyPaper(); renderFx(); save(); });
 $('#pBackK').addEventListener('input', e=>{ S.paper.backK=+e.target.value; clearMasks(); applyPaper(); renderFx(); save(); });
 /* r167 紙色色票分三類（r171 加馬諦斯 48 色）：常用／新百代 Keaykolour 40 色（點了就換成新百代紙，紙厚不在該色的基重裡就換到最近的） */
-function kkPick(k){ const P=S.paper; if(!P.colorManual&&!/^shinbaidai/.test(P.texture)){ P.texture='shinbaidai'; texDefaults(P); } P.color=k[3]; /* 連動時連紙紋一起換成新百代；分開時只換紙色 */
+function kkPick(k){ const P=S.paper; P.color=k[3]; /* 紙材優先：色票只換紙色，紙材不動 */
   const g=k[4].split(' ').map(x=>parseInt(x)), cur=Math.round((P.thickMM??.35)*860);
   if(/^shinbaidai/.test(P.texture)&&!g.some(x=>Math.abs(x-cur)<=20)){ const n=g.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a); P.thickMM=+(n/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); clearMasks(); toast(`${kkName(k)} 沒有 ${Math.round(cur/10)*10}gsm，紙厚改成 ${n}gsm`); }
   applyPaper(); try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); }
 function gmPick(k){ const P=S.paper, own='matisse'+k[0], tex=k[0]==='F6150'?'matisse':(PAPERS[own]?own:null);
-  if(!P.colorManual){ if(tex&&P.texture!==tex){ P.texture=tex; texDefaults(P); } else if(!tex&&!/^matisse/.test(P.texture)){ P.texture='matisse'; texDefaults(P); } } /* 連動時：有實拍紙紋的色號直接換成那款紙；分開時只換紙色 */
+  if(/^matisse/.test(P.texture)&&tex&&P.texture!==tex){ P.texture=tex; texDefaults(P); } else if(/^matisse/.test(P.texture)&&!tex&&P.texture!=='matisse'){ P.texture='matisse'; texDefaults(P); } /* 已經是馬諦斯：有實拍紙紋的色號換到那張紙紋；其他紙材只換紙色 */
   P.color=k[1]; const cur=Math.round((P.thickMM??.35)*860);
   if(/^matisse/.test(P.texture)&&![100,300].some(x=>Math.abs(x-cur)<=20)){ const n=cur<200?100:300; P.thickMM=+(n/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); clearMasks(); toast(`馬諦斯 ${k[0]} 沒有 ${Math.round(cur/10)*10}gsm，紙厚改成 ${n}gsm`); }
   applyPaper(); try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); }
-/* 紙紋／紙色連動：連動時選質地帶出該紙的紙色、點新百代／馬諦斯色票連紙紋一起換；分開時各換各的。用色輪或常用色會自動分開（規則 3：手動選過的紙色保留） */
-function paperLinkUI(){ const b=$('#pLink'); if(!b||!S||!S.paper) return; const on=!S.paper.colorManual; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.title=on?'紙紋與紙色一起套用':'紙紋與紙色分開套用'; }
-$('#pLink').addEventListener('click', e=>{ e.stopPropagation(); const P=S.paper; P.colorManual=!P.colorManual;
-  if(!P.colorManual){ const own=(/^shinbaidai/.test(P.texture)&&kkOf(P.color))||(/^matisse/.test(P.texture)&&gmOf(P.color)); if(!own){ const t=P.texture.startsWith('u:')?texSource(P):paperInfo(P); if(t&&t.color) P.color=t.color; } }
-  applyPaper(); save(); toast(P.colorManual?'紙紋與紙色分開套用':'紙紋與紙色一起套用'); });
+/* 紙材優先（N 12-21）：紙色預設獨立；紙材有紙色資料庫（新百代、馬諦斯）時，紙色下列出色票按鈕＋編號，換到這種紙材時紙色對到色庫裡最接近的色號 */
+function paperDB(tex){ tex=tex||''; if(/^shinbaidai/.test(tex)) return KEAYKOLOUR.map(k=>({n:k[0],c:k[3],t:kkName(k),pick:()=>kkPick(k)})); if(/^matisse/.test(tex)) return GMUND.map(k=>({n:k[0],c:k[1],t:'馬諦斯 '+k[0],pick:()=>gmPick(k)})); return null; }
+function paperDBSnap(P){ const db=paperDB(P.texture); if(!db) return; const cur=String(P.color||'').toLowerCase(); if(db.some(d=>d.c===cur)) return; const [r,g,b]=hexToRGB01(cur||'#ffffff'); let best=db[0], bd=9; db.forEach(d=>{ const [r2,g2,b2]=hexToRGB01(d.c), e=(r-r2)**2*.3+(g-g2)**2*.59+(b-b2)**2*.11; if(e<bd){ bd=e; best=d; } }); P.color=best.c; }
+function paperDBUI(){ const h=$('#pDB'); if(!h||!S||!S.paper) return; const P=S.paper, db=paperDB(P.texture), key=db?P.texture.replace(/^(matisse|shinbaidai).*/,'$1'):'';
+  if(h.dataset.k!==key){ h.dataset.k=key; h.innerHTML=''; h.hidden=!db; (db||[]).forEach(d=>{ const b=document.createElement('button'); b.type='button'; b.title=d.t; b.dataset.c=d.c; b.innerHTML=`<i style="background:${d.c}"></i><span>${d.n}</span>`; b.addEventListener('click',d.pick); h.appendChild(b); }); }
+  const cur=String(P.color||'').toLowerCase(); h.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===cur)); }
 function pswTab(){ const h=$('#pSwatches'), P=S&&S.paper; if(!h||!P) return; const t=(/^shinbaidai/.test(P.texture||'')||!!kkOf(P.color))?1:(/^matisse/.test(P.texture||'')||!!gmOf(P.color))?2:0; h.querySelectorAll('.lp-tabbar span').forEach((x,i)=>x.classList.toggle('on',i===t)); h.querySelectorAll('.lp-pane').forEach((x,i)=>x.hidden=i!==t); }
 { const host=$('#pSwatches'); host.innerHTML='<div class="lp-tabbar"><span class="on">常用</span><span>新百代 Keaykolour</span><span>馬諦斯 Colors Matt</span></div><div class="lp-pane swatches"></div><div class="lp-pane swatches" hidden></div><div class="lp-pane swatches" hidden></div>';
   const [ps,pk,pg]=host.querySelectorAll('.lp-pane'), mk=(pane,c,n,fn)=>{ const b=document.createElement('button'); b.type='button'; b.style.background=c; b.title=n; b.dataset.c=c; b.addEventListener('click',fn); pane.appendChild(b); };
@@ -6762,7 +6764,7 @@ const HELP = {
   'sec-bg':'桌面材質：素色／霧面／亮面只差在反光；木材、石材、布、皮革會疊上程序紋理（可調尺寸與強度），顏色仍由色盤決定（木材另有深淺快選）。反光關掉 = 消光桌面（絨布），光只照亮卡片；光斑 = 燈在桌面上留下的漫反射；光澤 = 鏡面高光（落在反光區）。',
   'sec-light':'單一主燈固定在桌面空間（像 3D 軟體的聚光燈）：燈球 = 位置（拖曳在同高度移動）、▲▼ 或 Shift+拖曳 = 高度、十字 = 照向的目標。改視角時燈不動，反光區（小白點）由真實鏡面幾何算出，所以俯角、方位一改，高光會落到不同的卡上。聚焦 = 光錐大小（虛線圓）、柔光 = 錐緣漸變；大小 = 燈的面積：小燈高光銳利、影子硬。壓痕與打凸打凹的明暗方向跟著燈走；背光或傾斜的卡會變暗。',
   'sec-card':'紙厚：卡片下緣露出實心紙邊，交疊時後放的卡依厚度墊高；卡片依疊放順序繪製，微傾也不會互相穿透。離桌越高影子越遠、越糊、越淡。',
-  'sec-pcolor':'紙張本身的顏色。上傳時若偵測到滿版底色矩形，會自動當成紙色並移到「不印」圖層。右邊的連結鈕亮著時，紙紋與紙色一起套用：選質地會帶出那款紙的顏色，點新百代或馬諦斯色票會連紙紋一起換。按一下變成分開套用：選質地只換紙紋、點色票只換紙色。用色輪或常用色挑顏色時會自動分開，之後換質地也保留你挑的顏色。',
+  'sec-pcolor':'紙張本身的顏色。上傳時若偵測到滿版底色矩形，會自動當成紙色並移到「不印」圖層。紙色和紙材各自設定，換紙材不會改紙色。紙材有紙色資料庫時（新百代、馬諦斯），紙色下會列出它的色票和編號，換到這種紙材時紙色會對到最接近的色號。',
   'sec-ptex':'紙質決定表面凹凸；紋理以高度圖打光生成，可調強度、深度、顆粒、尺寸、光源角度與混合方式。',
   'sec-show':'單張模式的展示設定：滑鼠傾斜幅度、圓角、閒置自動掃光。不影響版面與匯出。',
   'sec-file':'文字若未轉外框，會以系統已安裝字型顯示；交付打樣前建議在 Illustrator／Affinity 先「建立外框」再上傳。上傳的 SVG 只在本機處理。',
