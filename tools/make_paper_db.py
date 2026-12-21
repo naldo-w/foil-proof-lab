@@ -8,7 +8,18 @@ import argparse, json, pathlib, sys
 import numpy as np
 from PIL import Image, ImageOps, ImageFilter
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
-from make_paper_big import height_map, seamless
+from make_paper_big import height_map
+
+def seamless(h, band):
+    """四邊接得起來：位移半張讓接縫落在十字中線再交叉淡入。拆成低頻（線性淡入）＋高頻（保變異數淡入），
+    小張紋理的大片明暗不會在十字中線被放大成亮帶或暗帶。"""
+    H,W=h.shape; f=h.astype(np.float32)-128
+    def low(x): return np.asarray(Image.fromarray(np.clip(x+128,0,255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(band/2)),dtype=np.float32)-128
+    o_lo=low(f); o_hi=f-o_lo; sh=np.roll(np.roll(f,H//2,0),W//2,1); s_lo=np.roll(np.roll(o_lo,H//2,0),W//2,1); s_hi=sh-s_lo
+    d=np.minimum(np.abs(np.arange(H)-H//2)[:,None]+0*np.arange(W)[None,:], np.abs(np.arange(W)-W//2)[None,:]+0*np.arange(H)[:,None])
+    t=np.clip(d/band,0,1); w=1-t*t*(3-2*t)
+    out=o_lo*w+s_lo*(1-w)+(o_hi*w+s_hi*(1-w))/np.sqrt((1-w)**2+w**2)
+    return np.clip(128+out,0,255).astype(np.uint8)
 
 MAT={'DSC03040':'F6146','DSC03042':'F6184','DSC03043':'F6127','DSC03044':'F6112','DSC03045':'F6111','DSC03046':'F6136','DSC03047':'F6194','DSC03048':'F6135','DSC03049':'F6192','DSC03050':'F6154','DSC03051':'F6104','DSC03052':'F6106','DSC03053':'F6138','DSC03054':'F6137','DSC03055':'F6131','DSC03056':'F6186','DSC03057':'F6132','DSC03058':'F6128','DSC03059':'F6103','DSC03060':'F6172','DSC03061':'F6162','DSC03062':'F6144','DSC03063':'F6101','DSC03064':'F6134','DSC03065':'F6155','DSC03066':'F6159','DSC03067':'F6190','DSC03068':'F6114','DSC03069':'F6191','DSC03070':'F6160','DSC03071':'F6145','DSC03072':'F6125','DSC03073':'F6185','DSC03074':'F6123','DSC03075':'F6193','DSC03076':'F6157','DSC03077':'F6163','DSC03078':'F6189','DSC03079':'F6187','DSC03080':'F6188','DSC03081':'F6110','DSC03313':'F6107','DSC03316':'F6116','DSC03317':'F6121','F6149':'F6149','F6150':'F6150','F6199':'F6199'}
 # key → (目錄, 檔名, px/mm, 搜尋範圍（佔整張的比例 x0,y0,x1,y1）, 邊長 px, 紙色從照片取並以白紙底白平衡的範圍或 None)
@@ -40,13 +51,16 @@ def main():
     for key,(d,fn,pxmm,box,n,wb) in jobs(a).items():
         if a.only and key not in a.only.split(','): continue
         full=ImageOps.exif_transpose(Image.open(pathlib.Path(d)/fn)).convert('RGB'); W,H=full.size; g=full.convert('L')
+        g=g.filter(ImageFilter.GaussianBlur(.8))   # 去掉相機逐像素雜訊（暗色照片特別多），紙紋本身都大於 2px
         if box[0]=='px': bx=box[1:]
         else: bx=(int(box[0]*W),int(box[1]*H),int(box[2]*W),int(box[3]*H))
         n=min(n,bx[2]-bx[0],bx[3]-bx[1])
         x,y=sharpest(g,bx,n)
         pad=int(pxmm*12); X0,Y0=max(0,x-pad),max(0,y-pad); sub=g.crop((X0,Y0,min(W,x+n+pad),min(H,y+n+pad)))
-        h=height_map(sub,pxmm)[y-Y0:y-Y0+n,x-X0:x-X0+n]; sig=float(h.std()) or 1.0
-        hm=seamless(np.clip(128+(h-h.mean())*(40/sig),0,255).astype(np.uint8),max(24,n//16))
+        h=height_map(sub,pxmm if pxmm>10 else pxmm/2)[y-Y0:y-Y0+n,x-X0:x-X0+n]; sig=float(h.std()) or 1.0
+        z=(h-h.mean())*(40/sig)
+        if key.startswith('hanf'): z=60*np.tanh(z/60)   # Hanf 照片是斜光拍的，陰影形成很深的暗尾巴，白紙上會變成一道道暗痕：把兩端壓柔
+        hm=seamless(np.clip(128+z,0,255).astype(np.uint8),max(24,n//16))
         p=root/'swatch'/'paper'/(key.replace('@','_')+'.webp'); Image.fromarray(hm).convert('RGB').save(p,'WEBP',quality=80,method=6)
         im=full.crop((x,y,x+n,y+n)); rgb=np.median(np.asarray(im.resize((64,64),Image.BOX)).reshape(-1,3),axis=0)
         lum=float(np.asarray(im.convert('L'),dtype=np.float32).mean())
@@ -54,21 +68,26 @@ def main():
         if wb:  # 以色卡白紙底白平衡（白紙當 #f2f1ee），取紙色
             bg=np.median(np.asarray(full.crop(wb)).reshape(-1,3),axis=0); c=np.clip(rgb*np.array([242,241,238])/bg,0,255)
             m['color']='#%02x%02x%02x'%tuple(int(v) for v in c)
-        m['lum']=round(lum,1); meta[key]=m
+        m['lum']=round(lum,1); m['camp']=round(min(1.5,m['rel']*2.9/.157),3)   # 顏色起伏強度初值（之後 tools 校準會依 3D 渲染量測再調）
+        meta[key]=m
         print(f'{key:16} {n/pxmm:5.1f}mm @{x},{y} σ={sig:5.2f} rel={m["rel"]:.4f} {p.stat().st_size/1024:6.1f}KB {m.get("color","")}')
-    # 起伏強度：同一款紙不分顏色，實體凹凸一樣；深色照片的高通多半是纖維反光與雜訊，所以用這款紙淺色照片的 σ 中位數當起伏（bsig）
-    # Cotton 只有深灰 FCC03 的清楚照片：起伏用色卡上淺色片（FCC01／02 σ≈2.0、相對 0.0112）×2.2（同色色片和近拍的清晰度比）≈ 和馬諦斯相近
-    if 'cotton' in meta: meta['cotton']['bsig']=4.4; meta['cotton']['brel']=0.035
-    for k in [k for k in meta if k.startswith('cotton@')]: del meta[k]
-    # Hanf 照片解析度低（約 8 px/mm），細紋流失，顏色起伏 ×1.4 補回和原圖相近（量 3D 近拍對原圖的相對起伏）
-    for k in ('hanf10','hanf50','hanf100'):
-        if k in meta: meta[k]['brel']=round(meta[k]['rel']*1.4,4)
+    # 凹凸（bump）強度：同一款紙不分顏色，實體凹凸一樣，用這款紙淺色照片的 σ 中位數（bsig）；顏色起伏（camp）每色各自量、再由 tools/calib_paper.py 依 3D 渲染校準
     for base in ('matisse',):
         ks=[k for k in meta if k==base or k.startswith(base+'@')]; light=[meta[k]['sigma'] for k in ks if meta[k].get('lum',0)>150 and meta[k].get('pxmm',0)<25]
         if light:
             b=round(float(np.median(light)),2)
-            r=round(float(np.median([meta[k]['rel'] for k in ks if meta[k].get('lum',0)>150 and meta[k].get('pxmm',0)<25])),4)   # 顏色起伏也一樣：深色照片的相對起伏被暗部雜訊放大，改用淺色照片的中位數
-            for k in ks: meta[k]['bsig']=b; meta[k]['brel']=r
-    for k in [k for k in meta if k.startswith('matisseF')]: del meta[k]   # 舊的 4 張 512px 小磚（改成逐色）
+            for k in ks: meta[k]['bsig']=b; meta[k].pop('brel',None)
+    # Colors Cotton：5 色共用 FCC03 單張近拍的紋理，但各色有自己的 camp（另存 cotton@色號，檔案指向同一張）
+    if 'cotton' in meta:
+        meta['cotton']['bsig']=4.4; meta['cotton'].pop('brel',None)
+        for c in ('FCC01','FCC02','FCC03','FCC04','FCC05'): meta['cotton@'+c]=dict(meta['cotton'],alias=1)
+    for k in ('hanf10','hanf50','hanf100'):
+        if k in meta: meta[k].pop('brel',None)
+    for k in [k for k in meta if k.startswith('matisseF')]: del meta[k]
+    # 校準結果（tools/calib_paper 依 3D 渲染量測和原圖的紋理對比求出）：覆寫 camp
+    cp=root/'tools'/'paper-camp.json'
+    if cp.exists():
+        for k,v in json.loads(cp.read_text()).items():
+            if k in meta: meta[k]['camp']=v
     jp.write_text(json.dumps(meta,ensure_ascii=False))
 if __name__=='__main__': main()

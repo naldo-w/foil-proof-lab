@@ -21,7 +21,7 @@ papertex_off=json.dumps(_off,ensure_ascii=False,separators=(',',':'))
 base=T.replace('__SAMPLE_CREDIT__',CREDIT).replace('__SOURCE_LINK__',LINK)
 off=PRE+base.replace('__PAPER_TEX__',papertex_off).replace('__SWATCH_SVG__',swatch).replace('__I18N__',i18n.replace('</','<\\/'))
 (ROOT/'foil-proof-lab-offline.html').write_text(off)
-meta={k:{x:v[x] for x in ('mm','color','file','flat','regular','rel','sigma','bsig','brel') if x in v} for k,v in _pt.items()}
+meta={k:{x:v[x] for x in ('mm','color','file','flat','regular','rel','sigma','bsig','camp') if x in v} for k,v in _pt.items()}
 on=base.replace('<script type="application/json" id="swatchSvg">__SWATCH_SVG__</script>','')
 on=on.replace('<script type="application/json" id="paperTex">__PAPER_TEX__</script>','<script type="application/json" id="paperTexMeta">'+json.dumps(meta,ensure_ascii=False,separators=(',',':'))+'</script>')
 on=on.replace('window.FP_I18N=__I18N__;',"window.FP_I18N=null; window.FP_I18N_URL='i18n/i18n.json';")

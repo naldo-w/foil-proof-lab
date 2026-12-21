@@ -2963,7 +2963,7 @@ if(!$('#paperTex')&&$('#paperTexMeta')){ fetch('swatch/paper-tex.json').then(r=>
 Object.entries(PAPER_TEX).forEach(([k,t])=>{ if(PAPERS[k]){ PAPERS[k].img=true; PAPERS[k].mm=t.mm; if(t.color && !PAPERS[k].color) PAPERS[k].color=t.color; } }); // 紙色以手調的為準（照片偏暗）
 function texSource(P){ const k0=P.texture||''; if(k0.startsWith('u:')) return (S&&S.texLib&&S.texLib[k0.slice(2)])||null; const k=paperTexKey(P); return PAPERS[k0]&&PAPERS[k0].img&&PAPER_TEX[k]&&(PAPER_TEX[k].uri||PAPER_TEX[k].file)&&!PAPER_TEX[k].flat ? PAPER_TEX[k] : null; }
 /* 紙紋任務：從原圖切的大張紋理（swatch/paper/<key>.webp，tools/make_paper_big.py）。3D 用小塊混合取樣＋每張卡隨機位置；有原圖（或原圖確認平滑＝flat）的紙不再疊共用的顆粒與纖維 */
-function paperBig(P){ const k0=(P&&P.texture)||'', k=paperTexKey(P); const t=PAPER_TEX[k]; if(!t||!PAPERS[k0]) return null; if(t.flat) return {flat:true,mm:t.mm||70}; if(!t.file&&!(t.uri&&t.big)) return null; return {url:t.uri||t.file,mm:t.mm||70,regular:!!t.regular,rel:+(t.brel||t.rel)||.02,sigma:+(t.bsig||t.sigma)||3}; }
+function paperBig(P){ const k0=(P&&P.texture)||'', k=paperTexKey(P); const t=PAPER_TEX[k]; if(!t||!PAPERS[k0]) return null; if(t.flat) return {flat:true,mm:t.mm||70}; if(!t.file&&!(t.uri&&t.big)) return null; return {url:t.uri||t.file,mm:t.mm||70,regular:!!t.regular,rel:+t.rel||.02,camp:t.camp,sigma:+(t.bsig||t.sigma)||3}; }
 function paperInfo(P){ const k=P.texture||''; if(k.startsWith('u:')){ const u=texSource(P); return u ? {label:u.label||'自訂紙樣', note:'上傳的紙紋', relief:1, grain:.3, gloss:.1, strength:.45, mm:u.mm||25} : PAPERS.ivory; } return PAPERS[k]||PAPERS.ivory; }
 /* SVG-as-image 不能載入 feImage 的 data: 圖，所以照片高度圖的打光改在 canvas 算（法線 = 高度差、Lambert，再對齊中灰），結果以 CSS 變數共用：每張卡只帶 var(--ptexi-N)，匯出時 <style> 一起帶進去 */
 const reliefBaked=new Map(); let reliefSeq=0, reliefPending=new Set();
@@ -5319,7 +5319,7 @@ function paperBigU(THREE,M){ const b=M.pbig; let t=null;
   if(b&&b.img){ t=PBIG_T.get(b.url); if(!t){ t=new THREE.Texture(b.img); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; t.colorSpace=THREE.NoColorSpace; t.needsUpdate=true; PBIG_T.set(b.url,t); } }
   if(!t){ t=PBIG_T.get(''); if(!t){ t=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1); t.needsUpdate=true; PBIG_T.set('',t); } }
   const k=b?Math.max(.6,Math.min(2,b.sigma/3)):0; /* 顏色起伏＝原圖的相對亮度起伏換成線性反射率（×2.2）；凹凸依原圖起伏大小 */
-  return {big:t, bigP:new THREE.Vector4((M.mmW||90)/(b?b.mm:70),(M.mmH||54)/(b?b.mm:70), b?1.1*k*(M.paperRelief??1):0, b?Math.min(.12,b.rel)*2.9/.157:0), bigR:b&&b.regular?1:(b&&M.paperSparkle?2:0)}; }
+  return {big:t, bigP:new THREE.Vector4((M.mmW||90)/(b?b.mm:70),(M.mmH||54)/(b?b.mm:70), b?1.1*k*(M.paperRelief??1):0, b?(b.camp!=null?+b.camp:Math.min(.12,b.rel)*2.9/.157):0), bigR:b&&b.regular?1:(b&&M.paperSparkle?2:0)}; }
 const FP_BIG_GLSL=`uniform sampler2D paperBig; uniform vec4 paperBigP; uniform float paperBigR;
 /* 紙紋明暗：淺色紙在色調映射後對比會被壓扁，所以加強；深色紙用下限亮度，讓纖維仍看得到 */
 vec3 fpTone(vec3 c,float d){ float L=dot(c,vec3(.2126,.7152,.0722)); return max(c+d*(1.+.7*smoothstep(.65,.92,L))*max(c,vec3(.09)),0.); }
