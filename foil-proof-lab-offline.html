@@ -1924,7 +1924,8 @@ html[data-ui="dark"] .modal .box .presets button.on{background:rgba(255,255,255,
 #st3insp .sm-cell{position:relative;aspect-ratio:1.6;border-radius:3px;background:#333 center/cover no-repeat;cursor:pointer;outline:1px solid rgba(255,255,255,.08)}
 #st3insp .sm-cell em{position:absolute;right:2px;bottom:1px;font:600 9px/1 -apple-system,sans-serif;font-style:normal;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
 #st3insp .sm-cell.bk{filter:brightness(.6)}
-#st3insp .sm-cell.on{outline:2px solid var(--accent,#f51);outline-offset:1px}
+#st3insp .sm-cell.on{outline:2px solid #ffd60a;outline-offset:1px}
+#st3insp .sm-cell:hover{outline:2px solid #5aa9ff;outline-offset:1px}
 #st3insp .sm-cell.tg{outline:2px dashed #6ea0ff;outline-offset:1px}
 #st3insp .smap.mv .sm-cell{cursor:grabbing}
 #st3insp .sm-x{min-height:0}
@@ -5034,7 +5035,7 @@ function scrRender(){ const st=ST3, R=st.R; if(!SCRW.open) return; if(window.ST3
   const T=st.THREE, cam=SCRW.cam||(SCRW.cam=new T.PerspectiveCamera(20,1,.001,10)); c.updateMatrixWorld(true);
   const {w:cw,h:ch,t}=c.userData.dim, n=new T.Vector3(0,1,0).transformDirection(c.matrixWorld), up=new T.Vector3(0,0,-1).transformDirection(c.matrixWorld), ctr=new T.Vector3().setFromMatrixPosition(c.matrixWorld);
   cam.aspect=w/h; const d=Math.max(ch,cw/cam.aspect)/2*1.06/Math.tan(cam.fov*Math.PI/360); cam.position.copy(ctr).addScaledVector(n,d); cam.up.copy(up); cam.lookAt(ctr); cam.near=Math.max(1e-4,d-(t/2+6e-5)); cam.far=d+.05; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  const hide=[st.tc&&(st.tc.getHelper?st.tc.getHelper():st.tc),st.camHelper,st.camBody,st.pathG].filter(Boolean), was=hide.map(o=>o.visible); hide.forEach(o=>o.visible=false);
+  const hide=[st.tc&&(st.tc.getHelper?st.tc.getHelper():st.tc),st.camHelper,st.camBody,st.pathG,st._hHL,...(st._mHL||[])].filter(Boolean), was=hide.map(o=>o.visible); hide.forEach(o=>o.visible=false);
   R.setScissorTest(true); R.setViewport(x,y,w,h); R.setScissor(x,y,w,h); R.render(st.scene,cam); R.setScissorTest(false); R.setViewport(0,0,cr.width,cr.height); hide.forEach((o,i)=>o.visible=was[i]); }
 async function studioLoad(){ if(ST3.ready) return ST3.ready; return ST3.ready=(async()=>{
   const THREE=await import('three'), {OrbitControls}=await import('three/addons/controls/OrbitControls.js'), {TransformControls}=await import('three/addons/controls/TransformControls.js'), {RectAreaLightUniformsLib}=await import('three/addons/lights/RectAreaLightUniformsLib.js'), {SVGLoader}=await import('three/addons/loaders/SVGLoader.js'), {RectAreaLightHelper}=await import('three/addons/helpers/RectAreaLightHelper.js');
@@ -5675,7 +5676,7 @@ async function st3SweepRec(){ const st=ST3; if(!st||!st.on||st._rec||window.__ex
   if(!cfg&&mime===null){ toast('這個瀏覽器不支援錄成短片'); return; }
   const live=!!st._sweep; if(live) stSweep(false); if(st._hand) stHand(false); const sw=stSweepInit(sec); st.key.width=sw.kw; st.key.height=sw.kh; sec=sw.sec;
   st._rec=true; const was=st.on; st.on=false; window.__expBusy=true;
-  const hide=[st.camHelper,st.camBody,st.grid,st.pathG,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[]),...xlAux()].filter(Boolean), keep=hide.map(o=>o.visible); hide.forEach(o=>o.visible=false);
+  const hide=[st._hHL,...(st._mHL||[]),st.camHelper,st.camBody,st.grid,st.pathG,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[]),...xlAux()].filter(Boolean), keep=hide.map(o=>o.visible); hide.forEach(o=>o.visible=false);
   const aux=[]; [st.lamp,st.reflG].forEach(g=>g.traverse(o=>{ if(o!==g&&!o.isLight&&o.visible&&(o.type==='LineSegments'||o.type==='Line'||o.isMesh)){ aux.push(o); o.visible=false; } })); (st.key.children||[]).forEach(o=>o.traverse(q=>{ if(q.visible&&!q.isLight){ aux.push(q); q.visible=false; } }));
   /* 比例和相機不同時：相機框住的畫面完整留在短片裡，多出來的地方補背景 */
   const fa=cw/ch, a2=W/H, f0=C.fov3d||35; st._ffov=a2<fa?2*Math.atan(Math.tan(f0*Math.PI/360)*fa/a2)*180/Math.PI:0;
@@ -5723,7 +5724,7 @@ function st3Guides(){ const st=ST3, T=st.THREE; if(!st.shot) return; if(!st._gd)
 window.st3Guides=st3Guides;
 /* 出圖：隱藏所有編輯輔助（鏡頭機身、視錐、外框、把手、標線、格線），以拍攝鏡頭渲染指定尺寸 */
 async function st3Render(k=1,camOv){ const st=ST3, C=S.scene; if(!camOv||camOv.hq){ try{ await window.inkReady(); }catch(e){ globalThis.fpW&&fpW(e); } } if(st.building) await st.building; await new Promise(r=>setTimeout(r,60));
-  const [cw,chh]=camWH(camOv||null), W=Math.round(cw*k), H=Math.round(chh*k), hide=[st.camHelper,st.camBody,st.grid,st.pathG,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[]),...xlAux()].filter(Boolean);
+  const [cw,chh]=camWH(camOv||null), W=Math.round(cw*k), H=Math.round(chh*k), hide=[st._hHL,...(st._mHL||[]),st.camHelper,st.camBody,st.grid,st.pathG,st.tc.getHelper?st.tc.getHelper():st.tc,...(st._gd?Object.values(st._gd).flatMap(g=>[g.line,g.cross]):[]),...xlAux()].filter(Boolean);
   const keep=hide.map(o=>o.visible); hide.forEach(o=>o.visible=false); const aux=[]; [st.lamp,st.reflG].forEach(g=>g.traverse(o=>{ if((o.type==='LineSegments'||o.type==='Line'||o===st.lamp.children[0]&&o.isMesh)&&o.visible){ aux.push(o); o.visible=false; } }));
   st.lamp.children.forEach(o=>{ if(o.isMesh&&o.visible){ aux.push(o); o.visible=false; } }); (st.key.children||[]).forEach(o=>o.traverse(q=>{ if(q.visible&&!q.isLight){ aux.push(q); q.visible=false; } }));
   const ps=new st.THREE.Vector2(); st.R.getSize(ps); const pr=st.R.getPixelRatio(); const was=st.on; st.on=false;
@@ -6135,7 +6136,12 @@ function st3SnapGuide(o,x,z){ const st=ST3, T=st.THREE; if(!st._snapG){ const m=
 function st3MultiClear(){ if(ST3E.multi&&ST3E.multi.length){ ST3E.multi=[]; st3MultiHL(); } }
 function st3MultiToggle(i){ const st=ST3, M=ST3E.multi=ST3E.multi||[]; if(!M.length&&ST3E.sel==='card'&&ST3E.cardI!==i&&st.cards[ST3E.cardI]) M.push(ST3E.cardI); const k=M.indexOf(i); if(k>=0) M.splice(k,1); else M.push(i);
   if(M.length){ ST3E.cardI=M[M.length-1]; SOBJ_SEL='cards'; ST3E.sel='card'; st.tc.attach(st.cards[ST3E.cardI]); } st3MultiHL(); try{ renderOutliner(); }catch(e){ globalThis.fpW&&fpW(e); } st3Inspector(); }
-function st3MultiHL(){ const st=ST3, T=st.THREE; st3SnapGuide(null); (st._mHL||[]).forEach(h=>{ h.parent&&h.parent.remove(h); h.geometry.dispose(); }); st._mHL=[]; (ST3E.multi||[]).forEach(i=>{ const c=st.cards[i]; if(!c) return; const h=new T.BoxHelper(c,0xff3b8d); h.material.depthTest=false; h.renderOrder=998; st.scene.add(h); st._mHL.push(h); }); ST3._sig=''; try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } }
+function st3Frame(c,col){ const T=ST3.THREE, g=new T.Group(), b=new T.Box3().setFromObject(c), d=Math.max(.0004,b.getSize(new T.Vector3()).length()*.004); /* 三層略放大的框＝看起來較粗的色框（WebGL 線寬固定 1px） */
+  for(let k=1;k<=3;k++){ const h=new T.Box3Helper(b.clone().expandByScalar(d*k),col); h.material.depthTest=false; h.material.transparent=true; h.material.opacity=k===2?1:.7; h.renderOrder=998; g.add(h); }
+  g.geometry={dispose(){ g.children.forEach(h=>h.geometry.dispose()); }}; return g; }
+function st3HovHL(i){ const st=window.ST3; if(!st||!st.scene) return; if(st._hHL){ st._hHL.parent&&st._hHL.parent.remove(st._hHL); st._hHL.geometry.dispose(); st._hHL=null; } const c=i>=0&&st.cards&&st.cards[i];
+  if(c){ const h=st3Frame(c,0x5aa9ff); st.scene.add(h); st._hHL=h; } ST3._sig=''; try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } } /* r176 格位圖 hover：3D 對應的卡片套藍框（選取是粉紅框） */
+function st3MultiHL(){ const st=ST3, T=st.THREE; st3SnapGuide(null); (st._mHL||[]).forEach(h=>{ h.parent&&h.parent.remove(h); h.geometry.dispose(); }); st._mHL=[]; (ST3E.multi||[]).forEach(i=>{ const c=st.cards[i]; if(!c) return; const h=st3Frame(c,0xffd60a); st.scene.add(h); st._mHL.push(h); }); ST3._sig=''; try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } }
 function st3Align(k){ const st=ST3, L=(ST3E.multi||[]).map(i=>st.cards[i]).filter(Boolean); if(L.length<2) return; const B=L.map(c=>st3CardBox(c)), ax=/[lcr]|dh/.test(k)&&k!=='m'?'x':'z';
   if(k==='dh'||k==='dv'){ const o=L.map((c,i)=>({c,b:B[i],m:(B[i].min[ax]+B[i].max[ax])/2})).sort((a,b)=>a.m-b.m), lo=o[0].b.min[ax], hi=o[o.length-1].b.max[ax], tot=o.reduce((s,x)=>s+x.b.max[ax]-x.b.min[ax],0), gap=(hi-lo-tot)/(o.length-1); let at=lo; o.forEach(x=>{ x.c.position[ax]+=at-x.b.min[ax]; at+=x.b.max[ax]-x.b.min[ax]+gap; }); }
   else { const mn=Math.min(...B.map(b=>b.min[ax])), mx=Math.max(...B.map(b=>b.max[ax])); L.forEach((c,i)=>{ const b=B[i]; c.position[ax]+= (k==='l'||k==='t')?mn-b.min[ax]:(k==='r'||k==='b')?mx-b.max[ax]:(mn+mx)/2-(b.min[ax]+b.max[ax])/2; }); }
@@ -7782,12 +7788,13 @@ function smapMount(el){ const st=window.ST3, sl=($('#table')&&$('#table')._slots
   h+='</div>'; el.innerHTML=h; const box=el.firstChild; box.querySelectorAll('.sm-cell').forEach(x=>{ x.style.backgroundImage=''; docThumbLive(x,sl[+x.dataset.ci].doc); });
   const hl=()=>{ box.querySelectorAll('.sm-cell').forEach(x=>x.classList.toggle('on',SMAP.sel.has(+x.dataset.ci))); try{ ST3E.multi=[...SMAP.sel]; st3MultiHL(); }catch(e){} };
   const cellAt=e=>{ const t=document.elementFromPoint(e.clientX,e.clientY); return t&&t.closest&&t.closest('.sm-cell'); };
-  box.querySelectorAll('.sm-cell').forEach(cel=>{ cel.onpointerdown=e=>{ e.preventDefault(); const i0=+cel.dataset.ci, moving=SMAP.sel.has(i0)&&!e.shiftKey; let moved=false, last=i0; const [r0,c0]=rc(i0);
+  box.onpointerleave=()=>st3HovHL(-1);
+  box.querySelectorAll('.sm-cell').forEach(cel=>{ cel.onpointerenter=()=>{ if(!box.classList.contains('mv')) st3HovHL(+cel.dataset.ci); }; cel.onpointerdown=e=>{ e.preventDefault(); const i0=+cel.dataset.ci, moving=SMAP.sel.has(i0)&&!e.shiftKey; let moved=false, last=i0; const [r0,c0]=rc(i0);
       cel.setPointerCapture(e.pointerId); box.classList.toggle('mv',moving);
       cel.onpointermove=m=>{ const t=cellAt(m); if(!t) return; const j=+t.dataset.ci; if(j===last&&!moved) return; moved=moved||j!==i0; last=j;
-        if(moving){ box.querySelectorAll('.sm-cell').forEach(x=>x.classList.toggle('tg',+x.dataset.ci===j)); return; }
+        if(moving){ box.querySelectorAll('.sm-cell').forEach(x=>x.classList.toggle('tg',+x.dataset.ci===j)); st3HovHL(j); return; }
         const [r1,c1]=rc(j); SMAP.sel=new Set(); for(let r=Math.min(r0,r1);r<=Math.max(r0,r1);r++) for(let c=Math.min(c0,c1);c<=Math.max(c0,c1);c++){ const k=at(r,c); if(k>=0) SMAP.sel.add(k); } hl(); };
-      cel.onpointerup=()=>{ cel.onpointermove=cel.onpointerup=null; box.classList.remove('mv'); box.querySelectorAll('.tg').forEach(x=>x.classList.remove('tg'));
+      cel.onpointerup=()=>{ cel.onpointermove=cel.onpointerup=null; box.classList.remove('mv'); st3HovHL(-1); box.querySelectorAll('.tg').forEach(x=>x.classList.remove('tg'));
         const keys=smapKeys();
         if(moving&&moved){ const sel=[...SMAP.sel].sort((a,b)=>a-b); if(sel.length===1){ [keys[sel[0]],keys[last]]=[keys[last],keys[sel[0]]]; } else if(!SMAP.sel.has(last)){ const mv=sel.map(i=>keys[i]), rest=keys.filter((_,i)=>!SMAP.sel.has(i)), pos=keys.slice(0,last).filter((_,q)=>!SMAP.sel.has(q)).length+(last>sel[0]?1:0); rest.splice(Math.min(pos,rest.length),0,...mv); keys.splice(0,keys.length,...rest); } /* 多格：整塊移到放開的那格（往後拖放在它後面，往前拖放在它前面） */
           SMAP.sel=new Set(); smapCommit(keys); return; }
