@@ -4,6 +4,7 @@
 顏色起伏強度 camp 用馬諦斯 47 色校準結果推：同一批 DSC014xx 拍攝裡馬諦斯（DSC01432）σ=5.3 ↔ 校準後 camp；
 每款紙 camp ≈ 依紙色明度的馬諦斯曲線 × (這款紙 σ / 5.3)。
 新百代：01、03 有自己的近拍（舊的 新百代 01／03 紙材），其他 38 色用 02 的近拍；每色 camp 依紙色明度。
+（12-21 起新百代改由 tools/make_paper_kk.py 用 N 的實拍重做，要在這支之後跑。）
 用法：python3 tools/make_paper_old.py"""
 import json, re, base64, io, pathlib, math
 import numpy as np
