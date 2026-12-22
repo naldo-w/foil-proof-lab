@@ -89,5 +89,10 @@ def main():
     if cp.exists():
         for k,v in json.loads(cp.read_text()).items():
             if k in meta: meta[k]['camp']=v
+    # 照色卡模式的逐款修正（ccal：照色卡色調下顏色起伏再乘多少，照原圖量；攝影感不受影響）
+    cc=root/'tools'/'paper-ccal.json'
+    if cc.exists():
+        for k,v in json.loads(cc.read_text()).items():
+            if k in meta: meta[k]['ccal']=v
     jp.write_text(json.dumps(meta,ensure_ascii=False))
 if __name__=='__main__': main()
