@@ -1350,6 +1350,7 @@ aside.panel .lay-row .lay-f input[type=number]{width:0!important;flex:1;min-widt
 .lay-link{width:8px;height:8px;margin:0 -1px;background:var(--track,rgba(127,127,127,.1));z-index:1}
 .lay-lock{margin-left:8px;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--fg2);display:grid;place-items:center;cursor:pointer}
 .lay-lock.on{background:rgba(13,153,255,.18);color:#5cb0ff}
+.pdb{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:6px 4px;margin:8px 0 2px}.pdb button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--muted);font:9px/1 var(--mono,ui-monospace,monospace)}.pdb button i{width:24px;height:24px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.pdb button.on i{box-shadow:0 0 0 2px var(--panel,#fff),0 0 0 3.5px #0d99ff}.pdb button.on{color:var(--text)}
 /* 左欄 … 與縮圖大小 */
 #card3d{transform-origin:50% 50%}
 .fx2-del{display:block;width:calc(100% - 32px);margin:16px;height:28px;border:0;border-radius:6px;background:transparent;color:#ff453a;font:510 13px/28px -apple-system,'SF Pro','PingFang TC',sans-serif;cursor:pointer}
@@ -2096,13 +2097,6 @@ body:not(.viewer) .stage>.bmc{display:none!important}
         <div class="sec-h">尺寸</div>
         <div class="lay-row"><label class="lay-f"><span>W</span><input type="number" id="laW" step="0.1" min="5" max="2000"><u>mm</u></label><i class="lay-link"></i><label class="lay-f"><span>H</span><input type="number" id="laH" step="0.1" min="5" max="2000"><u>mm</u></label><button type="button" class="lay-lock on" id="laLock" title="按比例縮放"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="10" height="10" rx="1.5"/><path d="M6 6l4 4M10 7v3H7"/></svg></button></div>
       </div>
-      <div class="sec" data-sec="p-color">
-        <div class="sec-h" data-help="sec-pcolor">紙色</div>
-        <div class="row two"><label>顏色</label>
-          <div class="colorwrap"><input type="color" id="pColor"><span class="hex" id="pColorHex"></span></div></div>
-        <div class="row two" style="margin-top:6px"><label>常用</label>
-          <div id="pSwatches"></div></div>
-      </div>
       <div class="sec" data-sec="p-tex">
         <div class="sec-h" data-help="sec-ptex">紙質 <span><button class="btn small ghost" id="pReset" title="紙質地不變，紙色、紋理、厚度回到預設">重設</button></span></div>
         <div class="row two"><label>質地</label>
@@ -2126,6 +2120,17 @@ body:not(.viewer) .stage>.bmc{display:none!important}
         </select></div>
         <div class="row"><label>紙面光澤</label><input type="range" id="pGloss" min="0" max="1" step="0.01"><span class="val"></span></div>
         <div class="row"><label>吸墨</label><input type="range" id="pAbsorb" min="0" max="1" step="0.01"><span class="val"></span></div>
+      </div>
+      <div class="sec" data-sec="p-color">
+        <div class="sec-h" data-help="sec-pcolor">紙色 <span><button class="btn small ghost" id="pAdjReset" hidden>重設</button></span></div>
+        <div class="row two"><label>顏色</label>
+          <div class="colorwrap"><input type="color" id="pColor"><span class="hex" id="pColorHex"></span></div></div>
+        <div class="row two" style="margin-top:6px"><label>常用</label>
+          <div id="pSwatches"></div></div>
+        <div class="pdb" id="pDB" hidden></div>
+        <div class="row"><label>色相</label><input type="range" id="pHue" min="-30" max="30" step="1"><span class="val"></span></div>
+        <div class="row"><label>明度</label><input type="range" id="pLight" min="-20" max="20" step="1"><span class="val"></span></div>
+        <div class="row"><label>飽和度</label><input type="range" id="pSat" min="-50" max="50" step="1"><span class="val"></span></div>
       </div>
       <div class="sec" data-sec="p-show">
         <div class="sec-h" data-help="sec-show">展示</div>
@@ -2570,9 +2575,11 @@ const PRESETS = {
   'hide':  {label:'不印',group:'其他',type:'hide'},
 };
 const PAPER_SWATCHES = [['#121214','黑卡'],['#1c2230','深藍'],['#1e2b24','墨綠'],['#5b1f1f','酒紅'],['#c9a26b','牛皮'],['#d8cdb4','啤酒紙色'],['#9a9a96','荷蘭板灰'],['#eee6d3','米白'],['#f4f3ef','象牙白'],['#fbfbfb','白卡']];
-const KEAYKOLOUR=[['01','純白','Pure White','#f2f2f2','120 250 300'],['02','雪白','Snow White','#f4f2e3','120 250 300 450'],['03','米白','China White','#f1edd7','120 250 300'],['08','深紅','Guardsman Red','#7f2021','120 300'],['10','深綠','Holly','#253d32','120 300'],['13','靛藍','Navy Blue','#2a3037','120 250 300'],['14','深灰','Sombre Grey','#5f5f5a','120 300'],['15','深咖啡','Seal','#352c25','120 300'],['21','印度黃','Indian Yellow','#f0b73d','120 300'],['22','奇異果','Kiwi','#aead2b','120 300'],['23','草綠','Meadow','#5b6b1d','120 300'],['24','杉綠','Sequoia','#4d573b','120 300'],['25','南瓜橘','Pumpkin','#d7651e','120 300'],['26','辣紅','Chili Pepper','#e63818','120 300'],['27','胭脂紅','Carmine','#562422','120 300'],['28','粉紅','Pastel Pink','#fae0e0','120 300'],['29','珊瑚紅','Coral','#eb605c','300'],['30','桃紅','Lipstick','#db4361','120 300'],['31','葡萄','Orchid','#682e40','300'],['32','紫藤花','Prune','#3a3245','120 300'],['33','粉藍','Pastel Blue','#d9e9ea','120▲'],['34','淺藍','Baltic Sea','#95b8c8','300'],['35','天藍','Azure','#8fa3e5','120▲ 300'],['36','深藍','Royal Blue','#293e5f','120 300'],['37','粉綠','Pastel Green','#dff2e0','120 300'],['38','抹茶綠','Matcha Tea','#7b9a79','120 300'],['39','加勒比藍','Caribbean Blue','#58b1ad','300'],['40','珊瑚藍','Atoll','#2e6e79','300'],['41','卡布奇諾','Cappuccino','#6f5841','120▲ 300'],['42','粉紅玫瑰','Old Rose','#ca9f8d','120 300'],['43','野玫瑰','Rosebud','#8c5649','120 300'],['44','黑莓','Blackberry','#4e443f','120▲ 300'],['45','波特紅','Port Wine','#472e2a','120 300'],['46','鵝卵石','Cobblestone','#d1cdc3','120 300'],['47','石灰','Lichen','#a5ac93','120 300'],['48','玄武岩','Basalt','#49494e','120 300'],['49','粉灰','Grey Fog','#d5dce0','120 300'],['50','鋼鐵灰','Steel','#a0b2b5','120▲ 300'],['51','信天翁','Albatross','#7a7d77','120 300'],['52','深黑','Deep Black','#201f1e','120 250 300']]; /* 新百代 Keaykolour 色卡 40 色：編號、中文、英文、色卡照片取色、可選基重（▲ 限量） */
+const KEAYKOLOUR=[['01','純白','Pure White','#f2f2f2','120 250 300'],['02','雪白','Snow White','#f4f2e3','120 250 300 450'],['03','米白','China White','#f1edd7','120 250 300'],['08','深紅','Guardsman Red','#7f2021','120 300'],['10','深綠','Holly','#253d32','120 300'],['13','靛藍','Navy Blue','#2a3037','120 250 300'],['14','深灰','Sombre Grey','#5f5f5a','120 300'],['15','深咖啡','Seal','#352c25','120 300'],['21','印度黃','Indian Yellow','#fdc31b','120 300'],['22','奇異果','Kiwi','#aead2b','120 300'],['23','草綠','Meadow','#5b6b1d','120 300'],['24','杉綠','Sequoia','#515345','120 300'],['25','南瓜橘','Pumpkin','#d7651e','120 300'],['26','辣紅','Chili Pepper','#e63818','120 300'],['27','胭脂紅','Carmine','#562422','120 300'],['28','粉紅','Pastel Pink','#fae0e0','120 300'],['29','珊瑚紅','Coral','#eb605c','300'],['30','桃紅','Lipstick','#db4361','120 300'],['31','葡萄','Orchid','#682e40','300'],['32','紫藤花','Prune','#3a3245','120 300'],['33','粉藍','Pastel Blue','#d9e9ea','120▲'],['34','淺藍','Baltic Sea','#95b8c8','300'],['35','天藍','Azure','#5e8cd9','120▲ 300'],['36','深藍','Royal Blue','#293e5f','120 300'],['37','粉綠','Pastel Green','#dff2e0','120 300'],['38','抹茶綠','Matcha Tea','#7b9a79','120 300'],['39','加勒比藍','Caribbean Blue','#58b1ad','300'],['40','珊瑚藍','Atoll','#2e6e79','300'],['41','卡布奇諾','Cappuccino','#6f5841','120▲ 300'],['42','粉紅玫瑰','Old Rose','#e9a9a7','120 300'],['43','野玫瑰','Rosebud','#8c5649','120 300'],['44','黑莓','Blackberry','#4e443f','120▲ 300'],['45','波特紅','Port Wine','#472e2a','120 300'],['46','鵝卵石','Cobblestone','#d1cdc3','120 300'],['47','石灰','Lichen','#a5ac93','120 300'],['48','玄武岩','Basalt','#49494e','120 300'],['49','粉灰','Grey Fog','#d5dce0','120 300'],['50','鋼鐵灰','Steel','#a0b2b5','120▲ 300'],['51','信天翁','Albatross','#7a7d77','120 300'],['52','深黑','Deep Black','#201f1e','120 250 300']]; /* 新百代 Keaykolour 色卡 40 色：編號、中文、英文、紙色（24、21、35、42 取自 N 的實拍名片，其他取自色卡照片）、可選基重（▲ 限量） */
 const kkName=k=>`${k[0]} ${k[1]}（${k[2]}）`, kkOf=c=>KEAYKOLOUR.find(k=>k[3]===String(c||'').toLowerCase());
 const GMUND=[['F6101','#b2c2cb'],['F6103','#aeb380'],['F6104','#653d3f'],['F6106','#8a6b52'],['F6107','#f6f1e4'],['F6110','#2b2728'],['F6111','#fcd7cf'],['F6112','#b58c69'],['F6114','#65737e'],['F6116','#6a6b5c'],['F6121','#afaca2'],['F6123','#c1b4aa'],['F6125','#d9cfbf'],['F6127','#e9d1a8'],['F6128','#d4b453'],['F6131','#ffd943'],['F6132','#bad96d'],['F6134','#018ec2'],['F6135','#f7792c'],['F6136','#da4f8a'],['F6137','#463631'],['F6138','#885241'],['F6144','#adb1c5'],['F6145','#d4d3cd'],['F6146','#f9ecd5'],['F6149','#f3f1ea'],['F6150','#eeebec'],['F6154','#ba3338'],['F6155','#234f88'],['F6157','#655f59'],['F6159','#393c51'],['F6160','#29292a'],['F6162','#dee5ec'],['F6163','#332635'],['F6171','#f2ebe4'],['F6172','#eae8e2'],['F6184','#ebe0d5'],['F6185','#dbcfc5'],['F6186','#f4f194'],['F6187','#403734'],['F6188','#51422a'],['F6189','#2b2b37'],['F6190','#2f8094'],['F6191','#294954'],['F6192','#ef472f'],['F6193','#867f7c'],['F6194','#ffb225'],['F6199','#eeedeb']]; /* 德國 馬諦斯 Gmund Colors Matt 色卡 48 色：F 編號、色卡照片取色（以色卡底紙當白平衡）；100／300 gsm */
+const TYPO90=[['01','#ede1cb'],['02','#f1e0bc'],['03','#e3c790'],['04','#eee4a3'],['05','#e9e568'],['06','#ead96d'],['07','#e6edd0'],['08','#d7e289'],['09','#cbe1b4'],['10','#a8ce78'],['11','#7fb994'],['12','#cbdfd6'],['13','#c7ddd9'],['14','#c0d2d0'],['15','#a3bfc5'],['16','#638ea7'],['17','#d1d2cc'],['18','#bebbbd'],['19','#aea0c0'],['20','#e2d2d0'],['21','#e1c6c9'],['22','#dbb5bc'],['23','#d9a097'],['24','#e2c29f'],['25','#c48a50'],['26','#b0aea9']]; /* 彩虹色紙 90g（TYPO PAPER タイポペーパー）26 色：N 的兩張色卡實拍取色（各以旁邊桌面校白平衡，兩張平均）；兩張照片曝光差約兩成，明暗約有 ±10% 誤差 */
+const COTTON=[['FCC01','#eee7e6'],['FCC02','#ffefda'],['FCC03','#615a57'],['FCC04','#13100f'],['FCC05','#de281f']]; /* 馬諦斯 Colors Cotton 5 色：色卡 DSC03032 取色，以色卡白紙底白平衡 */
 const gmOf=c=>GMUND.find(k=>k[1]===String(c||'').toLowerCase());
 
 /* ---------- state ---------- */
@@ -2675,7 +2682,7 @@ function switchDoc(id, fresh=false){
   syncDocFromS(); const d=S.docs.find(x=>x.id===id); if(!d) return;
   if(docStore[id]){ docStore[id].root.remove(); delete docStore[id]; }
   const prev=activeDoc(); if(prev && prev.id!==id){ delete docStore[prev.id]; }
-  S.docId=id; S.name=d.name; S.svgText=d.svgText; S.svgV=d.svgV||'0'; S.assign=d.assign||{}; S.layers=d.layers||[]; S.paper=Object.assign(defaultPaper(), d.paper||{}); if(d.paper&&d.paper.colorManual===undefined){ const t0=PAPERS[d.paper.texture]; S.paper.colorManual=!!d.paper.color&&d.paper.color!=='#121214'&&!(t0&&t0.color===d.paper.color); } /* r166 舊檔：紙色跟預設不同就當成手動選過 */ S.variants=d.variants||[]; S.koGap=d.koGap??2; S.diecut=d.diecut||null; S._dc=undefined;
+  S.docId=id; S.name=d.name; S.svgText=d.svgText; S.svgV=d.svgV||'0'; S.assign=d.assign||{}; S.layers=d.layers||[]; S.paper=Object.assign(defaultPaper(), d.paper||{}); if(S.paper&&/^matisseF\d/.test(S.paper.texture||'')) S.paper.texture='matisse'; if(S.paper&&/^shinbaidai\d/.test(S.paper.texture||'')) S.paper.texture='shinbaidai'; /* 舊的新百代 01／03 併回新百代（紙紋跟色號走） */ /* 舊的馬諦斯單色紙材併回馬諦斯（紙紋跟色號走） */ if(d.paper&&d.paper.colorManual===undefined){ const t0=PAPERS[d.paper.texture]; S.paper.colorManual=!!d.paper.color&&d.paper.color!=='#121214'&&!(t0&&t0.color===d.paper.color); } /* r166 舊檔：紙色跟預設不同就當成手動選過 */ S.variants=d.variants||[]; S.koGap=d.koGap??2; S.diecut=d.diecut||null; S._dc=undefined;
   S.layers.forEach(normalizeLayer); S.active=S.layers.find(l=>l.type!=='hide')?.id || S.layers[0]?.id;
   uid=Math.max(uid, ...S.docs.flatMap(x=>(x.layers||[]).map(l=>+String(l.id).slice(1)+1)), 1);
   start(S.svgText, S.name, fresh);
@@ -2970,18 +2977,17 @@ const PAPERS = {
   recycled: {label:'再生紙',        group:'再生／特殊', bf:'.5',  oct:3, relief:1.2, grain:.35, gloss:.1, speck:true, note:'再生紙，散布的深色纖維斑點。'},
   felt:     {label:'毛氈紙',                group:'再生／特殊', bf:'.3',  oct:4, relief:2.2, grain:.5, gloss:.05, note:'鬆軟不規則的毛面，吸光。'},
   /* 台灣印刷廠常用名 */
-  shinbaidai:{label:'新百代',               group:'紙樣', bf:'.6', oct:3, relief:1.6, grain:.3, gloss:.1, color:'#dedbd6', gsm:[120,250,300,450], strength:0.45, note:'英國 新百代 02：細緻的毛氈面、微起伏，偏灰的冷白；120／250／300／450 gsm。名片、卡片常用。'},
+  shinbaidai:{label:'新百代',               group:'紙樣', bf:'.6', oct:3, relief:1.6, grain:.3, gloss:.1, color:'#dedbd6', gsm:[120,250,300,450], strength:0.45, note:'英國 新百代 Keaykolour：40 色，每個色號帶自己的紙色；01、03 用各自的近拍紋理，其他色號用 02 的近拍。02：細緻的毛氈面、微起伏，偏灰的冷白；120／250／300／450 gsm。名片、卡片常用。'},
   sakemat:  {label:'酒墊紙',                group:'紙樣', bf:'.9', oct:2, relief:1.0, grain:.2, gloss:.12, color:'#e8e6e1', gsm:[300,570], strength:0.3, note:'日本 酒墊紙：手感佳、紙面精緻、硬挺度極佳，偏灰的冷白像沒上釉的白瓷；300／570 gsm，凸版壓痕深而俐落。'},
   beercard: {label:'啤酒卡',                group:'紙樣', bf:'.7', oct:3, relief:1.2, grain:.3, gloss:.1, color:'#e4e2dd', gsm:[285,480,570], strength:0.35, note:'SS 啤酒卡：乾淨紙面帶自然觸感，厚、輕、硬挺、吸水性強；285／480／570 gsm，可做杯墊，適合各種加工。'},
-  matisse:  {label:'馬諦斯',                group:'紙樣', bf:'1.0', oct:2, relief:.7, grain:.2, gloss:.15, color:'#ecebe8', gsm:[100,300], strength:0.25, note:'德國 馬諦斯 F6150：極細的均勻紋理、平滑，冷白；100／300 gsm。'},
+  matisse:  {label:'馬諦斯',                group:'紙樣', bf:'1.0', oct:2, relief:.7, grain:.2, gloss:.15, color:'#ecebe8', gsm:[100,300], strength:0.25, note:'德國 馬諦斯 Colors Matt：48 色，極細的均勻毛氈紋理、平滑；每個色號用自己那張樣紙照片的紋理；100／300 gsm（部分色號 120／200／240）。'},
+  cotton:   {label:'馬諦斯 Colors Cotton', group:'紙樣', bf:'1.0', oct:2, relief:.8, grain:.2, gloss:.08, color:'#eee7e6', gsm:[300], strength:0.3, note:'德國 馬諦斯 Colors Cotton 環保棉紙：5 色（FCC01–05），棉纖維較細軟，深色可見白色棉纖維點；300 gsm。'},
+  typo90:   {label:'彩虹色紙 90g',          group:'紙樣', bf:'1.3', oct:1, relief:.3, grain:.15, gloss:.08, color:'#ede1cb', gsm:[60,90,125,155,205], strength:.08, note:'彩虹色紙（TYPO PAPER タイポペーパー）90g：26 色（90g-01–26），平滑的非塗佈紙，近看有少許纖維點。'},
+  hanf10:   {label:'Gmund Hanf 10%',       group:'紙樣', bf:'1.0', oct:2, relief:.7, grain:.2, gloss:.06, color:'#fbfbf1', strength:0.25, note:'Gmund Hanf 大麻紙 10%：麻纖維含量最低，紙面最平。'},
+  hanf50:   {label:'Gmund Hanf 50%',       group:'紙樣', bf:'1.0', oct:2, relief:1.0, grain:.25, gloss:.05, color:'#f5f5e9', strength:0.35, note:'Gmund Hanf 大麻紙 50%：起伏明顯，帶麻纖維的方向感。'},
+  hanf100:  {label:'Gmund Hanf 100%',      group:'紙樣', bf:'1.0', oct:2, relief:1.0, grain:.25, gloss:.05, color:'#f5f5ea', strength:0.35, note:'Gmund Hanf 大麻紙 100%：純麻纖維，起伏與 50% 相近。'},
   scent:    {label:'香氛紙',                group:'紙樣', bf:'.28', oct:4, relief:2.6, grain:.4, gloss:.06, color:'#e9e4da', gsm:[100,130,190,250,300,350], strength:0.7, note:'香氛紙：米白、無塗佈、吸墨性強，毛氈般的粗起伏，手感溫柔；100–350 gsm。'},
   vanilla:  {label:'香草紙',                group:'紙樣', bf:'.4', oct:4, relief:2.0, grain:.45, gloss:.05, color:'#e2dfd9', gsm:[70,90,115,200,250,300], strength:0.6, note:'香草紙：輕量蓬鬆、偏灰白，纖維細緻無塗佈，手感溫柔氣質自然；70–300 gsm。'},
-  shinbaidai01:{label:'新百代 01',          group:'紙樣', bf:'.6', oct:3, relief:1.0, grain:.3, gloss:.1, color:'#e3e2e4', gsm:[120,250,300], strength:.45, note:'英國 新百代 01：共 40 種顏色、色澤飽滿；自然無壓紋塗佈，帶原始觸感。'},
-  shinbaidai03:{label:'新百代 03',          group:'紙樣', bf:'.6', oct:3, relief:1.0, grain:.3, gloss:.1, color:'#e9dccb', gsm:[120,250,300], strength:.45, note:'英國 新百代 03：奶油色，線影／古典圖案效果佳。'},
-  matisseF6149:{label:'馬諦斯 F6149',       group:'紙樣', bf:'1.0', oct:2, relief:1.0, grain:.2, gloss:.15, color:'#e6e4e4', gsm:[100,300], strength:.4, note:'德國 馬諦斯 F6149：極細均勻紋理。'},
-  matisseF6107:{label:'馬諦斯 F6107',       group:'紙樣', bf:'1.0', oct:2, relief:1.0, grain:.2, gloss:.15, color:'#e8e2da', gsm:[100,300], strength:.4, note:'德國 馬諦斯 F6107：馬諦斯系列共 48 色，紙張平滑溫潤；100gsm 也適用於一般雷射與噴墨印表機。'},
-  matisseF6146:{label:'馬諦斯 F6146',       group:'紙樣', bf:'1.0', oct:2, relief:1.0, grain:.2, gloss:.15, color:'#c9b7a3', gsm:[100,300], strength:.4, note:'德國 馬諦斯 F6146：褐色。'},
-  matisseF6172:{label:'馬諦斯 F6172',       group:'紙樣', bf:'1.0', oct:2, relief:1.0, grain:.2, gloss:.15, color:'#dad8d8', gsm:[120,300], strength:.4, note:'德國 馬諦斯 F6172：灰白，打凸效果佳。'},
   beercardA:{label:'特A啤酒卡',             group:'紙樣', bf:'.7', oct:3, relief:1.0, grain:.3, gloss:.1, color:'#efece9', gsm:[285,450,550], strength:.4, note:'特 A 啤酒卡：正白、手感厚實紋路自然，印刷效果實橫，打凹效果明顯。'},
   beerUS:   {label:'美國啤酒紙',            group:'紙樣', bf:'.6', oct:3, relief:1.0, grain:.35, gloss:.08, color:'#e6e3e0', gsm:[180,270,427], strength:.45, note:'美國 啤酒紙：紙身堅挺、超強吸水性，遇水不易破、乾燥可再用；用來做杯墊材料。'},
   country:  {label:'鄉村紙',                group:'紙樣', bf:'.45', oct:3, relief:1.0, grain:.4, gloss:.06, color:'#cdc1b3', gsm:[100,115,180,250,300], strength:.5, note:'鄉村紙：輕量且具蓬鬆厚度，紙張顏色偏黃、表面無塗佈，帶有古樸年代感。'},
@@ -3012,7 +3018,9 @@ const PAPER_TEX=(()=>{ try{ return JSON.parse(($('#paperTex')||$('#paperTexMeta'
 /* r153 分檔版：頁面只內嵌紙紋的尺寸與顏色，實拍紙紋圖（約 1MB）在背景下載，到了再重畫 */
 if(!$('#paperTex')&&$('#paperTexMeta')){ fetch('swatch/paper-tex.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(j=>{ Object.entries(j).forEach(([k,v])=>{ PAPER_TEX[k]=Object.assign(PAPER_TEX[k]||{},v); }); try{ texCacheReset&&texCacheReset(); }catch(e){} try{ ST3MAT.forEach(retireMat); ST3MAT.clear(); }catch(e){ globalThis.fpW&&fpW(e); } try{ if(window.CV3) CV3._sig=''; applyPaper(); sceneChanged(true,true); }catch(e){ globalThis.fpW&&fpW(e); } }).catch(e=>{ globalThis.fpW&&fpW(e); }); }
 Object.entries(PAPER_TEX).forEach(([k,t])=>{ if(PAPERS[k]){ PAPERS[k].img=true; PAPERS[k].mm=t.mm; if(t.color && !PAPERS[k].color) PAPERS[k].color=t.color; } }); // 紙色以手調的為準（照片偏暗）
-function texSource(P){ const k=P.texture||''; if(k.startsWith('u:')) return (S&&S.texLib&&S.texLib[k.slice(2)])||null; return PAPERS[k]&&PAPERS[k].img&&PAPER_TEX[k]&&PAPER_TEX[k].uri ? PAPER_TEX[k] : null; }
+function texSource(P){ const k0=P.texture||''; if(k0.startsWith('u:')) return (S&&S.texLib&&S.texLib[k0.slice(2)])||null; const k=paperTexKey(P); return PAPERS[k0]&&PAPERS[k0].img&&PAPER_TEX[k]&&(PAPER_TEX[k].uri||PAPER_TEX[k].file)&&!PAPER_TEX[k].flat ? PAPER_TEX[k] : null; }
+/* 紙紋任務：從原圖切的大張紋理（swatch/paper/<key>.webp，tools/make_paper_big.py）。3D 用小塊混合取樣＋每張卡隨機位置；有原圖（或原圖確認平滑＝flat）的紙不再疊共用的顆粒與纖維 */
+function paperBig(P){ const k0=(P&&P.texture)||'', k=paperTexKey(P); const t=PAPER_TEX[k]; if(!t||!PAPERS[k0]) return null; if(t.flat) return {flat:true,mm:t.mm||70}; if(!t.file&&!(t.uri&&t.big)) return null; return {url:t.uri||t.file,mm:t.mm||70,regular:!!t.regular,rel:+t.rel||.02,camp:t.camp,sigma:+(t.bsig||t.sigma)||3}; }
 function paperInfo(P){ const k=P.texture||''; if(k.startsWith('u:')){ const u=texSource(P); return u ? {label:u.label||'自訂紙樣', note:'上傳的紙紋', relief:1, grain:.3, gloss:.1, strength:.45, mm:u.mm||25} : PAPERS.ivory; } return PAPERS[k]||PAPERS.ivory; }
 /* SVG-as-image 不能載入 feImage 的 data: 圖，所以照片高度圖的打光改在 canvas 算（法線 = 高度差、Lambert，再對齊中灰），結果以 CSS 變數共用：每張卡只帶 var(--ptexi-N)，匯出時 <style> 一起帶進去 */
 const reliefBaked=new Map(); let reliefSeq=0, reliefPending=new Set();
@@ -3032,11 +3040,11 @@ function bakeRelief(src, key, surf, az, elev){
     if(reliefBaked.size>24){ const first=reliefBaked.keys().next().value; reliefBaked.delete(first); } // 上限：太多就丟最舊的鍵（樣式規則留著沒關係）
     reliefPending.delete(key); if(S){ applyPaper(); if(viewMode==='scene') sceneChanged(true); }
   }catch(err){ console.warn('bakeRelief',err); reliefPending.delete(key); } };
-  img.onerror=()=>reliefPending.delete(key); img.src=src.uri;
+  img.onerror=()=>reliefPending.delete(key); img.src=src.uri||src.file;
 }
 const FLAT_GREY='url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg==")';
 function reliefURI(P){
-  const psrc=texSource(P); if(psrc){ const t=paperInfo(P), surf=(t.relief||1)*(P.relief??1)*3, key=`${P.texture}|${surf.toFixed(2)}|${P.az}`; const id=reliefBaked.get(key); if(id) return `var(--${id})`; bakeRelief(psrc,key,surf,P.az,55); return FLAT_GREY; }
+  const psrc=texSource(P); if(psrc){ const t=paperInfo(P), surf=(t.relief||1)*(P.relief??1)*3, key=`${paperTexKey(P)}|${surf.toFixed(2)}|${P.az}`; const id=reliefBaked.get(key); if(id) return `var(--${id})`; bakeRelief(psrc,key,surf,P.az,55); return FLAT_GREY; }
   const t=PAPERS[P.texture]||PAPERS.ivory, size=256, elev=55;
   const surf=(t.relief*P.relief*2.2).toFixed(2), az=P.az;
   const flat=Math.sin(elev*Math.PI/180); const slope=1.15, intercept=(0.5-flat*slope).toFixed(3);
@@ -4129,16 +4137,17 @@ function makePaperTex(srcCanvas, size=512){
 function paperApply(cards, P){
   if(TEX_MIGRATE[P.texture]) P.texture=TEX_MIGRATE[P.texture]; if(!PAPERS[P.texture] && !texSource(P)) P.texture='ivory';
   const t=paperInfo(P), blend=paperBlend(P), sz=texSizeFor(P);
-  const relief=reliefURI(P), grain=grainURI(P.grain*.9);
-  // 背景圖層由上到下：顆粒 → 條紋 → 凹凸紋理；全部與紙色做 blend
-  const imgs=[grain], sizes=['160px 160px'], blends=[blend], repeats=['repeat'];
+  const PB=paperBig(P), relief=PB&&PB.flat?FLAT_GREY:reliefURI(P), grain=PB?null:grainURI(P.grain*.9);
+  // 背景圖層由上到下：顆粒 → 條紋 → 凹凸紋理；全部與紙色做 blend（有原圖的紙不加共用顆粒）
+  const imgs=grain?[grain]:[], sizes=grain?['160px 160px']:[], blends=grain?[blend]:[], repeats=grain?['repeat']:[];
   (t.lines||[]).forEach(l=>{ const per=(l.period*P.scale).toFixed(2); const a=(l.str*P.strength).toFixed(3);
     imgs.push(`repeating-linear-gradient(${l.dir}deg,rgba(255,255,255,${a}) 0 1px,rgba(0,0,0,${a}) 1px 2px,transparent 2px ${per}px)`); sizes.push('auto'); blends.push('overlay'); repeats.push('repeat'); });
   imgs.push(relief); sizes.push(`${sz} auto`); blends.push(blend); repeats.push('repeat');
-  cards.forEach(card=>{ const paper=card.querySelector('.paper'); if(!paper) return;
+  cards.forEach((card,ci)=>{ const paper=card.querySelector('.paper'); if(!paper) return;
     paper.className='paper';
     paper.style.setProperty('--paper', P.color);
-    { const fa=(FIBER_AMT[t.group] ?? .45)*Math.min(1,(P.grain??.25)*3); if(fa>0.02){ const fs=Math.round(256*(P.scale||1)); paper.style.setProperty('--fiber', fiberURI(Math.round(fa*20)/20)); paper.style.setProperty('--fibersz', fs+'px'); } else paper.style.setProperty('--fiber','none'); }
+    { const h=((ci+1)*2654435761)>>>0, pos=imgs.map((_,i)=>i===imgs.length-1&&PB&&!PB.flat?`${(h%997)/9.97}% ${((h>>>10)%991)/9.91}%`:'0 0'); paper.style.backgroundPosition=pos.join(','); } /* 每張卡的紙紋位置不同 */
+    { const fa=PB?0:(FIBER_AMT[t.group] ?? .45)*Math.min(1,(P.grain??.25)*3); if(fa>0.02){ const fs=Math.round(256*(P.scale||1)); paper.style.setProperty('--fiber', fiberURI(Math.round(fa*20)/20)); paper.style.setProperty('--fibersz', fs+'px'); } else paper.style.setProperty('--fiber','none'); }
     paper.style.backgroundImage=imgs.join(','); paper.style.backgroundSize=sizes.join(','); paper.style.backgroundBlendMode=blends.join(','); paper.style.backgroundRepeat=repeats.join(',');
     // 紋理強度：用一層半透明紙色蓋回去（強度 1 = 紋理全開）
     paper.style.boxShadow=`inset 0 0 0 9999px color-mix(in srgb, ${P.color} ${Math.round((1-P.strength)*100)}%, transparent)`;
@@ -4221,7 +4230,7 @@ function fillBackTex(){ const sel=$('#pBackTex'); if(!sel) return; if(!sel.optio
   $('#pBackColor').addEventListener('input',e=>{ S.paper.backColor=e.target.value; applyPaper(); }); $('#pBackColor').addEventListener('change',()=>save()); }
   sel.value=S.paper.backTex||''; const bp=backPaperOf(S.paper); $('#pBackColorRow').hidden=!S.paper.backTex; $('#pBackColor').value=bp.color; $('#pBackHex').textContent=bp.color.replace('#','').toUpperCase(); }
 function applyPaper(){
-  const P=S.paper;
+  const P=S.paper; paperAdjSync(P);
   const ll=$('#layerList'); if(ll){ ll.style.setProperty('--pc',P.color); ll.style.setProperty('--ptile',reliefURI(P)); }
   paperApply([...document.querySelectorAll('.card[data-v="current"]')], P); paperApply([$('#cardBack')], backPaperOf(P));
   { const a=activeDoc(); const o=a && S.docs.find(x=>x.id===(a.backOf||a.frontOf)); if(o){ o.paper=deep(P); (o.layers||[]).forEach(L=>{ if(L.type==='ink'||L.type==='relief') $('#cardBack').querySelectorAll(`.fx[data-layer="${L.id}"]`).forEach(x=>styleFx(x,L,P)); }); } } // 已綁定正反面：另一面的紙跟著同步
@@ -4229,7 +4238,7 @@ function applyPaper(){
   // paper tab controls
   $('#pColor').value=P.color; $('#pColorHex').textContent=P.color;
   refreshTexOptions();
-  $('#pTex').value=P.texture; $('#pTexNote').textContent=paperInfo(P).note;
+  $('#pTex').value=P.texture; $('#pTexNote').textContent=paperInfo(P).note; paperDBUI();
   { const u=P.texture.startsWith('u:') ? texSource(P) : null; $('#pTexDel').hidden=!u; const pv=$('#pTexPrev'); pv.hidden=!u; if(u) pv.style.backgroundImage=`url("${u.uri}")`; } $('#pBlend').value=P.blend;
   setRange('#pStrength',P.strength,PCT); setRange('#pRelief',P.relief,v=>(+v).toFixed(2)+'×'); setRange('#pAz',P.az,v=>v+'°');
   setRange('#pThickMM',P.thickMM??.35,v=>(+v).toFixed(2)+'mm'); setRange('#pReliefK',P.reliefK??1,v=>(+v).toFixed(2)+'×'); setRange('#pBackBlur',P.backBlur??2.1,v=>(+v).toFixed(1)+'px'); setRange('#pBackK',P.backK??1,v=>(+v).toFixed(2)+'×');
@@ -4237,7 +4246,8 @@ function applyPaper(){
   setRange('#pGrain',P.grain,PCT); setRange('#pScale',P.scale,v=>(+v).toFixed(2)+'×'); setRange('#pGloss',P.gloss,PCT); setRange('#pAbsorb',P.absorb||0,v=>Math.round(v*100)+'%'); setRange('#pTilt',P.tilt,v=>v+'°'); setRange('#pRadius',P.radius,v=>v+'px');
   $('#pAuto').checked=P.auto; layoutFields();
   fillBackTex(); glpApplyAll(); try{ cvDirty(); }catch(e){ globalThis.fpW&&fpW(e); }
-  $('#pSwatches').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.c===P.color)); pswTab();
+  $('#pSwatches').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.c===pBase(P))); pswTab();
+  { const A=P.cadj||{}; setRange('#pHue',A.h||0,v=>(+v)+'°'); setRange('#pLight',A.l||0,v=>(+v)+'%'); setRange('#pSat',A.s||0,v=>(+v)+'%'); $('#pAdjReset').hidden=!adjOn(A); }
 }
 function setRange(sel,v,f){ const i=$(sel); i.value=v; i.parentElement.querySelector('.val').textContent = f(v); if(window.__rangeFill) window.__rangeFill(i); }
 const PCT=v=>Math.round(v*100)+'%';
@@ -4772,12 +4782,12 @@ function layerRowsUX(host){
 }
 function paperColorField(){ const inp=$('#pColor'), sw=$('#pSwatches'); if(!inp||document.getElementById('pcField')) return; const row=inp.closest('.row'), swRow=sw&&sw.closest('.row');
   const f=document.createElement('div'); f.className='row cf-row'; f.id='pcField'; f.innerHTML=`<label>顏色</label><div class="cf"><button type="button" class="cf-sw"><i></i></button><input class="cf-hex" spellcheck="false" maxlength="7"></div>`;
-  const i=f.querySelector('.cf-sw i'), hx=f.querySelector('.cf-hex'), nm=document.createElement('span'); nm.className='cf-nm'; f.querySelector('.cf').appendChild(nm); const sync=()=>{ i.style.background=inp.value; hx.value=inp.value.replace('#','').toUpperCase(); const k=kkOf(inp.value), g=!k&&gmOf(inp.value); nm.textContent=k?`${k[0]} ${/^en/.test(document.documentElement.lang)?k[2]:k[1]}`:g?g[0]:''; nm.title=k?kkName(k):g?'馬諦斯 '+g[0]:''; };
+  const i=f.querySelector('.cf-sw i'), hx=f.querySelector('.cf-hex'), nm=document.createElement('span'); nm.className='cf-nm'; f.querySelector('.cf').appendChild(nm); const sync=()=>{ i.style.background=inp.value; hx.value=inp.value.replace('#','').toUpperCase(); const P=S&&S.paper, bc=P&&P.color===inp.value?pBase(P):inp.value, k=kkOf(bc), g=!k&&gmOf(bc), db=!k&&!g&&P&&paperDB(P.texture), d=db&&db.find(x=>x.c===String(bc).toLowerCase()); nm.textContent=k?`${k[0]} ${/^en/.test(document.documentElement.lang)?k[2]:k[1]}`:g?g[0]:d?d.n:''; nm.title=k?kkName(k):g?'馬諦斯 '+g[0]:d?d.t:''; };
   const setC=v=>{ if(!/^#?[0-9a-f]{6}$/i.test(v)) return; inp.value=v[0]==='#'?v:'#'+v; inp.dispatchEvent(new Event('input',{bubbles:true})); sync(); };
   hx.onchange=()=>setC(hx.value.trim()); f.querySelector('.cf-sw').onclick=e=>{ e.stopPropagation(); openPicker(f,inp,sw,c=>{ setC(c); }); };
   inp.addEventListener('input',sync); new MutationObserver(sync).observe(inp,{attributes:true}); row.before(f); row.classList.add('cf-hidden'); swRow&&swRow.classList.add('cf-hidden'); sync(); setInterval(()=>{ if(hx!==document.activeElement) sync(); },800); }
 function paperBlockInit(){ setTimeout(paperColorField,0); const body=$('#paperBody'), pane=$('#tab-paper'); if(!body||!pane||body.dataset.moved) return; body.dataset.moved=1; [...pane.children].forEach(n=>body.appendChild(n)); $('#paperHead').onclick=()=>{ $('#paperBlock').classList.remove('closed'); navTo('paper'); }; $('#paperHead').insertAdjacentHTML('beforebegin',''); document.querySelector('.tabs button[data-t="paper"]')?.setAttribute('hidden',''); }
-function paperName(){ const n=$('#paperName'); if(n&&S&&S.paper){ const t=$('#pTex'); n.textContent=(t&&t.selectedOptions[0]?t.selectedOptions[0].textContent:'')+' '+(kkOf(S.paper.color)?kkName(kkOf(S.paper.color)):(S.paper.color||'')); } }
+function paperName(){ const n=$('#paperName'); if(n&&S&&S.paper){ const t=$('#pTex'); n.textContent=(t&&t.selectedOptions[0]?t.selectedOptions[0].textContent:'')+' '+(kkOf(pBase(S.paper))?kkName(kkOf(pBase(S.paper))):(pBase(S.paper)||'')); } }
 
 /* ===== 兩層導覽：檔案清單 → 編輯檔案（→ 紙材設定） ===== */
 function navTo(v){ const a=document.querySelector('aside.panel:not(.lpanel)'); a.dataset.nav=v; const lp=$('#leftPanel'); if(lp) lp.dataset.nav=v; if(v==='files') renderFilesPage(); if(v==='edit'){ renderEditHead(); if(S.layers&&S.layers.length&&!document.querySelector('#layerList>.layer')) renderLayerList(); } }
@@ -4944,8 +4954,9 @@ async function studioMaps(docId){
   if(ink) bx.drawImage(ink,0,0,W,H);
   /* r165 紙紋（顏色、纖維、起伏）不再烘進卡面：另成 pbase／pbump，著色器依每張卡的錯位取樣；卡面只留素色紙＋油墨，pvis＝哪裡露出紙 */
   const pc0=(G.paper&&G.paper.color)||'#f4efe4', PH=paperCached(docId), [pbase,pbx]=mk(pc0), [pbump,pux]=mk('#808080'), [pgr,pgx]=mk('#808080');
-  if(PH&&ink) pbx.drawImage(PH.pcv,0,0,W,H);
-  let fbr=null; if(host){ try{ const pg=await paperGrain(W,H,host,kTex); if(pg){ pgx.globalAlpha=.35; pgx.drawImage(pg,0,0); pgx.globalAlpha=1; } }catch(e){ globalThis.fpW&&fpW(e); }
+  const PB=paperBig(G.paper); let pbig=null; if(PB&&PB.url){ try{ pbig=Object.assign({img:await loadImg(PB.url)},PB); }catch(e){ globalThis.fpW&&fpW(e); } }
+  if(PH&&ink&&!PB) pbx.drawImage(PH.pcv,0,0,W,H);
+  let fbr=null; if(host&&!PB){ try{ const pg=await paperGrain(W,H,host,kTex); if(pg){ pgx.globalAlpha=.35; pgx.drawImage(pg,0,0); pgx.globalAlpha=1; } }catch(e){ globalThis.fpW&&fpW(e); }
     try{ fbr=await paperFiber(W,H,host,kTex); if(fbr){ pbx.globalAlpha=.4; pbx.drawImage(fbr,0,0); pbx.globalAlpha=1; pgx.globalAlpha=.45; pgx.drawImage(fbr,0,0); pgx.globalAlpha=1; } /* 紙紋減半：近看有質感、整張看不搶戲 */ }catch(e){ globalThis.fpW&&fpW(e); } }
   const pvis=(()=>{ const vw=Math.max(64,W>>1), vh=Math.max(64,H>>1), c=document.createElement('canvas'); c.width=vw; c.height=vh; const x=c.getContext('2d',{willReadFrequently:true}); if(!ink){ x.fillStyle='#fff'; x.fillRect(0,0,vw,vh); return c; }
     x.drawImage(ink,0,0,vw,vh); const id=x.getImageData(0,0,vw,vh), d=id.data, n=parseInt(pc0.replace('#','').padEnd(6,'0').slice(0,6),16), R=n>>16&255, Gc=n>>8&255, Bc=n&255;
@@ -4993,7 +5004,8 @@ async function studioMaps(docId){
       put(cvx,tinted(f.img,'#fff')); put(clx,tinted(f.img,f.tint)); put(mtx,tinted(f.img,`rgb(${mv},${mv},${mv})`)); th=Math.max(th,f.th); }
     if(cut){ cvx.globalCompositeOperation='multiply'; cvx.drawImage(cut,0,0,FW,FH); cvx.globalCompositeOperation='source-over'; } /* 膜不蓋在挖空處 */
     film={cov,col:colC,met,th,mmW:G.mmW}; }
-  return {film,holes,cut,geo:G.geo,radius:(G.paper&&G.paper.radius)||0,vbW:vb[0],W,H,base,metal,rough,bump,coat,irid,grat,pid:pidC,pids:[...PIDS].sort((a,b)=>a-b),lid:lidC,lids:LIDS,mmW:G.mmW,mmH:G.mmW*vb[1]/vb[0],thick:(G.paper&&G.paper.thickMM)||.35,pbase,pbump,pvis,pgr,paperColor:(G.paper&&G.paper.color)||'#f4efe4'};
+  { /* 燙箔等金屬面蓋住紙：pvis 扣掉金屬度，箔面不吃紙色紋，起伏也只留一點（熱壓會燙平紙纖維） */ const vx=pvis.getContext('2d'), t=document.createElement('canvas'); t.width=pvis.width; t.height=pvis.height; const tx=t.getContext('2d'); tx.globalCompositeOperation='lighten'; for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) tx.drawImage(metal,dx,dy,t.width,t.height); /* 外擴 1px：pvis 只有半解析度，邊緣才不會混到紙紋 */ tx.globalCompositeOperation='difference'; tx.fillStyle='#fff'; tx.fillRect(0,0,t.width,t.height); vx.globalCompositeOperation='multiply'; vx.drawImage(t,0,0); vx.globalCompositeOperation='source-over'; }
+  return {film,holes,cut,geo:G.geo,radius:(G.paper&&G.paper.radius)||0,vbW:vb[0],W,H,base,metal,rough,bump,coat,irid,grat,pid:pidC,pids:[...PIDS].sort((a,b)=>a-b),lid:lidC,lids:LIDS,mmW:G.mmW,mmH:G.mmW*vb[1]/vb[0],thick:(G.paper&&G.paper.thickMM)||.35,pbase,pbump,pvis,pgr,pbig,paperSparkle:((PAPERS[(G.paper&&G.paper.texture)||'']||{}).gloss||0)>=.5,paperRelief:((PAPERS[(G.paper&&G.paper.texture)||'']||{}).relief||1)*((G.paper&&G.paper.relief)??1),paperColor:(G.paper&&G.paper.color)||'#f4efe4'};
 }
 /* ===== r163 刮刮膜：一層獨立的膜（貼在卡片正面上方，高度＝膜厚），每張卡的刮痕各自記在 S.scene.scratch[卡片鍵]（PNG） ===== */
 let SCR_GRAIN=null;
@@ -5352,7 +5364,7 @@ ${holoGLSLFor(M.pids)}`)
       if(holoA>.01) diffuseColor.rgb*=mix(1.,mix(.55,1.,holoW),min(1.,holoA*1.25*holoCal2.z)); /* 縫隙壓暗收斂 */ /* 圖紋之間的縫隙＝暗鏡面，不是銀色 */ }`)
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     totalEmissiveRadiance+=holoHm*(holoCol*holoLobe*.17*holoCal.x*hSpec+vec3(.92,.96,1.)*holoStreak*.07*holoCal2.x*hSpec)*holoI; /* r119：繞射自發光 .24→.17；加方向性高光條 */`); };
-  const mir=t=>{ t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping; return t; }, PT={col:mir(tex(M.pbase,true)),gr:mir(tex(M.pgr)),vis:tex(M.pvis),lin:new THREE.Color(M.paperColor)}; mat.userData.extraTex.push(PT.col,PT.gr,PT.vis);
+  const mir=t=>{ t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping; return t; }, PT={col:mir(tex(M.pbase,true)),gr:mir(tex(M.pgr)),vis:tex(M.pvis),lin:new THREE.Color(M.paperColor),...paperBigU(THREE,M)}; mat.userData.extraTex.push(PT.col,PT.gr,PT.vis);
   { const ob=mat.onBeforeCompile; mat.onBeforeCompile=sh=>{ ob(sh); paperInject(sh,PT,true); }; }
   let edge=new THREE.MeshStandardMaterial({color:new THREE.Color(M.paperColor).multiplyScalar(.74),roughness:.95});
   const back=new THREE.MeshPhysicalMaterial({map:PT.col,roughness:.9,bumpMap:tex(M.pbump),bumpScale:2.4,sheen:.3,sheenRoughness:.8}); back.onBeforeCompile=sh=>paperInject(sh,PT,false); back.customProgramCacheKey=()=>'fpPaperB';
@@ -5360,22 +5372,40 @@ ${holoGLSLFor(M.pids)}`)
   const film=M.film?filmMat(THREE,M.film):null; return {mat,edge,back,M,film}; })(); pr.key=mk; { const old=ST3MAT.get(docId); if(old&&old!==pr) retireMat(old); } ST3MAT.set(docId,pr); return pr; }
 /* r146 GPU 記憶體：材質重建後，舊材質與貼圖延遲釋放（三秒後；若仍被使用，three.js 會自動重新上傳，不會壞） */
 /* r165 紙紋錯位：每張卡的幾何帶 pofs（x,y＝紙紋位移、z＝翻轉方式 0–3），著色器用它取樣紙色與紙紋起伏；卡片模式沒有 pofs＝原位 */
-function paperInject(sh,T,front){ sh.uniforms.calOff=window.CAL_OFF||{value:{x:0,y:0,z:0}}; sh.uniforms.calToe=CAL_TOE; sh.uniforms.calEx=CAL_EX; sh.uniforms.calGain=CAL_GAIN; sh.uniforms.paperCol={value:T.col}; sh.uniforms.paperGr={value:T.gr}; if(front){ sh.uniforms.paperVis={value:T.vis}; sh.uniforms.paperLin={value:T.lin}; }
+/* 紙紋任務：原圖大張紋理的取樣（Heitz–Neyret／Deliot–Heitz 的 tiling and blending）：三角格每個頂點各取一個隨機位置（種子含每張卡的 pofs），
+   三份依重心座標以保變異數方式混合（mean+Σ(s−mean)w/√Σw²），整張卡看不出重複、每張卡也不一樣；規則紋路（條紋、格紋）只整張位移，線條不被打斷。
+   不旋轉小塊：紙的纖維方向（例如橫向的條理）要保留 */
+const PBIG_T=new Map();
+function paperBigU(THREE,M){ const b=M.pbig; let t=null;
+  if(b&&b.img){ t=PBIG_T.get(b.url); if(!t){ t=new THREE.Texture(b.img); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=8; t.colorSpace=THREE.NoColorSpace; t.needsUpdate=true; PBIG_T.set(b.url,t); } }
+  if(!t){ t=PBIG_T.get(''); if(!t){ t=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1); t.needsUpdate=true; PBIG_T.set('',t); } }
+  const k=b?Math.max(.6,Math.min(2,b.sigma/3)):0; /* 顏色起伏＝原圖的相對亮度起伏換成線性反射率（×2.2）；凹凸依原圖起伏大小 */
+  return {big:t, bigP:new THREE.Vector4((M.mmW||90)/(b?b.mm:70),(M.mmH||54)/(b?b.mm:70), b?1.1*k*(M.paperRelief??1):0, b?(b.camp!=null?+b.camp:Math.min(.12,b.rel)*2.9/.157):0), bigR:b&&b.regular?1:(b&&M.paperSparkle?2:0)}; }
+const FP_BIG_GLSL=`uniform sampler2D paperBig; uniform vec4 paperBigP; uniform float paperBigR;
+/* 紙紋明暗：淺色紙在色調映射後對比會被壓扁，所以加強；深色紙用下限亮度，讓纖維仍看得到 */
+vec3 fpTone(vec3 c,float d){ const vec3 Y=vec3(.2126,.7152,.0722); float L=dot(c,Y); vec3 o=max(c+d*(1.+.7*smoothstep(.65,.92,L))*max(c,vec3(.09)),0.); float Lo=dot(o,Y); /* 明度照舊；顏色改照染料多寡（Beer–Lambert 次方）：凹處、纖維密處是同色更深更飽和（深黃偏橘、不偏橄欖），凸處較淡 */ float e=1.+log(max(Lo,1e-4)/max(L,1e-4))/log(clamp(L,.02,.92)); float mx=max(c.r,max(c.g,c.b)), sat=(mx-min(c.r,min(c.g,c.b)))/max(mx,1e-4); vec3 p=pow(max(c,vec3(1e-4)),vec3(clamp(1.+(e-1.)*.3*smoothstep(.08,.3,sat),.2,6.))); return p*(Lo/max(dot(p,Y),1e-4)); } /* 只取三成：實拍深淺主要是明度，飽和度只略變；近白、近灰的紙不變色（纖維點是別的材料，不是染料深淺，否則白紙的纖維點會偏黃綠） */
+  vec2 fpHash(vec2 p){ uvec2 q=uvec2(ivec2(floor(p+.5))+65536)*uvec2(1597334673u,3812015801u); uint n=(q.x^q.y)*1597334673u; return vec2(uvec2(n,n*48271u)>>8u)*(1./16777216.); } /* 整數雜湊：sin 雜湊在插值誤差下會一列一列跳動 */
+  float fpBig(vec2 u){ vec2 st=u*paperBigP.xy+vPofs.xy*vec2(7.31,5.17), gx=dFdx(st), gy=dFdy(st); if(paperBigR>.5&&paperBigR<1.5) return textureGrad(paperBig,st,gx,gy).r;
+    vec2 sk=mat2(1.,-.57735027,0.,1.15470054)*(st*3.4641016), b=floor(sk); vec3 t=vec3(fract(sk),0.); t.z=1.-t.x-t.y; vec2 v1,v2,v3; vec3 w;
+    if(t.z>0.){ w=vec3(t.z,t.y,t.x); v1=b; v2=b+vec2(0.,1.); v3=b+vec2(1.,0.); } else { w=vec3(-t.z,1.-t.y,1.-t.x); v1=b+vec2(1.); v2=b+vec2(1.,0.); v3=b+vec2(0.,1.); }
+    vec2 sd=floor(vPofs.xy*997.+.5)*vec2(1.,7.); float s1=textureGrad(paperBig,st+fpHash(v1+sd),gx,gy).r, s2=textureGrad(paperBig,st+fpHash(v2+sd),gx,gy).r, s3=textureGrad(paperBig,st+fpHash(v3+sd),gx,gy).r;
+    return .5+((s1-.5)*w.x+(s2-.5)*w.y+(s3-.5)*w.z)*inversesqrt(max(dot(w,w),1e-4)); }`;
+function paperInject(sh,T,front){ sh.uniforms.calOff=window.CAL_OFF||{value:{x:0,y:0,z:0}}; sh.uniforms.calToe=CAL_TOE; sh.uniforms.calEx=CAL_EX; sh.uniforms.calGain=CAL_GAIN; sh.uniforms.paperCol={value:T.col}; sh.uniforms.paperGr={value:T.gr}; sh.uniforms.paperBig={value:T.big}; sh.uniforms.paperBigP={value:T.bigP}; sh.uniforms.paperBigR={value:T.bigR}; if(front){ sh.uniforms.paperVis={value:T.vis}; sh.uniforms.paperLin={value:T.lin}; }
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 pofs; varying vec2 vPUv; varying vec3 vPofs;').replace('#include <uv_vertex>','#include <uv_vertex>\n{ vPofs=pofs; vec2 u=uv; if(mod(pofs.z,2.)>.5) u.x=1.-u.x; if(pofs.z>1.5) u.y=1.-u.y; vPUv=u+pofs.xy; }');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPUv; varying vec3 vPofs; uniform sampler2D paperCol; uniform sampler2D paperGr;'+(front?' uniform sampler2D paperVis; uniform vec3 paperLin;':'')+' uniform vec3 calOff; uniform float calToe; uniform float calEx; uniform vec3 calGain; '+NEU)
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPUv; varying vec3 vPofs; uniform sampler2D paperCol; uniform sampler2D paperGr;'+(front?' uniform sampler2D paperVis; uniform vec3 paperLin;':'')+' uniform vec3 calOff; uniform float calToe; uniform float calEx; uniform vec3 calGain; '+NEU+'\n'+FP_BIG_GLSL)
     .replace('#include <tonemapping_fragment>','gl_FragColor.rgb=max(gl_FragColor.rgb-calOff*(1.-metalnessFactor),0.); /* r177 照色卡：只扣紙面反光（箔不扣），背景、地板不受影響 */\n'
       +'if(calToe>.5){ float fw=clamp('+(front?'max(metalnessFactor,smoothstep(.25,.75,texture2D(iridescenceMap,vIridescenceMapUv).r))':'metalnessFactor')+',0.,1.); vec3 kk=max(calGain*calEx,vec3(1e-4)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fpNeu(gl_FragColor.rgb*kk)/kk,fw); } /* 燙箔、雷射照舊用攝影感的亮部曲線：比白紙亮的反光仍有層次，不會一片死白 */\n#include <tonemapping_fragment>')
-    /* 紙紋起伏併進 bump 的高度：同一個取樣方式（前向差分），只是紙紋那一份照每張卡的 pofs 錯位；箔也照樣吃到紙紋 */
+    /* 紙紋起伏併進 bump 的高度：同一個取樣方式（前向差分），只是紙紋那一份照每張卡的 pofs 錯位；箔經過熱壓會被燙平，只留 8% 紙紋起伏 */
     .replace('#include <bumpmap_pars_fragment>',`#ifdef USE_BUMPMAP
   uniform sampler2D bumpMap; uniform float bumpScale;
   vec2 fpPx(vec2 u){ if(mod(vPofs.z,2.)>.5) u.x=1.-u.x; if(vPofs.z>1.5) u.y=1.-u.y; return u+vPofs.xy; }
-  float fpH(vec2 u){ return texture2D(bumpMap,u).x+texture2D(paperGr,fpPx(u)).x-.5; }
+  float fpH(vec2 u){ return texture2D(bumpMap,u).x+texture2D(paperGr,fpPx(u)).x-.5+(paperBigP.z>0.?(fpBig(u)-.5)*paperBigP.z*${front?'mix(.08,1.,texture2D(paperVis,u).r)':'1.'}:0.); }
   vec2 dHdxy_fwd(){ vec2 dSTdx=dFdx(vBumpMapUv), dSTdy=dFdy(vBumpMapUv); float Hll=bumpScale*fpH(vBumpMapUv); return vec2(bumpScale*fpH(vBumpMapUv+dSTdx)-Hll, bumpScale*fpH(vBumpMapUv+dSTdy)-Hll); }
   vec3 perturbNormalArb(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDirection){ vec3 vSigmaX=normalize(dFdx(surf_pos.xyz)), vSigmaY=normalize(dFdy(surf_pos.xyz)), vN=surf_norm, R1=cross(vSigmaY,vN), R2=cross(vN,vSigmaX); float fDet=dot(vSigmaX,R1)*faceDirection; vec3 vGrad=sign(fDet)*(dHdxy.x*R1+dHdxy.y*R2); return normalize(abs(fDet)*surf_norm-vGrad); }
 #endif`);
   if(front) sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    { float pv=texture2D(paperVis,vIridescenceMapUv).r; if(pv>.004){ vec3 pc=texture2D(paperCol,vPUv).rgb; diffuseColor.rgb*=mix(vec3(1.),clamp(pc/max(paperLin,vec3(.002)),0.,4.),pv); } }`);
-  else sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n diffuseColor*=texture2D(map,vPUv);\n#endif'); }
+    { float pv=texture2D(paperVis,vIridescenceMapUv).r, bh=paperBigP.w>0.?fpBig(vIridescenceMapUv):.5; /* 先取樣再分支：導數在分支裡不可靠 */ if(pv>.004){ vec3 pc=texture2D(paperCol,vPUv).rgb; diffuseColor.rgb*=mix(vec3(1.),clamp(pc/max(paperLin,vec3(.002)),0.,4.),pv); float d=(bh-.5)*paperBigP.w*pv; if(paperBigR>1.5){ d=max(d,d*.4); roughnessFactor=mix(roughnessFactor,.15,smoothstep(.7,.92,bh)*pv); } /* 珠光／閃粉紙：原圖的亮點是反光，不是暗斑 */ diffuseColor.rgb=fpTone(diffuseColor.rgb,d); } }`);
+  else sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n diffuseColor*=texture2D(map,vPUv); if(paperBigP.w>0.){ float d=(fpBig(vMapUv)-.5)*paperBigP.w; if(paperBigR>1.5) d=max(d,d*.4); diffuseColor.rgb=fpTone(diffuseColor.rgb,d); }\n#endif'); }
 function geoWithPofs(THREE,geo,seed){ const g=new THREE.BufferGeometry(); for(const k in geo.attributes) g.setAttribute(k,geo.attributes[k]); g.setIndex(geo.index); geo.groups.forEach(q=>g.addGroup(q.start,q.count,q.materialIndex)); g.boundingBox=geo.boundingBox; g.boundingSphere=geo.boundingSphere; g.userData=geo.userData;
   let x=(seed*2654435761)>>>0; const r=()=>{ x=(x*1664525+1013904223)>>>0; return x/4294967296; }; r(); const ox=r(), oy=r(), f=Math.floor(r()*4), n=geo.attributes.position.count, a=new Float32Array(n*3); for(let i=0;i<n;i++){ a[i*3]=ox; a[i*3+1]=oy; a[i*3+2]=f; } g.setAttribute('pofs',new THREE.BufferAttribute(a,3)); return g; }
 function disposeMatSet(o){ if(!o) return; [o.mat,o.edge,o.back,o.film].forEach(m=>{ if(!m) return; for(const k in m){ const v=m[k]; if(v&&v.isTexture) v.dispose(); } (m.userData&&m.userData.extraTex||[]).forEach(t=>t&&t.dispose&&t.dispose()); m.dispose(); }); }
@@ -6888,10 +6918,10 @@ new ResizeObserver(()=>{ if(S){ fitCard(); fitScene(); } }).observe(stage);
 /* ---------- paper controls ---------- */
 $('#pColor').addEventListener('input', e=>{ S.paper.color=e.target.value; S.paper.colorManual=true; applyPaper(); save(); }); /* r166 手動選過紙色 → 換紙質地時保留 */
 /* r166 換紙質地：帶出該紙的預設色（你手動選過紙色就保留）、預設紋理與常用克重 */
-function texDefaults(P){ const t=paperInfo(P); if(P.texture.startsWith('u:')){ const u=texSource(P); if(u&&u.color&&!P.colorManual) P.color=u.color; P.strength=.45; P.grain=.3; P.gloss=.1; P.relief=1; return; } P.grain=t.grain; P.gloss=t.gloss; P.relief=1; if(t.color&&!P.colorManual) P.color=t.color; if(t.strength!=null) P.strength=t.strength; if(t.gsm&&t.gsm.length){ const g=t.gsm.includes(300)?300:t.gsm[Math.min(t.gsm.length-1,Math.floor(t.gsm.length/2))]; P.thickMM=+(g/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); } }
+function texDefaults(P){ const t=paperInfo(P); if(P.texture.startsWith('u:')){ const u=texSource(P); P.strength=.45; P.grain=.3; P.gloss=.1; P.relief=1; return; } P.grain=t.grain; P.gloss=t.gloss; P.relief=1; paperDBSnap(P); if(t.strength!=null) P.strength=t.strength; if(t.gsm&&t.gsm.length){ const g=t.gsm.includes(300)?300:t.gsm[Math.min(t.gsm.length-1,Math.floor(t.gsm.length/2))]; P.thickMM=+(g/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); } }
 $('#pTex').addEventListener('change', e=>{ const P=S.paper; P.texture=e.target.value; texDefaults(P); applyPaper(); save(); });
 /* r166 紙張重設：紙質地不變，其餘回到預設（紙色回到這種紙的預設色） */
-function paperReset(){ const P=S.paper, d=defaultPaper(); ['strength','relief','grain','scale','az','blend','gloss','tilt','auto','thickMM','reliefK','backBlur','backK','backBlurManual','colorManual','color'].forEach(k=>P[k]=d[k]); texDefaults(P); clearMasks(); applyPaper(); renderFx(); save(); toast('紙張已重設'); }
+function paperReset(){ const P=S.paper, d=defaultPaper(); ['strength','relief','grain','scale','az','blend','gloss','tilt','auto','thickMM','reliefK','backBlur','backK','backBlurManual','colorManual','color'].forEach(k=>P[k]=d[k]); { const t=paperInfo(P); if(t&&t.color) P.color=t.color; } texDefaults(P); clearMasks(); applyPaper(); renderFx(); save(); toast('紙張已重設'); }
 $('#pReset').addEventListener('click', e=>{ e.stopPropagation(); paperReset(); });
 $('#pBlend').addEventListener('change', e=>{ S.paper.blend=e.target.value; applyPaper(); save(); });
 [['#pStrength','strength'],['#pRelief','relief'],['#pAz','az'],['#pGrain','grain'],['#pScale','scale'],['#pGloss','gloss'],['#pTilt','tilt'],['#pRadius','radius']].forEach(([sel,p])=>{
@@ -6907,16 +6937,37 @@ $('#pReliefK').addEventListener('input', e=>{ S.paper.reliefK=+e.target.value; a
 $('#pBackBlur').addEventListener('input', e=>{ S.paper.backBlur=+e.target.value; S.paper.backBlurManual=true; clearMasks(); applyPaper(); renderFx(); save(); });
 $('#pBackK').addEventListener('input', e=>{ S.paper.backK=+e.target.value; clearMasks(); applyPaper(); renderFx(); save(); });
 /* r167 紙色色票分三類（r171 加馬諦斯 48 色）：常用／新百代 Keaykolour 40 色（點了就換成新百代紙，紙厚不在該色的基重裡就換到最近的） */
-function kkPick(k){ const P=S.paper; if(!/^shinbaidai/.test(P.texture)){ P.texture='shinbaidai'; texDefaults(P); } P.color=k[3]; P.colorManual=true;
+function kkPick(k){ const P=S.paper; P.color=k[3]; /* 紙材優先：色票只換紙色，紙材不動 */
   const g=k[4].split(' ').map(x=>parseInt(x)), cur=Math.round((P.thickMM??.35)*860);
-  if(!g.some(x=>Math.abs(x-cur)<=20)){ const n=g.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a); P.thickMM=+(n/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); clearMasks(); toast(`${kkName(k)} 沒有 ${Math.round(cur/10)*10}gsm，紙厚改成 ${n}gsm`); }
+  if(/^shinbaidai/.test(P.texture)&&!g.some(x=>Math.abs(x-cur)<=20)){ const n=g.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a); P.thickMM=+(n/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); clearMasks(); toast(`${kkName(k)} 沒有 ${Math.round(cur/10)*10}gsm，紙厚改成 ${n}gsm`); }
   applyPaper(); try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); }
-function gmPick(k){ const P=S.paper, own='matisse'+k[0], tex=k[0]==='F6150'?'matisse':(PAPERS[own]?own:null);
-  if(tex&&P.texture!==tex){ P.texture=tex; texDefaults(P); } else if(!tex&&!/^matisse/.test(P.texture)){ P.texture='matisse'; texDefaults(P); } /* 有實拍紙紋的色號直接換成那款紙 */
-  P.color=k[1]; P.colorManual=true; const cur=Math.round((P.thickMM??.35)*860);
-  if(![100,300].some(x=>Math.abs(x-cur)<=20)){ const n=cur<200?100:300; P.thickMM=+(n/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); clearMasks(); toast(`馬諦斯 ${k[0]} 沒有 ${Math.round(cur/10)*10}gsm，紙厚改成 ${n}gsm`); }
+function dbPick(c){ S.paper.color=c; applyPaper(); try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); } /* 色庫色票：只換紙色（Cotton、彩虹色紙） */
+function gmPick(k){ const P=S.paper; /* 紙材優先：只換紙色；紙紋會跟著色號換成那張樣紙照片的紋理 */
+  P.color=k[1]; const cur=Math.round((P.thickMM??.35)*860);
+  if(/^matisse/.test(P.texture)&&![100,300].some(x=>Math.abs(x-cur)<=20)){ const n=cur<200?100:300; P.thickMM=+(n/860).toFixed(2); if(!P.backBlurManual) P.backBlur=+(P.thickMM*6).toFixed(1); clearMasks(); toast(`馬諦斯 ${k[0]} 沒有 ${Math.round(cur/10)*10}gsm，紙厚改成 ${n}gsm`); }
   applyPaper(); try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); }
-function pswTab(){ const h=$('#pSwatches'), P=S&&S.paper; if(!h||!P) return; const t=(/^shinbaidai/.test(P.texture||'')||!!kkOf(P.color))?1:(/^matisse/.test(P.texture||'')||!!gmOf(P.color))?2:0; h.querySelectorAll('.lp-tabbar span').forEach((x,i)=>x.classList.toggle('on',i===t)); h.querySelectorAll('.lp-pane').forEach((x,i)=>x.hidden=i!==t); }
+/* 紙材優先（N 12-21）：紙色預設獨立；紙材有紙色資料庫（新百代、馬諦斯）時，紙色下列出色票按鈕＋編號，換到這種紙材時紙色對到色庫裡最接近的色號 */
+function paperDB(tex){ tex=tex||''; if(/^shinbaidai/.test(tex)) return KEAYKOLOUR.map(k=>({n:k[0],c:k[3],t:kkName(k),pick:()=>kkPick(k)})); if(/^matisse/.test(tex)) return GMUND.map(k=>({n:k[0],c:k[1],t:'馬諦斯 '+k[0],pick:()=>gmPick(k)})); if(tex==='typo90') return TYPO90.map(k=>({n:k[0],c:k[1],t:'彩虹色紙 90g-'+k[0],pick:()=>dbPick(k[1])})); if(tex==='cotton') return COTTON.map(k=>({n:k[0],c:k[1],t:'Colors Cotton '+k[0],pick:()=>dbPick(k[1])})); return null; }
+/* 紙色微調（N 12-21）：色相／明度／飽和度在 OKLCH 裡調（色相轉角度、明度往白或往黑移、飽和度放大縮小，超出色域就降飽和度）。
+   P.color 存調好的顏色（畫面、3D、匯出都直接用它），P.colorBase 存原本選的顏色（色庫比對、紙紋色號用它）；別處換了紙色，微調自動歸零 */
+function okFromHex(h){ const [r,g,b]=hexToRGB01(h).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4); const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b), m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b), q=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b); return [.2104542553*l+.793617785*m-.0040720468*q, 1.9779984951*l-2.428592205*m+.4505937099*q, .0259040371*l+.7827717662*m-.808675766*q]; }
+function linFromOk(L,a,b){ const l=(L+.3963377774*a+.2158037573*b)**3, m=(L-.1055613458*a-.0638541728*b)**3, q=(L-.0894841775*a-1.291485548*b)**3; return [4.0767416621*l-3.3077115913*m+.2309699292*q, -1.2684380046*l+2.6097574011*m-.3413193965*q, -.0041960863*l-.7034186147*m+1.707614701*q]; }
+function paperAdj(hex,A){ if(!hex||!A||(!A.h&&!A.s&&!A.l)) return hex; let [L,a,b]=okFromHex(hex), C=Math.hypot(a,b); const H=Math.atan2(b,a)+(A.h||0)*Math.PI/180; L+=(A.l||0)/100*((A.l||0)>0?1-L:L); C*=1+(A.s||0)/100;
+  let lin=linFromOk(L,C*Math.cos(H),C*Math.sin(H)); for(let i=0;i<40&&C>1e-4&&!lin.every(v=>v>-.0005&&v<1.0005);i++){ C*=.93; lin=linFromOk(L,C*Math.cos(H),C*Math.sin(H)); }
+  return '#'+lin.map(v=>{ v=Math.min(1,Math.max(0,v)); v=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055; return Math.round(v*255).toString(16).padStart(2,'0'); }).join(''); }
+const adjOn=A=>!!(A&&(A.h||A.s||A.l));
+function pBase(P){ return P&&adjOn(P.cadj)&&P.colorBase&&paperAdj(P.colorBase,P.cadj)===P.color ? P.colorBase : (P&&P.color); }
+function paperAdjSync(P){ if(adjOn(P.cadj)&&!(P.colorBase&&paperAdj(P.colorBase,P.cadj)===P.color)){ P.cadj={h:0,s:0,l:0}; delete P.colorBase; } }
+function paperAdjSet(k,v){ const P=S.paper, base=pBase(P); P.cadj=Object.assign({h:0,s:0,l:0},P.cadj,{[k]:v}); P.colorBase=base; P.color=paperAdj(base,P.cadj); if(!adjOn(P.cadj)) delete P.colorBase; applyPaper(); }
+[['#pHue','h'],['#pLight','l'],['#pSat','s']].forEach(([sel,k])=>{ const i=$(sel); i.addEventListener('input',e=>paperAdjSet(k,+e.target.value)); i.addEventListener('change',()=>{ try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); }); i.addEventListener('dblclick',()=>{ paperAdjSet(k,0); try{ renderFx(); }catch(e){} save(); }); });
+$('#pAdjReset').addEventListener('click',e=>{ e.stopPropagation(); const P=S.paper; P.color=pBase(P); P.cadj={h:0,s:0,l:0}; delete P.colorBase; applyPaper(); try{ renderFx(); }catch(e){ globalThis.fpW&&fpW(e); } save(); });
+/* 紙紋跟著紙材＋目前紙色：有色庫的紙材，紙色是色庫裡的色號、且有那個色號的照片紙紋（key＝紙材@色號）就用它，否則用紙材的底紋 */
+function paperTexKey(P){ const k=(P&&P.texture)||''; if(typeof paperDB!=='function') return k; const db=paperDB(k); if(!db) return k; const c=String(pBase(P)||'').toLowerCase(), d=db.find(x=>x.c===c); return d&&PAPER_TEX[k+'@'+d.n]&&PAPERS[k] ? k+'@'+d.n : k; }
+function paperDBSnap(P){ const db=paperDB(P.texture); if(!db) return; const cur=String(pBase(P)||'').toLowerCase(); if(db.some(d=>d.c===cur)) return; const [r,g,b]=hexToRGB01(cur||'#ffffff'); let best=db[0], bd=9; db.forEach(d=>{ const [r2,g2,b2]=hexToRGB01(d.c), e=(r-r2)**2*.3+(g-g2)**2*.59+(b-b2)**2*.11; if(e<bd){ bd=e; best=d; } }); P.color=best.c; }
+function paperDBUI(){ const h=$('#pDB'); if(!h||!S||!S.paper) return; const P=S.paper, db=paperDB(P.texture), key=db?P.texture.replace(/^(matisse|shinbaidai).*/,'$1'):'';
+  if(h.dataset.k!==key){ h.dataset.k=key; h.innerHTML=''; h.hidden=!db; (db||[]).forEach(d=>{ const b=document.createElement('button'); b.type='button'; b.title=d.t; b.dataset.c=d.c; b.innerHTML=`<i style="background:${d.c}"></i><span>${d.n}</span>`; b.addEventListener('click',d.pick); h.appendChild(b); }); }
+  const cur=String(pBase(P)||'').toLowerCase(); h.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===cur)); }
+function pswTab(){ const h=$('#pSwatches'), P=S&&S.paper; if(!h||!P) return; const t=(/^shinbaidai/.test(P.texture||'')||!!kkOf(pBase(P)))?1:(/^matisse/.test(P.texture||'')||!!gmOf(pBase(P)))?2:0; h.querySelectorAll('.lp-tabbar span').forEach((x,i)=>x.classList.toggle('on',i===t)); h.querySelectorAll('.lp-pane').forEach((x,i)=>x.hidden=i!==t); }
 { const host=$('#pSwatches'); host.innerHTML='<div class="lp-tabbar"><span class="on">常用</span><span>新百代 Keaykolour</span><span>馬諦斯 Colors Matt</span></div><div class="lp-pane swatches"></div><div class="lp-pane swatches" hidden></div><div class="lp-pane swatches" hidden></div>';
   const [ps,pk,pg]=host.querySelectorAll('.lp-pane'), mk=(pane,c,n,fn)=>{ const b=document.createElement('button'); b.type='button'; b.style.background=c; b.title=n; b.dataset.c=c; b.addEventListener('click',fn); pane.appendChild(b); };
   PAPER_SWATCHES.forEach(([c,n])=>mk(ps,c,n,()=>{ S.paper.color=c; S.paper.colorManual=true; applyPaper(); save(); }));
@@ -7012,7 +7063,7 @@ const HELP = {
   'sec-bg':'桌面材質：素色／霧面／亮面只差在反光；木材、石材、布、皮革會疊上程序紋理（可調尺寸與強度），顏色仍由色盤決定（木材另有深淺快選）。反光關掉 = 消光桌面（絨布），光只照亮卡片；光斑 = 燈在桌面上留下的漫反射；光澤 = 鏡面高光（落在反光區）。',
   'sec-light':'單一主燈固定在桌面空間（像 3D 軟體的聚光燈）：燈球 = 位置（拖曳在同高度移動）、▲▼ 或 Shift+拖曳 = 高度、十字 = 照向的目標。改視角時燈不動，反光區（小白點）由真實鏡面幾何算出，所以俯角、方位一改，高光會落到不同的卡上。聚焦 = 光錐大小（虛線圓）、柔光 = 錐緣漸變；大小 = 燈的面積：小燈高光銳利、影子硬。壓痕與打凸打凹的明暗方向跟著燈走；背光或傾斜的卡會變暗。',
   'sec-card':'紙厚：卡片下緣露出實心紙邊，交疊時後放的卡依厚度墊高；卡片依疊放順序繪製，微傾也不會互相穿透。離桌越高影子越遠、越糊、越淡。',
-  'sec-pcolor':'紙張本身的顏色。上傳時若偵測到滿版底色矩形，會自動當成紙色並移到「不印」圖層。',
+  'sec-pcolor':'紙張本身的顏色。上傳時若偵測到滿版底色矩形，會自動當成紙色並移到「不印」圖層。紙色和紙材各自設定，換紙材不會改紙色。紙材有紙色資料庫時（新百代、馬諦斯），紙色下會列出它的色票和編號，換到這種紙材時紙色會對到最接近的色號。色相、明度、飽和度可微調（雙擊滑桿歸零）；換別的紙色時微調會歸零。',
   'sec-ptex':'紙質決定表面凹凸；紋理以高度圖打光生成，可調強度、深度、顆粒、尺寸、光源角度與混合方式。',
   'sec-show':'單張模式的展示設定：滑鼠傾斜幅度、圓角、閒置自動掃光。不影響版面與匯出。',
   'sec-file':'文字若未轉外框，會以系統已安裝字型顯示；交付打樣前建議在 Illustrator／Affinity 先「建立外框」再上傳。上傳的 SVG 只在本機處理。',
