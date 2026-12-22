@@ -5318,18 +5318,28 @@ async function studioMat(docId){ const st=await studioLoad(), {THREE}=st; const 
   const pr=(async()=>{ const M=await studioMaps(docId);
   const tex=(c,srgb)=>{ const t=new THREE.CanvasTexture(c); t.anisotropy=8; if(srgb) t.colorSpace=THREE.SRGBColorSpace; return t; };
   const mat=new THREE.MeshPhysicalMaterial({map:tex(M.base,true),metalness:1,metalnessMap:tex(M.metal),roughness:1,roughnessMap:tex(M.rough),bumpMap:tex(M.bump),bumpScale:.8,clearcoat:1,clearcoatMap:tex(M.coat),clearcoatRoughness:.05,iridescence:.55,iridescenceMap:tex(M.irid),iridescenceIOR:1.33,iridescenceThicknessRange:[250,650]});
+  /* 貼圖合併（Mac 的 Safari／Chrome 一個著色器最多 16 張貼圖）：粗糙、金屬、亮膜、雷射遮罩併成一張；紙紋可見度併進凹凸圖；圖層編號併進圖紋編號 */
+  const fpPack=(L,near)=>{ const c0=L.find(e=>e)[0], w=c0.width, h=c0.height, out=new Uint8Array(w*h*4), tmp=document.createElement('canvas'); tmp.width=w; tmp.height=h; const tx=tmp.getContext('2d',{willReadFrequently:true});
+    L.forEach((e,ch)=>{ if(!e){ for(let i=ch;i<out.length;i+=4) out[i]=255; return; } const [c,k]=e; tx.clearRect(0,0,w,h); tx.drawImage(c,0,0,w,h); const d=tx.getImageData(0,0,w,h).data;
+      for(let y=0;y<h;y++){ const so=(h-1-y)*w*4, dO=y*w*4; for(let x=0;x<w;x++) out[dO+x*4+ch]=d[so+x*4+k]; } }); /* 上下翻轉＝跟畫布貼圖同方向 */
+    const t=new THREE.DataTexture(out,w,h,THREE.RGBAFormat,THREE.UnsignedByteType); t.colorSpace=THREE.NoColorSpace;
+    if(near){ t.minFilter=t.magFilter=THREE.NearestFilter; t.generateMipmaps=false; } else { t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter; t.generateMipmaps=true; t.anisotropy=8; } t.needsUpdate=true; return t; };
+  const calSrc={rough:{image:M.rough},coat:{image:M.coat}}; mat.iridescenceMap=fpPack([[M.irid,0],[M.rough,1],[M.metal,2],[M.coat,0]]); mat.roughnessMap=mat.metalnessMap=mat.clearcoatMap=null; mat.userData.calSrc=calSrc;
   if(!window.CAL_OFF) window.CAL_OFF={value:new THREE.Vector3()}; if(!window.HOLO_U){ window.HOLO_U={key:{value:new THREE.Vector3(0,.3,.3)},I:{value:2},D:{value:2600},K:1,cal:{value:new THREE.Vector4(1,1,1,1)},cal2:{value:new THREE.Vector4(1,1,1,1)}}; try{ holoCalApply(); }catch(e){ globalThis.fpW&&fpW(e); } } const gratT=tex(M.grat); gratT.colorSpace=THREE.NoColorSpace; const lidT=new THREE.CanvasTexture(M.lid); lidT.magFilter=lidT.minFilter=THREE.NearestFilter; lidT.generateMipmaps=false; lidT.colorSpace=THREE.NoColorSpace;
   const parD=new Float32Array(256*4*4), parT=new THREE.DataTexture(parD,256,4,THREE.RGBAFormat,THREE.FloatType); parT.needsUpdate=true; const live={docId,lids:M.lids,parD,parT}; LIVEMAT.set(mk,live); if(LIVEMAT.size>24) LIVEMAT.delete(LIVEMAT.keys().next().value); liveFill(live);
   const pidT=new THREE.CanvasTexture(M.pid); pidT.magFilter=pidT.minFilter=THREE.NearestFilter; mat.userData.extraTex=[gratT,lidT,pidT,parT]; /* r153 著色器用的貼圖也記下來，換材質時一併釋放 */ pidT.generateMipmaps=false; pidT.colorSpace=THREE.NoColorSpace;
   /* 雷射：光柵繞射（GPU Gems 第 8 章 Stam 的繞射模型＋Zucconi 光譜色），疊在鏡面銀箔上 */
   mat.customProgramCacheKey=()=>"fpHolo:"+(M.pids||[]).join(","); /* r142 不同圖紋組合＝不同著色器程式 */
-  mat.onBeforeCompile=sh=>{ sh.uniforms.holoLUT={value:holoLUT(THREE)}; sh.uniforms.gratingMap={value:gratT}; sh.uniforms.layerMap={value:lidT}; sh.uniforms.layerPar={value:parT}; sh.uniforms.patternMap={value:pidT}; sh.uniforms.holoAR={value:M.W/M.H}; sh.uniforms.holoKey=HOLO_U.key; sh.uniforms.holoI=HOLO_U.I; sh.uniforms.holoD=HOLO_U.D; sh.uniforms.holoCal=HOLO_U.cal; sh.uniforms.holoCal2=HOLO_U.cal2;
+  const pkT=fpPack([[M.pid,0],[M.lid,0],null,null],true); mat.userData.extraTex.push(pkT);
+  mat.onBeforeCompile=sh=>{ sh.uniforms.holoLUT={value:holoLUT(THREE)}; sh.uniforms.gratingMap={value:gratT}; sh.uniforms.layerPar={value:parT}; sh.uniforms.patternMap={value:pkT};
+    sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*texture2D(iridescenceMap,vIridescenceMapUv).g;').replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*texture2D(iridescenceMap,vIridescenceMapUv).b;')
+      .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n material.clearcoat*=texture2D(iridescenceMap,vIridescenceMapUv).a;\n#endif'); /* 粗糙＝G、金屬＝B、亮膜＝A（合併貼圖） */ sh.uniforms.holoAR={value:M.W/M.H}; sh.uniforms.holoKey=HOLO_U.key; sh.uniforms.holoI=HOLO_U.I; sh.uniforms.holoD=HOLO_U.D; sh.uniforms.holoCal=HOLO_U.cal; sh.uniforms.holoCal2=HOLO_U.cal2;
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D holoLUT; vec3 specB(float w){ return texture2D(holoLUT,vec2(clamp((w-350.)/400.,0.,1.)*(511./512.)+.5/512.,.25)).rgb*step(330.,w)*step(w,770.); } vec3 thinF(float o){ return texture2D(holoLUT,vec2(clamp((o-100.)/420.,0.,1.)*(511./512.)+.5/512.,.75)).rgb; }
-uniform sampler2D gratingMap; uniform sampler2D layerMap; uniform sampler2D layerPar; uniform sampler2D patternMap; uniform float holoAR; uniform vec3 holoKey; uniform float holoI; uniform float holoD; uniform vec4 holoCal; uniform vec4 holoCal2;
+uniform sampler2D gratingMap; uniform sampler2D layerPar; uniform sampler2D patternMap; uniform float holoAR; uniform vec3 holoKey; uniform float holoI; uniform float holoD; uniform vec4 holoCal; uniform vec4 holoCal2;
 ${holoGLSLFor(M.pids)}`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    float holoHm=0.; vec3 holoCol=vec3(0.); float holoLobe=0., holoStreak=0.; float lidx=floor(texture2D(layerMap,vIridescenceMapUv).r*255.+.5); vec4 lp0=texture2D(layerPar,vec2((lidx+.5)/256.,.125)), lp1=texture2D(layerPar,vec2((lidx+.5)/256.,.375)), lp2=texture2D(layerPar,vec2((lidx+.5)/256.,.625)), lp3=texture2D(layerPar,vec2((lidx+.5)/256.,.875)); if(lidx>.5){ hp1=lp2.x; hp2=lp2.y; hp3=lp2.z; hRot=lp2.w*.017453; hSeed=lp3.x; }
+    float holoHm=0.; vec3 holoCol=vec3(0.); float holoLobe=0., holoStreak=0.; float lidx=floor(texture2D(patternMap,vIridescenceMapUv).g*255.+.5); vec4 lp0=texture2D(layerPar,vec2((lidx+.5)/256.,.125)), lp1=texture2D(layerPar,vec2((lidx+.5)/256.,.375)), lp2=texture2D(layerPar,vec2((lidx+.5)/256.,.625)), lp3=texture2D(layerPar,vec2((lidx+.5)/256.,.875)); if(lidx>.5){ hp1=lp2.x; hp2=lp2.y; hp3=lp2.z; hRot=lp2.w*.017453; hSeed=lp3.x; }
     if(lidx>.5){ float kb=(lp0.x-.5)*1.3; diffuseColor.rgb=kb>=0.?mix(diffuseColor.rgb,vec3(1.),kb):diffuseColor.rgb*(1.+kb); /* 亮度（即時） */
       if(lp1.z<1.5){ if(lp1.w<.5) roughnessFactor=(10.+90.*(1.-clamp(lp0.z*.6+lp1.y*.4,0.,1.)))/255.;
         vec3 V2=normalize(vViewPosition), L2=normalize((viewMatrix*vec4(holoKey,1.)).xyz+vViewPosition); float sw=pow(max(dot(normalize(L2+V2),normal),0.),5.); if(lp1.w>1.5){ float nh=max(dot(normalize(L2+V2),normal),0.); diffuseColor.rgb*=.62+.5*pow(nh,3.); float ph=nh*1.6+vIridescenceMapUv.x*.9+vIridescenceMapUv.y*.6; diffuseColor.rgb*=mix(vec3(1.),.6+.4*cos(6.2832*(ph+vec3(0.,.33,.67))),clamp(lp0.w,0.,1.)*.75); } else diffuseColor.rgb*=.32+.78*sw; } /* r161 珍珠箔：明暗較柔，再疊一層隨角度移動的粉彩珠光（強度＝虹彩參數） */ /* 燙箔：朝燈的一側亮、背光一側暗的大漸層（同 CSS 版） */
@@ -5364,7 +5374,7 @@ ${holoGLSLFor(M.pids)}`)
       if(holoA>.01) diffuseColor.rgb*=mix(1.,mix(.55,1.,holoW),min(1.,holoA*1.25*holoCal2.z)); /* 縫隙壓暗收斂 */ /* 圖紋之間的縫隙＝暗鏡面，不是銀色 */ }`)
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     totalEmissiveRadiance+=holoHm*(holoCol*holoLobe*.17*holoCal.x*hSpec+vec3(.92,.96,1.)*holoStreak*.07*holoCal2.x*hSpec)*holoI; /* r119：繞射自發光 .24→.17；加方向性高光條 */`); };
-  const mir=t=>{ t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping; return t; }, PT={col:mir(tex(M.pbase,true)),gr:mir(tex(M.pgr)),vis:tex(M.pvis),lin:new THREE.Color(M.paperColor),...paperBigU(THREE,M)}; mat.userData.extraTex.push(PT.col,PT.gr,PT.vis);
+  const mir=t=>{ t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping; return t; }, PT={col:mir(tex(M.pbase,true)),gr:mir(tex(M.pgr)),vis:null,lin:new THREE.Color(M.paperColor),...paperBigU(THREE,M)}; mat.bumpMap=fpPack([[M.bump,0],[M.pvis,0],null,null]); mat.userData.extraTex.push(PT.col,PT.gr); /* 凹凸＝R、紙紋可見度＝G */
   { const ob=mat.onBeforeCompile; mat.onBeforeCompile=sh=>{ ob(sh); paperInject(sh,PT,true); }; }
   let edge=new THREE.MeshStandardMaterial({color:new THREE.Color(M.paperColor).multiplyScalar(.74),roughness:.95});
   const back=new THREE.MeshPhysicalMaterial({map:PT.col,roughness:.9,bumpMap:tex(M.pbump),bumpScale:2.4,sheen:.3,sheenRoughness:.8}); back.onBeforeCompile=sh=>paperInject(sh,PT,false); back.customProgramCacheKey=()=>'fpPaperB';
@@ -5390,21 +5400,21 @@ vec3 fpTone(vec3 c,float d){ const vec3 Y=vec3(.2126,.7152,.0722); float L=dot(c
     if(t.z>0.){ w=vec3(t.z,t.y,t.x); v1=b; v2=b+vec2(0.,1.); v3=b+vec2(1.,0.); } else { w=vec3(-t.z,1.-t.y,1.-t.x); v1=b+vec2(1.); v2=b+vec2(1.,0.); v3=b+vec2(0.,1.); }
     vec2 sd=floor(vPofs.xy*997.+.5)*vec2(1.,7.); float s1=textureGrad(paperBig,st+fpHash(v1+sd),gx,gy).r, s2=textureGrad(paperBig,st+fpHash(v2+sd),gx,gy).r, s3=textureGrad(paperBig,st+fpHash(v3+sd),gx,gy).r;
     return .5+((s1-.5)*w.x+(s2-.5)*w.y+(s3-.5)*w.z)*inversesqrt(max(dot(w,w),1e-4)); }`;
-function paperInject(sh,T,front){ sh.uniforms.calOff=window.CAL_OFF||{value:{x:0,y:0,z:0}}; sh.uniforms.calToe=CAL_TOE; sh.uniforms.calEx=CAL_EX; sh.uniforms.calGain=CAL_GAIN; sh.uniforms.paperCol={value:T.col}; sh.uniforms.paperGr={value:T.gr}; sh.uniforms.paperBig={value:T.big}; sh.uniforms.paperBigP={value:T.bigP}; sh.uniforms.paperBigR={value:T.bigR}; if(front){ sh.uniforms.paperVis={value:T.vis}; sh.uniforms.paperLin={value:T.lin}; }
+function paperInject(sh,T,front){ sh.uniforms.calOff=window.CAL_OFF||{value:{x:0,y:0,z:0}}; sh.uniforms.calToe=CAL_TOE; sh.uniforms.calEx=CAL_EX; sh.uniforms.calGain=CAL_GAIN; sh.uniforms.paperCol={value:T.col}; sh.uniforms.paperGr={value:T.gr}; sh.uniforms.paperBig={value:T.big}; sh.uniforms.paperBigP={value:T.bigP}; sh.uniforms.paperBigR={value:T.bigR}; if(front){ sh.uniforms.paperLin={value:T.lin}; }
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 pofs; varying vec2 vPUv; varying vec3 vPofs;').replace('#include <uv_vertex>','#include <uv_vertex>\n{ vPofs=pofs; vec2 u=uv; if(mod(pofs.z,2.)>.5) u.x=1.-u.x; if(pofs.z>1.5) u.y=1.-u.y; vPUv=u+pofs.xy; }');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPUv; varying vec3 vPofs; uniform sampler2D paperCol; uniform sampler2D paperGr;'+(front?' uniform sampler2D paperVis; uniform vec3 paperLin;':'')+' uniform vec3 calOff; uniform float calToe; uniform float calEx; uniform vec3 calGain; '+NEU+'\n'+FP_BIG_GLSL)
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vPUv; varying vec3 vPofs; uniform sampler2D paperCol; uniform sampler2D paperGr;'+(front?' uniform vec3 paperLin;':'')+' uniform vec3 calOff; uniform float calToe; uniform float calEx; uniform vec3 calGain; '+NEU+'\n'+FP_BIG_GLSL)
     .replace('#include <tonemapping_fragment>','gl_FragColor.rgb=max(gl_FragColor.rgb-calOff*(1.-metalnessFactor),0.); /* r177 照色卡：只扣紙面反光（箔不扣），背景、地板不受影響 */\n'
       +'if(calToe>.5){ float fw=clamp('+(front?'max(metalnessFactor,smoothstep(.25,.75,texture2D(iridescenceMap,vIridescenceMapUv).r))':'metalnessFactor')+',0.,1.); vec3 kk=max(calGain*calEx,vec3(1e-4)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fpNeu(gl_FragColor.rgb*kk)/kk,fw); } /* 燙箔、雷射照舊用攝影感的亮部曲線：比白紙亮的反光仍有層次，不會一片死白 */\n#include <tonemapping_fragment>')
     /* 紙紋起伏併進 bump 的高度：同一個取樣方式（前向差分），只是紙紋那一份照每張卡的 pofs 錯位；箔經過熱壓會被燙平，只留 8% 紙紋起伏 */
     .replace('#include <bumpmap_pars_fragment>',`#ifdef USE_BUMPMAP
   uniform sampler2D bumpMap; uniform float bumpScale;
   vec2 fpPx(vec2 u){ if(mod(vPofs.z,2.)>.5) u.x=1.-u.x; if(vPofs.z>1.5) u.y=1.-u.y; return u+vPofs.xy; }
-  float fpH(vec2 u){ return texture2D(bumpMap,u).x+texture2D(paperGr,fpPx(u)).x-.5+(paperBigP.z>0.?(fpBig(u)-.5)*paperBigP.z*${front?'mix(.08,1.,texture2D(paperVis,u).r)':'1.'}:0.); }
+  float fpH(vec2 u){ return texture2D(bumpMap,u).x+texture2D(paperGr,fpPx(u)).x-.5+(paperBigP.z>0.?(fpBig(u)-.5)*paperBigP.z*${front?'mix(.08,1.,texture2D(bumpMap,u).g)':'1.'}:0.); }
   vec2 dHdxy_fwd(){ vec2 dSTdx=dFdx(vBumpMapUv), dSTdy=dFdy(vBumpMapUv); float Hll=bumpScale*fpH(vBumpMapUv); return vec2(bumpScale*fpH(vBumpMapUv+dSTdx)-Hll, bumpScale*fpH(vBumpMapUv+dSTdy)-Hll); }
   vec3 perturbNormalArb(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDirection){ vec3 vSigmaX=normalize(dFdx(surf_pos.xyz)), vSigmaY=normalize(dFdy(surf_pos.xyz)), vN=surf_norm, R1=cross(vSigmaY,vN), R2=cross(vN,vSigmaX); float fDet=dot(vSigmaX,R1)*faceDirection; vec3 vGrad=sign(fDet)*(dHdxy.x*R1+dHdxy.y*R2); return normalize(abs(fDet)*surf_norm-vGrad); }
 #endif`);
   if(front) sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    { float pv=texture2D(paperVis,vIridescenceMapUv).r, bh=paperBigP.w>0.?fpBig(vIridescenceMapUv):.5; /* 先取樣再分支：導數在分支裡不可靠 */ if(pv>.004){ vec3 pc=texture2D(paperCol,vPUv).rgb; diffuseColor.rgb*=mix(vec3(1.),clamp(pc/max(paperLin,vec3(.002)),0.,4.),pv); float d=(bh-.5)*paperBigP.w*pv; if(paperBigR>1.5){ d=max(d,d*.4); roughnessFactor=mix(roughnessFactor,.15,smoothstep(.7,.92,bh)*pv); } /* 珠光／閃粉紙：原圖的亮點是反光，不是暗斑 */ diffuseColor.rgb=fpTone(diffuseColor.rgb,d); } }`);
+    { float pv=texture2D(bumpMap,vIridescenceMapUv).g, bh=paperBigP.w>0.?fpBig(vIridescenceMapUv):.5; /* 先取樣再分支：導數在分支裡不可靠 */ if(pv>.004){ vec3 pc=texture2D(paperCol,vPUv).rgb; diffuseColor.rgb*=mix(vec3(1.),clamp(pc/max(paperLin,vec3(.002)),0.,4.),pv); float d=(bh-.5)*paperBigP.w*pv; if(paperBigR>1.5){ d=max(d,d*.4); roughnessFactor=mix(roughnessFactor,.15,smoothstep(.7,.92,bh)*pv); } /* 珠光／閃粉紙：原圖的亮點是反光，不是暗斑 */ diffuseColor.rgb=fpTone(diffuseColor.rgb,d); } }`);
   else sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n diffuseColor*=texture2D(map,vPUv); if(paperBigP.w>0.){ float d=(fpBig(vMapUv)-.5)*paperBigP.w; if(paperBigR>1.5) d=max(d,d*.4); diffuseColor.rgb=fpTone(diffuseColor.rgb,d); }\n#endif'); }
 function geoWithPofs(THREE,geo,seed){ const g=new THREE.BufferGeometry(); for(const k in geo.attributes) g.setAttribute(k,geo.attributes[k]); g.setIndex(geo.index); geo.groups.forEach(q=>g.addGroup(q.start,q.count,q.materialIndex)); g.boundingBox=geo.boundingBox; g.boundingSphere=geo.boundingSphere; g.userData=geo.userData;
   let x=(seed*2654435761)>>>0; const r=()=>{ x=(x*1664525+1013904223)>>>0; return x/4294967296; }; r(); const ox=r(), oy=r(), f=Math.floor(r()*4), n=geo.attributes.position.count, a=new Float32Array(n*3); for(let i=0;i<n;i++){ a[i*3]=ox; a[i*3+1]=oy; a[i*3+2]=f; } g.setAttribute('pofs',new THREE.BufferAttribute(a,3)); return g; }
@@ -5466,9 +5476,18 @@ function stFloat(c,prev){ if(!prev.length) return true; const T=ST3.THREE, y0=c.
 function stUnclash(c,prev,lift){ if(stFloat(c,prev)) return; const T=ST3.THREE, r=c.rotation, x0=r.x, z0=r.z, zb=Math.abs(z0)>Math.PI/2?Math.sign(z0)*Math.PI:0, {w,h,t}=c.userData.dim;
   for(const f of [.7,.45,.25,.1,0]){ r.x=x0*f; r.z=zb+(z0-zb)*f; c.updateMatrix(); let mn=1e9; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*w/2,e*t/2,b*h/2).applyQuaternion(c.quaternion); mn=Math.min(mn,v.y); } c.position.y=-mn+lift; if(stFloat(c,prev)) return; } }
 function stPlaceCards(){ stPlaceCards0(); if(window.ST3E&&ST3E.sel==='doc'&&ST3.scene) setTimeout(()=>{ if(ST3E.sel==='doc') try{ st3DocHL(ST3E.docSel); }catch(e){ globalThis.fpW&&fpW(e); } },0); try{ scrSync(); }catch(e){ console.warn('[foil-proof] 刮刮膜',e); } try{ st3PathGuide(); }catch(e){ console.warn('[foil-proof] 路徑標記',e); } try{ if(document.body.classList.contains('scene-ui')) renderOutliner(); }catch(e){ globalThis.fpW&&fpW(e); } }
+/* 格狀：卡片照實際尺寸（直式、橫式、不同款大小不一），每欄取該欄最寬、每列取該列最高，欄與欄、列與列之間都只隔「間距」——上下和左右一樣 */
+function stGridPack(k){ const st=ST3, C=S.scene, out={}; if(C.layout!=='grid'||C.gridFill) return out; const L=(st.cards||[]).map((c,i)=>({i,sl:c.userData.slot,d:c.userData.dim})).filter(e=>e.sl&&e.sl.row!=null&&e.d); if(!L.length) return out;
+  const fp=e=>{ const r=(e.sl.r||0)*Math.PI/180, cs=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r)); return [e.d.w*cs+e.d.h*sn, e.d.w*sn+e.d.h*cs]; };
+  const nc=Math.max(C.cols|0,...L.map(e=>e.sl.col+1)), nr=Math.max(C.rows|0,...L.map(e=>e.sl.row+1)), cw=Array(nc).fill(0), rh=Array(nr).fill(0);
+  L.forEach(e=>{ const [w,h]=fp(e); cw[e.sl.col]=Math.max(cw[e.sl.col],w); rh[e.sl.row]=Math.max(rh[e.sl.row],h); });
+  const mw=Math.max(...cw), mh=Math.max(...rh); cw.forEach((v,j)=>{ if(!v) cw[j]=mw; }); rh.forEach((v,j)=>{ if(!v) rh[j]=mh; }); /* 空格照最大那張留位置 */
+  const g=(C.gap||0)*k, gx=Math.max(g,-.8*Math.min(...cw)), gz=Math.max(g,-.8*Math.min(...rh)), cx=[], cz=[]; let a=0; cw.forEach((w,j)=>{ cx[j]=a+w/2; a+=w+gx; }); const TW=a-gx; a=0; rh.forEach((h,j)=>{ cz[j]=a+h/2; a+=h+gz; }); const TH=a-gz;
+  const off=(C.gridOff||0)/100*(TW+gx)/nc/2; L.forEach(e=>{ out[e.i]=[cx[e.sl.col]-TW/2+(e.sl.row%2?1:-1)*off, cz[e.sl.row]-TH/2]; }); return out; }
 function stPlaceCards0(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9,maxY=0; stStackReset();
   const ord=st.cards.map((c,i)=>i); if(C.stackOrder==='down') ord.reverse(); const pathL=C.layout==='cascade'||C.layout==='toss'||C.layout==='fan', nC=st.cards.length; /* r129 扇形也一樣：第一張＝起點、最後一張＝終點 */ if(pathL&&nC>1){ const mid=ord.filter(i=>i!==0&&i!==nC-1); ord.length=0; ord.push(0,nC-1,...mid); } /* 路徑擺法：第一張＝起點、最後一張＝終點，固定不動；中間平均分佈，只有中間的卡片會為了避免穿透而微調 */ const fixedEnd=i=>pathL&&(i===0||i===nC-1); /* 疊放順序：由下往上（後一張在上）／由上往下（前一張在上） */ const placed=[];
-  ord.forEach(i=>{ const c=st.cards[i]; const sl=c.userData.slot, t=c.userData.dim.t, h=c.userData.dim.h, x=(sl.x-C.W/2)*k, z=(sl.y-C.H/2)*k, lift=(sl.z||0)*k;
+  const GP=stGridPack(k);
+  ord.forEach(i=>{ const c=st.cards[i]; const sl=c.userData.slot, t=c.userData.dim.t, h=c.userData.dim.h, x=GP[i]?GP[i][0]:(sl.x-C.W/2)*k, z=GP[i]?GP[i][1]:(sl.y-C.H/2)*k, lift=(sl.z||0)*k;
     if(ST3P.pose==='stand'){ const rb=sl.rB||0; /* 立在地上：扇形方位角只取 15%（大致朝前），其餘旋轉（統一、逐張遞增、隨機）與高度照指定值；最低點貼地 */
       c.rotation.set(Math.PI/2+(sl.rx||0)*D,-((sl.r||0)-rb+rb*.15)*D,(sl.ry||0)*D,'YXZ'); c.position.set(x,0,z*.3); c.updateMatrix();
       { const T=st.THREE; let mn=1e9; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*c.userData.dim.w/2,e*t/2,b*h/2).applyQuaternion(c.quaternion); mn=Math.min(mn,v.y); } c.position.y=-mn+lift; } }
@@ -5492,6 +5511,11 @@ function stPlaceCards0(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; 
 /* r145 已刪除重複的 stCamFromScene（後面另有同名定義，這份不會被用到） */
 /* r145 已刪除重複的 stLightFromScene（後面另有同名定義，這份不會被用到） */
 function stKelvin(K){ const T=ST3.THREE, t=K/100; let r,g,b; if(t<=66){ r=255; g=99.47*Math.log(t)-161.12; b=t<=19?0:138.52*Math.log(t-10)-305.04; } else { r=329.7*Math.pow(t-60,-.1332); g=288.12*Math.pow(t-60,-.0755); b=255; } return new T.Color(...[r,g,b].map(v=>Math.max(0,Math.min(255,v))/255)); }
+/* 每盞投影的燈多一張陰影貼圖；卡片著色器已用 13 張，顯示卡上限（Mac 多半 16）減掉後才是能投影的燈數，超過的燈先不投影 */
+function stShadowBudget(){ const st=ST3; if(!st||!st.R) return; const gl=st.R.getContext(), room=Math.max(1,(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)||16)-13), L=[];
+  if(st.sh&&st.sh.visible!==false) L.push(st.sh); if(st.key&&!st.key.isRectAreaLight&&st.key!==st.sh&&st.key.visible!==false) L.push(st.key); Object.values(st.xl||{}).forEach(o=>{ if(o.cs&&o.l&&o.l.visible) L.push(o.cs); });
+  let n=0, cut=0; L.forEach(l=>{ if(!l.castShadow) return; if(n<room) n++; else { l.castShadow=false; cut++; } }); st._shCut=cut;
+  if(cut&&!st._shWarn){ st._shWarn=1; try{ toast(`這台電腦最多 ${room} 盞燈能投影，其他燈先不投影`); }catch(e){ globalThis.fpW&&fpW(e); } } }
 function stLightToScene(){ const st=ST3, C=S.scene, k=st.k||1e-3, p=st.lamp.position; C.lx=+((p.x/k+C.W/2)/C.W).toFixed(3); C.ly=+((p.z/k+C.H/2)/C.H).toFixed(3); C.lz=+(p.y/k/C.W).toFixed(3); try{ syncSceneValues(); }catch(e){ globalThis.fpW&&fpW(e); } saveSoon(); }
 /* ===== 攝影棚預設：擺放／棚景／打燈 ===== */
 const ST3P={pose:'flat',set:'cyc',light:'sideback'};
@@ -5980,7 +6004,7 @@ function xlSync(){ const st=ST3; if(!st||!st.scene||!st.THREE) return; const T=s
     else if(x.type==='point') o.l.intensity=pw*.8; else o.l.intensity=pw*2.5;
     o.cs.castShadow=on&&x.shadow!==false; o.cs.shadow.radius=2+(x.soft??.5)*20;
     if(o.lab){ o.lab.element.textContent=x.name; } o.mk.material.color.setHex(!on?0x666666:(st.tc&&st.tc.object===o.g?0xffffff:0x8e8e93)); });
-  try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } }
+  try{ stShadowBudget(); }catch(e){ globalThis.fpW&&fpW(e); } try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } }
 function xlAux(){ const st=ST3; return Object.values(st&&st.xl||{}).flatMap(o=>[o.mk,o.fr,o.lab].filter(Boolean)); }
 function stLightFromScene(){ const st=ST3, C=S.scene, k=st.k||1e-3; if(!st._drag){ st.lamp.position.set(((C.lx??.3)*C.W-C.W/2)*k, Math.max(.03,(C.lz??.6)*C.W*k), ((C.ly??.25)*C.H-C.H/2)*k); if(C.aim===false&&C.lampRot) st.lamp.rotation.set(...C.lampRot); }
   const type=C.lightType||'area', key=st.key, pw=C.intensity??1, col=C.useLightColor&&C.lightColor?new st.THREE.Color(C.lightColor):stKelvin(C.kelvin??5500);
@@ -5989,7 +6013,7 @@ function stLightFromScene(){ const st=ST3, C=S.scene, k=st.k||1e-3; if(!st._drag
   else if(type==='spot'){ key.intensity=pw*1.2; key.angle=(C.spotAngle??30)*Math.PI/180; key.penumbra=C.spotBlend??.4; key.shadow.radius=2+(C.shadowSoft??.5)*20; }
   else if(type==='point'){ key.intensity=pw*.8; key.shadow.radius=2+(C.shadowSoft??.5)*20; }
   else { key.intensity=pw*2.5; key.shadow.radius=2+(C.shadowSoft??.5)*20; }
-  if(!key.isRectAreaLight) key.castShadow=C.shadowOn!==false; st.sh.castShadow=C.shadowOn!==false; st.sh.shadow.radius=2+(C.shadowSoft??.5)*20;
+  if(!key.isRectAreaLight) key.castShadow=C.shadowOn!==false; st.sh.castShadow=C.shadowOn!==false; st.sh.shadow.radius=2+(C.shadowSoft??.5)*20; try{ stShadowBudget(); }catch(e){ globalThis.fpW&&fpW(e); }
   const ac=stKelvin(C.ambKelvin??6500); st.amb.color.copy(ac); st.amb.intensity=.08+(C.ambK??.15)*.5;
   const rk=C.reflKind||'white', rc={white:0xffffff,silver:0xe6eeff,gold:0xffd28a}[rk]; st.refl.visible=rk!=='off'; if(rc) st.refl.color.setHex(rc); st.refl.intensity=(C.reflK??.4)*1.2*(rk==='silver'?1.4:1);
   const rs=(C.reflSize??1)*.25; st.refl.width=C.rw3d??rs; st.refl.height=C.rh3d??rs; if(C.refl3d&&!st._drag) st.reflG.position.fromArray(C.refl3d); if(C.reflAim===false&&C.reflRot&&!st._drag) st.reflG.rotation.set(...C.reflRot); st.refl.target=C.reflAim===false&&st.reflT?st.reflT:st.target; }
@@ -6348,7 +6372,7 @@ function stCalToeMat(m){ m.onBeforeCompile=sh=>{ sh.uniforms.calToe=CAL_TOE; sh.
 function stCalToeCol(c){ const x=Math.min(c.r,c.g,c.b), o=x<.08?x-6.25*x*x:.04; return c.clone().addScalar(-o); }
 function stCalOn(){ return !!(S&&S.scene&&S.scene.calib!=='photo'); }
 function stCalPaper(mat){ if(!mat) return {r:.85,cc:0}; if(mat.userData.calP) return mat.userData.calP; const mode=t=>{ const im=t&&t.image; if(!im||!im.width) return null; const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); x.drawImage(im,0,0,64,64); const d=x.getImageData(0,0,64,64).data, h=new Array(32).fill(0); for(let i=0;i<d.length;i+=4) h[d[i+1]>>3]++; let b=0; h.forEach((v,k)=>{ if(v>h[b]) b=k; }); return (b*8+4)/255; };
-  const r=mode(mat.roughnessMap), cc=mode(mat.clearcoatMap); return mat.userData.calP={r:r==null?.85:Math.max(.05,r*(mat.roughness??1)),cc:cc==null?0:cc*(mat.clearcoat??0)}; }
+  const cs=mat.userData.calSrc||{}, r=mode(mat.roughnessMap||cs.rough), cc=mode(mat.clearcoatMap||cs.coat); return mat.userData.calP={r:r==null?.85:Math.max(.05,r*(mat.roughness??1)),cc:cc==null?0:cc*(mat.clearcoat??0)}; }
 function stCalGain(st,R,cam){ const T=st.THREE, cards=(st.cards||[]).filter(c=>c.isMesh&&c.visible); if(!cards.length) return {g:[1,1,1],o:[0,0,0]};
   const vc=cam||st.shot, ls=[]; st.scene.traverse(o=>{ if(o.isLight&&o.visible) ls.push(o.type,o.intensity.toFixed(3),o.color.getHexString(),...o.getWorldPosition(new T.Vector3()).toArray().map(v=>v.toFixed(3)),o.width||0,o.height||0,o.angle||0,o.penumbra||0, o.target?o.target.getWorldPosition(new T.Vector3()).toArray().map(v=>v.toFixed(3)).join():''); });
   const b=new T.Box3(); cards.forEach(c=>b.expandByObject(c)); const sig=ls.join('|')+'#'+b.min.toArray().map(v=>v.toFixed(3))+b.max.toArray().map(v=>v.toFixed(3))+'#'+(st.scene.environmentIntensity||0)+'#'+vc.getWorldPosition(new T.Vector3()).toArray().map(v=>v.toFixed(2)).join()+vc.fov;
