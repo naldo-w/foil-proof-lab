@@ -18,7 +18,15 @@ _pt=json.loads(papertex)
 # 逐色紙紋（key 有 @，例 matisse@F6137）只放線上版；離線版用紙材的底紋，檔案才不會大到 20MB 以上
 _off={k:(dict(v,uri='data:image/webp;base64,'+base64.b64encode((ROOT/v['file']).read_bytes()).decode()) if v.get('file') and (ROOT/v['file']).exists() else v) for k,v in _pt.items() if '@' not in k}
 papertex_off=json.dumps(_off,ensure_ascii=False,separators=(',',':'))
-base=T.replace('__SAMPLE_CREDIT__',CREDIT).replace('__SOURCE_LINK__',LINK)
+import subprocess,datetime
+def _git(*a):
+  try: return subprocess.check_output(['git',*a],cwd=ROOT,text=True,stderr=subprocess.DEVNULL).strip()
+  except Exception: return ''
+# 版本：r＋這次提交後的提交數、建置時間（+08:00）、建置時所在的 commit（提交後在「關於」裡由 GitHub 換成這次提交的 commit）
+_n=int(_git('rev-list','--count','HEAD') or 0)+1
+BUILD={'ver':f'r{_n}','time':datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%dT%H:%M:%S+08:00'),'base':_git('rev-parse','--short','HEAD')}
+(ROOT/'version.json').write_text(json.dumps(BUILD,ensure_ascii=False)+'\n')
+base=T.replace('__SAMPLE_CREDIT__',CREDIT).replace('__SOURCE_LINK__',LINK).replace('__BUILD_JSON__',json.dumps(BUILD,ensure_ascii=False))
 off=PRE+base.replace('__PAPER_TEX__',papertex_off).replace('__SWATCH_SVG__',swatch).replace('__I18N__',i18n.replace('</','<\\/'))
 (ROOT/'foil-proof-lab-offline.html').write_text(off)
 meta={k:{x:v[x] for x in ('mm','color','file','flat','regular','rel','sigma','bsig','camp') if x in v} for k,v in _pt.items()}

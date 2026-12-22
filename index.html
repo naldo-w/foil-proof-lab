@@ -622,7 +622,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .naming h3{font-size:12px;letter-spacing:.08em;color:var(--faint);margin:16px 0 4px;font-weight:500}
 .modal .about dl{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 12px;margin:0;font-size:12px;line-height:1.55}
 .modal .about dt{color:var(--accent);font:600 12px var(--sans);padding-top:2px}
-.modal .about dd{margin:0}
+.modal .about dd{margin:0}.modal .about .ver-note{display:block;color:var(--muted);font-size:11px}.ver-mini{color:var(--muted);font-size:11px}
 .modal .about a{color:var(--text);text-decoration:underline;text-decoration-color:var(--accent-dim)}
 .brandbar{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}
 .brandbar .blogo{display:inline-flex;color:#f4f4f4;opacity:.9}
@@ -2385,7 +2385,7 @@ body:not(.viewer) .stage>.bmc{display:none!important}
 <tr><th>⇧⌘Z</th><td>重做</td></tr>
 <tr><th>拖放檔案</th><td>加入 SVG 或圖片</td></tr>
 <tr><th>Esc</th><td>關閉視窗</td></tr></table>
-<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="helpClose">關閉</button></div>
+<div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><span class="ver-mini" id="fpVerMini"></span><button class="btn" id="helpClose">關閉</button></div>
 </div></div>
 <div class="modal" id="naming"><div class="box about naming">
   <h2>圖層命名規則 <span>工法_色碼+加工</span></h2>
@@ -2401,6 +2401,7 @@ body:not(.viewer) .stage>.bmc{display:none!important}
     <dt>版權</dt><dd>© 2026 n_do（naldo-w）。程式碼以 <a href="https://opensource.org/license/mit" target="_blank" rel="noopener">MIT License</a> 釋出：可自由使用、修改、再散布，但須保留本版權聲明與授權條款。</dd>
     <dt>樣本卡</dt><dd>效果樣本卡（swatch/*.svg）為本工具自製的示範圖，隨程式碼一併以 MIT 授權釋出。</dd>
     <dt>致謝</dt><dd>卡片傾斜、反光與全息效果的手法參考 <a href="https://github.com/simeydotme/pokemon-cards-css" target="_blank" rel="noopener">pokemon-cards-css</a>（© simeydotme，MIT License）。介面字型 IBM Plex Sans TC（SIL Open Font License）。分色的相乘模型參考 <a href="https://github.com/hafacc/color-separation" target="_blank" rel="noopener">hafacc/color-separation</a>（MIT License）；分色流程參考 Spectrolite；孔版印刷模擬的做法（墨量擴散、網點／顆粒、套印偏移）參考 jackbush/risolino。</dd>
+    <dt>版本</dt><dd><span id="fpVer"></span><span id="fpVerNote" class="ver-note"></span></dd>
     <dt>隱私</dt><dd>你上傳的 SVG 只在本機瀏覽器處理與暫存（localStorage），不會傳送到任何伺服器。</dd>
     <dt>免責</dt><dd>畫面效果為視覺近似，實際燙印成品的色澤、反光與紙質仍以印刷廠打樣為準。</dd>
   </dl>
@@ -7496,7 +7497,17 @@ function prefixIds(str, pre){
 function innerXML(el){ return [...el.childNodes].map(n=>new XMLSerializer().serializeToString(n)).join(''); }
 window.foilProof = { get state(){ return S; }, parseLayerName, addDoc, switchDoc, exportParams, importParams, readFile, renderFx, findLayerById }; // 供外部腳本／除錯使用
 $('#modalClose').addEventListener('click', ()=>$('#modal').classList.remove('on'));
-$('#btnAbout').addEventListener('click', ()=>$('#about').classList.add('on'));
+$('#btnAbout').addEventListener('click', ()=>{ $('#about').classList.add('on'); fpVerCheck(); });
+/* 版本：建置時（tools/build.py）自動寫入版本號、更新時間（+08:00）與 commit；打開「關於」時比對網站上的 version.json，看這頁是不是最新版 */
+const FP_BUILD={"ver": "r40", "time": "2026-12-22T15:13:44+08:00", "base": "fbff81d"};
+function fpVerText(c){ const t=String(FP_BUILD.time||'').replace('T',' ').slice(0,16); return `${FP_BUILD.ver||''} · ${t}（+08:00）`+(c?` · commit ${c}`:(FP_BUILD.base?` · 基於 ${FP_BUILD.base}`:'')); } /* 查不到這次提交的 commit（離線、GitHub 連不上）就寫建置時的基準 */
+function fpVerShow(c,note){ const a=$('#fpVer'), b=$('#fpVerNote'), m=$('#fpVerMini'); if(a) a.textContent=fpVerText(c); if(b) b.textContent=note||''; if(m) m.textContent=fpVerText(c); }
+fpVerShow('');
+let fpVerDone=false; async function fpVerCheck(){ if(fpVerDone||location.protocol==='file:') return; fpVerDone=true;
+  try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=await r.json();
+    if(v.time===FP_BUILD.time){ let c=''; try{ const g=await fetch('https://api.github.com/repos/naldo-w/foil-proof-lab/commits?path=index.html&sha=main&per_page=1'); if(g.ok){ const j=await g.json(); if(j[0]&&j[0].sha) c=j[0].sha.slice(0,7); } }catch(e){ globalThis.fpW&&fpW(e); } fpVerShow(c,'這是網站上的最新版'); }
+    else fpVerShow('',`網站已更新到 ${String(v.ver||'')} · ${String(v.time||'').replace('T',' ').slice(0,16)}，重新整理就是新版`); }
+  catch(e){ fpVerDone=false; globalThis.fpW&&fpW(e); } }
 /* ---------- 鏡頭清單：排列＋相機（可含燈光桌面）快照，批次匯出 ZIP ---------- */
 function snapshotShot(name){ const C=S.scene, pick=keys=>Object.fromEntries(keys.filter(k=>C[k]!==undefined).map(k=>[k,deep(C[k])])); const sh={id:'H'+Date.now().toString(36)+Math.floor(Math.random()*1e3), name, scene:pick(LAYOUT_KEYS.concat(VIEW_KEYS))}; sh.light=pick(LIGHT_KEYS); return sh; } /* 鏡頭＝完整場景：相機、擺法、燈光、棚景一起存 */
 function applyShot(sh){ Object.assign(S.scene, deep(sh.scene)); if(sh.light) Object.assign(S.scene, deep(sh.light)); }
