@@ -1930,7 +1930,7 @@ html[data-ui="dark"] .modal .box .presets button.on{background:rgba(255,255,255,
 #sceneOutline .so-row.on .so-stp button,#sceneOutline .so-row.on .so-stp{color:#fff}
 #sceneOutline .so-tot{min-height:24px!important;cursor:default}#sceneOutline .so-tot em{margin-left:auto;font-style:normal;font-size:11px;opacity:.55}
 #sceneOutline .so-doc{gap:6px}
-#sceneOutline .so-tw,#sceneOutline .so-tw0{all:unset;width:14px;height:14px;flex:none;margin-left:-14px;display:grid;place-items:center;cursor:pointer;border-radius:4px}
+#sceneOutline .so-tw,#sceneOutline .so-tw0{all:unset;position:relative;width:14px;height:14px;flex:none;margin-left:-14px;display:grid;place-items:center;cursor:pointer;border-radius:4px}
 #sceneOutline .so-tw0{cursor:default}
 #sceneOutline .so-tw::before{content:"";width:8px;height:8px;background:currentColor;opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3 1.5 7.5 5 3 8.5z'/%3E%3C/svg%3E") center/8px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3 1.5 7.5 5 3 8.5z'/%3E%3C/svg%3E") center/8px no-repeat;transition:transform .12s}
 #sceneOutline .so-tw.op::before{transform:rotate(90deg)}
@@ -7234,7 +7234,7 @@ $('#stagebg').addEventListener('click', e=>{ const b=e.target.closest('button');
 /* ---------- tabs / misc ---------- */
 const tabSel={single:'layers',scene:'layout'};
 setTimeout(()=>{ const a=document.querySelector('aside.panel:not(.lpanel)'); if(a&&!a.dataset.nav) navTo((S.docs||[]).length?'edit':'files'); document.getElementById('paperBack')?.querySelector('.eh-back')?.addEventListener('click',()=>{ $('#paperBlock').classList.add('closed'); navTo('edit'); }); },0);
-function showTab(mode,t){ tabSel[mode]=t; const g=document.querySelector(`.tabs[data-mode="${mode}"]`); g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===t)); document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('on',p.id==='tab-'+t)); try{ localStorage.setItem('foil-proof-tab', JSON.stringify(tabSel)); }catch(e){ globalThis.fpW&&fpW(e); } }
+function showTab(mode,t){ const g=document.querySelector(`.tabs[data-mode="${mode}"]`); const ok=[...g.querySelectorAll('button')].map(x=>x.dataset.t).filter(x=>mode!=='single'||x==='layers'); if(!ok.includes(t)) t=mode==='scene'?'layout':'layers'; /* 卡片模式分頁列已隱藏、紙張已併進效果：舊版存的分頁會讓右欄空白或卡住 */ tabSel[mode]=t; g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===t)); document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('on',p.id==='tab-'+t)); try{ localStorage.setItem('foil-proof-tab', JSON.stringify(tabSel)); }catch(e){ globalThis.fpW&&fpW(e); } }
 try{ Object.assign(tabSel, JSON.parse(localStorage.getItem('foil-proof-tab')||'{}')); }catch(e){ globalThis.fpW&&fpW(e); }
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.closest('.tabs').dataset.mode,b.dataset.t)));
 $('#btnMore').addEventListener('click',e=>{ e.stopPropagation(); $('#moreMenu').hidden=!$('#moreMenu').hidden; });
@@ -7499,7 +7499,7 @@ window.foilProof = { get state(){ return S; }, parseLayerName, addDoc, switchDoc
 $('#modalClose').addEventListener('click', ()=>$('#modal').classList.remove('on'));
 $('#btnAbout').addEventListener('click', ()=>{ $('#about').classList.add('on'); fpVerCheck(); });
 /* 版本：建置時（tools/build.py）自動寫入版本號、更新時間（+08:00）與 commit；打開「關於」時比對網站上的 version.json，看這頁是不是最新版 */
-const FP_BUILD={"ver": "r40", "time": "2026-12-22T15:13:44+08:00", "base": "fbff81d"};
+const FP_BUILD={"ver": "r41", "time": "2026-12-22T17:56:32+08:00", "base": "ff5f994"};
 function fpVerText(c){ const t=String(FP_BUILD.time||'').replace('T',' ').slice(0,16); return `${FP_BUILD.ver||''} · ${t}（+08:00）`+(c?` · commit ${c}`:(FP_BUILD.base?` · 基於 ${FP_BUILD.base}`:'')); } /* 查不到這次提交的 commit（離線、GitHub 連不上）就寫建置時的基準 */
 function fpVerShow(c,note){ const a=$('#fpVer'), b=$('#fpVerNote'), m=$('#fpVerMini'); if(a) a.textContent=fpVerText(c); if(b) b.textContent=note||''; if(m) m.textContent=fpVerText(c); }
 fpVerShow('');
