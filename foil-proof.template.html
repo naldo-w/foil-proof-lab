@@ -1306,7 +1306,7 @@ aside.panel[data-nav="edit"]:not(.paper-on) #paperBlock{display:none!important}
 aside.panel.paper-on[data-nav="edit"] #fxDetail{display:none!important}
 aside.panel.paper-on #paperBlock>#paperBody{display:block!important}
 #layerList .paper-layer .pl-n{margin-left:auto;font-style:normal;font-size:11px;opacity:.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
-#layerList .paper-layer.active .pl-n{opacity:.85;color:#fff}
+#layerList .paper-layer.active .pl-n{opacity:.55;color:inherit} /* 選中列：副字跟著列的字色（淺色模式選中底是淺灰，白字看不見） */
 #layerList .layer-h .ib.up,#layerList .layer-h .ib.dn,#layerList .layer-h .ib.del,#layerList .layer-h .ib.clr,#layerList .layer-h .ib.bindb,#layerList .layer-h>.sw{display:none!important}
 
 /* 左右分欄 */
@@ -1627,7 +1627,7 @@ aside.panel .val,aside.panel .note,aside.panel em{color:var(--fg2)}
 
 /* Text Field：高 24、圓角 6、外框 0 0 0 1px rgba(0,0,0,.08) */
 aside.panel select,aside.panel input[type=text],aside.panel input[type=number],aside.panel .val,aside.panel .cf>*{height:24px!important;border:0!important;border-radius:6px;background:var(--field)!important;box-shadow:0 0 0 1px var(--fieldline)!important;font:510 13px/16px -apple-system,'SF Pro','PingFang TC','Noto Sans TC',sans-serif!important;color:var(--fg)!important}
-aside.panel .cf .cf-sw{border-radius:6px 0 0 6px}aside.panel .cf .cf-hex{border-radius:0}aside.panel .cf .cf-op{border-radius:0}aside.panel .cf .cf-u{border-radius:0 6px 6px 0;color:var(--fg2)!important}
+aside.panel .cf .cf-sw{border-radius:6px 0 0 6px}aside.panel .cf .cf-hex{border-radius:0}aside.panel .cf-noop .cf .cf-hex{border-radius:0 6px 6px 0!important}aside.panel .cf .cf-op{border-radius:0}aside.panel .cf .cf-u{border-radius:0 6px 6px 0;color:var(--fg2)!important}
 aside.panel .row .val{width:48px;flex:0 0 48px;display:grid;place-items:center;padding:0 4px}
 
 /* Slider：軌道 4px rgba(0,0,0,.05)，已填 #FF5511，滑塊 20×16 白色膠囊＋陰影 */
@@ -1810,7 +1810,7 @@ html[data-ui="dark"] aside.panel label.toggle{color:rgba(235,235,245,.6)!importa
 #layerList>.layer.active{background:var(--sel)!important;box-shadow:none!important}
 #sceneOutline .so-row{margin:1px 8px;border-radius:7px}
 #sceneOutline .so-n{font-style:normal;font-size:11px;font-weight:600;color:var(--accent,#ff9f43);width:10px;text-align:center;flex:none;margin-right:-4px;font-variant-numeric:tabular-nums}
-#sceneOutline .so-row.on .so-n{color:#fff}
+#sceneOutline .so-row.on .so-n{color:var(--accent,#ff9f43)} /* 選中步驟：編號照常用強調色（選中底是淺灰，白字看不見） */
 #st3insp .si-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:2px 0 4px}
 #st3insp .si-tiles button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:8px;background:var(--track,rgba(127,127,127,.12));color:var(--fg);font-size:12px;line-height:16px}
 #st3insp .si-tiles button b{font-weight:510}#st3insp .si-tiles button u{text-decoration:none;font-size:11px;color:var(--fg2,rgba(127,127,127,.9))}
@@ -4676,7 +4676,8 @@ function colorField(body,L){
   const f=document.createElement('div'); f.className='row cf-row';
   f.innerHTML=`<label>顏色</label><div class="cf"><button type="button" class="cf-sw"><i></i></button><input class="cf-hex" spellcheck="false" maxlength="7"><input class="cf-op" type="number" min="0" max="100"><span class="cf-u">%</span></div>`;
   const sw=f.querySelector('.cf-sw i'), hx=f.querySelector('.cf-hex'), po=f.querySelector('.cf-op');
-  const sync=()=>{ sw.style.background=inp.value; hx.value=inp.value.replace('#','').toUpperCase(); po.value=Math.round((+L.opacity||0)*100); };
+  if(!op){ po.remove(); f.querySelector('.cf-u').remove(); f.classList.add('cf-noop'); } /* 燙箔、雷射沒有濃度：不顯示不能改的「0%」 */
+  const sync=()=>{ sw.style.background=inp.value; hx.value=inp.value.replace('#','').toUpperCase(); if(op) po.value=Math.round((+L.opacity||0)*100); };
   const setC=v=>{ if(!/^#?[0-9a-f]{6}$/i.test(v)) return; inp.value=v[0]==='#'?v:'#'+v; inp.dispatchEvent(new Event('input',{bubbles:true})); sync(); };
   hx.addEventListener('change',()=>setC(hx.value.trim())); hx.addEventListener('keydown',e=>{ if(e.key==='Enter') hx.blur(); });
   po.addEventListener('change',()=>{ if(!op) return; op.value=Math.max(0,Math.min(100,+po.value||0))/100; op.dispatchEvent(new Event('input',{bubbles:true})); sync(); });
@@ -7320,7 +7321,7 @@ async function aiToSVG(file){ /* r137 多個工作區域：每頁各轉成一份
 /* r137 多個檔案同時上傳：排隊逐一讀取（AI 轉換、圖片詢問印法都是非同步，不排隊會互相覆蓋） */
 const _rq=[]; let _rqBusy=false;
 function readFile(f, add=false){ return new Promise(res=>{ _rq.push([f,add,res]); _rqRun(); }); }
-async function _rqRun(){ if(_rqBusy) return; _rqBusy=true; let n=0; try{ while(_rq.length){ const [f,add,res]=_rq.shift(); n++; try{ await readFile1(f,add); }catch(e){ console.warn('[foil-proof] 讀檔',f&&f.name,e); toastErr(`「${f&&f.name}」打不開，請確認檔案沒有損壞。`); } res(); } } finally{ _rqBusy=false; try{ renderFilesPage(); }catch(e){ globalThis.fpW&&fpW(e); } } }
+async function _rqRun(){ if(_rqBusy) return; _rqBusy=true; let n=0; try{ while(_rq.length){ const [f,add,res]=_rq.shift(); n++; try{ await readFile1(f,add); }catch(e){ console.warn('[foil-proof] 讀檔',f&&f.name,e); toastErr(`「${f&&f.name}」打不開，請確認檔案沒有損壞。`); } res(); } } finally{ _rqBusy=false; try{ const a=document.querySelector('aside.panel:not(.lpanel)'); if(n===1&&S.docId&&a&&a.dataset.nav==='files') navTo('edit'); else renderFilesPage(); /* 只放一個檔案：直接打開它的設定，不停在「選擇檔案以編輯」；一次放多個才留在檔案清單 */ }catch(e){ globalThis.fpW&&fpW(e); } } }
 async function readFile1(f, add){
   if(/\.json$/i.test(f.name) || f.type==='application/json'){ try{ await importParams(JSON.parse(await f.text()), {paper:true,layers:true,layout:true,light:true,variants:true,docs:true,shots:true}); }catch(x){ toastErr('這個 .json 參數檔內容有誤，打不開。',x); } return; }
   if(/^image\/(png|jpeg|webp|tiff)$/i.test(f.type) || /\.(png|jpe?g|webp|tiff?)$/i.test(f.name)){ toast('讀取圖片…',true); const r=await rasterToSVGDoc(f); toastOff(); if(!r) return toastErr('這張圖片打不開。TIFF 請先轉存成 PNG 或 JPG。');
@@ -8712,6 +8713,9 @@ var busy=false;FPDOM.on(function(){if(busy)return;busy=true;document.querySelect
 </script>
 <style id="r147ask">.ask-f{display:flex;align-items:center;gap:6px;margin:10px 0 4px;height:30px;padding:0 10px;border-radius:7px;background:var(--field,rgba(127,127,127,.12))}.ask-f input{flex:1;min-width:0;border:0;background:transparent;outline:0;font:14px var(--sans);color:inherit}.ask-f u{text-decoration:none;opacity:.6}.ask-list{display:flex;flex-direction:column;gap:2px;margin:8px 0 4px;max-height:240px;overflow:auto}.ask-list button{text-align:left;height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:inherit;font:13px var(--sans)}.ask-list button:hover{background:var(--selbg)}.ask-list button[aria-selected=true]{background:var(--selbg);font-weight:600}.ask-f:focus-within{box-shadow:0 0 0 2px var(--focus)}.ask-f input:focus-visible{outline:0!important}.btn.danger{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important}.btn.danger:disabled,.btn.primary:disabled{opacity:.45}</style>
 <style id="r151holo">#holoCalPanel{position:fixed;left:276px;bottom:72px;z-index:60;width:300px;padding:10px 12px 8px;border-radius:12px;background:var(--mac-control,rgba(30,30,32,.92));box-shadow:0 0 0 .5px var(--mac-border,rgba(255,255,255,.12)),0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:12px var(--sans);color:var(--text)}#holoCalPanel .hc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}#holoCalPanel .hc-h b{font-size:13px}#holoCalPanel .hc-x,#holoCalPanel .hc-reset{height:24px;padding:0 10px;border:0;border-radius:6px;background:var(--selbg);color:inherit;font:inherit}#holoCalPanel .hc-r{display:grid;grid-template-columns:72px 1fr 36px;align-items:center;gap:8px;height:28px}#holoCalPanel .hc-r span{color:var(--muted)}#holoCalPanel output{text-align:right;font:11px var(--mono);color:var(--muted)}#holoCalPanel input[type=range]{width:100%;accent-color:#8e8e93}#holoCalPanel .hc-f{display:flex;justify-content:flex-end;margin-top:6px}#holoCalPanel .hc-p{display:flex;gap:6px;margin:2px 0 8px}#holoCalPanel .hc-sel{flex:1;min-width:0;height:24px;border:0;border-radius:6px;background:var(--field,rgba(127,127,127,.12));color:inherit;font:inherit;padding:0 6px}#holoCalPanel .hc-save,#holoCalPanel .hc-del{height:24px;padding:0 8px;border:0;border-radius:6px;background:var(--selbg);color:inherit;font:inherit}#holoCalPanel .hc-del:disabled,#holoCalPanel .hc-exp:disabled{opacity:.4}#holoCalPanel .hc-f{gap:6px}#holoCalPanel .hc-exp,#holoCalPanel .hc-imp{height:24px;padding:0 10px;border:0;border-radius:6px;background:var(--selbg);color:inherit;font:inherit}</style>
+<style id="phoneStage">/* 手機直向：調設定時卡片固定在上方（不被面板捲走）；整頁至少一個螢幕高，面板填滿下方（原本下面露出一塊黑底） */
+@media (max-width:900px) and (orientation:portrait){ .app:not(.split){min-height:100dvh;grid-template-rows:auto 48vh 1fr!important;overflow-x:clip!important;overflow-y:visible!important} .app:not(.split)>#stage{position:sticky;top:0;z-index:6} }
+</style>
 <style id="r152chk">aside.panel,aside.panel *,.lpanel,#leftPanel{--sel:#8e8e93}aside.panel input[type=checkbox]:not(.sw-t input):checked{background:var(--accent)!important}aside.panel input[type=checkbox]:not(.sw-t input):checked::after{background:var(--accent-ink)!important}</style>
 <style id="r161cat">#cpPop .cp-cat{color:var(--text);color-scheme:light dark}html[data-ui="dark"] #cpPop .cp-cat{background-color:rgba(255,255,255,.1);box-shadow:0 0 0 1px rgba(255,255,255,.14);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23fff' stroke-opacity='.85' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");color-scheme:dark}html:not([data-ui="dark"]) #cpPop .cp-cat{color:rgba(0,0,0,.85)}</style>
 <style id="r161ai">.ai-imp{max-width:760px;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto}.ai-sub{color:var(--muted);font-size:12px;margin:-2px 0 4px}.ai-h{font-size:11px;font-weight:600;color:var(--muted);margin:14px 0 8px}
