@@ -1957,7 +1957,7 @@ body.scene-ui .app.split aside.panel:not(.lpanel)::after{content:none!important;
 #st3insp .smap.mv .sm-cell{cursor:grabbing}
 #st3insp .smap:focus{outline:none}#st3insp .sm-cell.drg{opacity:.35}#st3insp .smap.mv .sm-cell:hover{outline-color:transparent}
 #st3insp .sm-cell.ins-a::before,#st3insp .sm-cell.ins-b::after{content:'';position:absolute;top:-2px;bottom:-2px;width:3px;border-radius:2px;background:#5aa9ff;z-index:2}
-#st3insp .sm-cell.ins-a::before{left:-3px}#st3insp .sm-cell.ins-b::after{right:-3px}#st3insp .smap.cf .sm-cell.ins-a::before,#st3insp .smap.cf .sm-cell.ins-b::after{left:-2px;right:-2px;width:auto;height:3px;top:auto;bottom:auto}#st3insp .smap.cf .sm-cell.ins-a::before{top:-3px}#st3insp .smap.cf .sm-cell.ins-b::after{bottom:-3px}
+#st3insp .sm-cell.ins-a::before{left:-3px}#st3insp .sm-cell.ins-b::after{right:-3px}#st3insp .smap.sm-colfill .sm-cell.ins-a::before,#st3insp .smap.sm-colfill .sm-cell.ins-b::after{left:-2px;right:-2px;width:auto;height:3px;top:auto;bottom:auto}#st3insp .smap.sm-colfill .sm-cell.ins-a::before{top:-3px}#st3insp .smap.sm-colfill .sm-cell.ins-b::after{bottom:-3px}
 #st3insp .sm-ends{grid-column:1/-1;display:flex;justify-content:space-between;font:500 10px/1.2 -apple-system,'PingFang TC',sans-serif;color:var(--fg2);padding:1px 1px 0}
 #st3insp .sm-x{aspect-ratio:1.6;border-radius:3px;outline:1px dashed rgba(127,127,127,.45);outline-offset:-1px}#st3insp .si-note.warn{color:#ff9f0a}
 #sceneOutline .so-card.on .so-dot{background:#fff}
@@ -1986,7 +1986,7 @@ body:not(.viewer) .stage>.bmc{display:none!important}
     <div class="brand"><b>燙印打樣室</b></div>
     <div class="docchips" id="docChips"></div>
     <div class="fileinfo" id="fileinfo" hidden></div>
-    <div class="seg mode" id="modeSeg" title="工作模式"><button data-v="single" class="on">卡片</button><button data-v="scene">攝影棚</button></div>
+    <div class="seg mode" id="modeSeg" title="工作模式"><button data-v="single" class="on">設計 - 模擬效果設定</button><button data-v="scene">攝影棚</button></div>
     <div class="top-actions">
       <button type="button" id="st3OutBtn">輸出</button>
       <div class="seg" id="histTools"><button id="btnUndo" title="復原（⌘Z）" aria-label="復原" disabled><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><button id="btnRedo" title="重做（⇧⌘Z）" aria-label="重做" disabled><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button></div>
@@ -5479,7 +5479,11 @@ function stFloat(c,prev,up){ if(!prev.length) return true; const T=ST3.THREE, y0
     for(let k=0;k<3;k++){ if(Math.abs(D[k])<1e-12){ if(A[k]<-e[k]||A[k]>e[k]) return false; continue; } let u=(-e[k]-A[k])/D[k], v=(e[k]-A[k])/D[k]; if(u>v)[u,v]=[v,u]; t0=Math.max(t0,u); t1=Math.min(t1,v); if(t0>t1) return false; } return true; };
   const clash=()=>{ c.updateMatrix(); const ec=edges(c); for(const o of prev){ o.updateMatrix(); const pad=(t+o.userData.dim.t)/2+.0002; if(ec.some(s=>hitOBB(s,o,pad))||edges(o).some(s=>hitOBB(s,c,pad))) return true; } return false; };
   const minY=()=>{ let m=1e9; for(const [a] of edges(c)) m=Math.min(m,a.y); return m; };
-  for(let n=0;n<400;n++){ const dy=up?n*step:(n%2?1:-1)*Math.ceil(n/2)*step; /* up：放在地上照疊放順序，後放的只往上墊，不會鑽到先放的下面 */ c.position.y=y0+dy; c.updateMatrix(); if(minY()<.004) continue; if(!clash()) return true; } c.position.y=y0; return false; }
+  let yb=y0; if(up){ /* 放在地上照順序：只要和先放的卡在桌面上的投影重疊，就至少放在它上面一層（只檢查穿插的話，離得夠遠的高卡會被壓在下面） */
+    const foot=m=>{ const d=m.userData.dim; m.updateMatrix(); return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{ const v=new T.Vector3(a*d.w/2,0,b*d.h/2).applyMatrix4(m.matrix); return [v.x,v.z]; }); };
+    const sep=(A,B)=>{ for(const P of [A,B]) for(let i=0;i<4;i++){ const p=P[i], q=P[(i+1)%4], nx=q[1]-p[1], nz=p[0]-q[0]; let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9; A.forEach(v=>{ const d=v[0]*nx+v[1]*nz; a0=Math.min(a0,d); a1=Math.max(a1,d); }); B.forEach(v=>{ const d=v[0]*nx+v[1]*nz; b0=Math.min(b0,d); b1=Math.max(b1,d); }); if(a1<=b0+1e-9||b1<=a0+1e-9) return true; } return false; };
+    const fc=foot(c); for(const o of prev){ if(!sep(fc,foot(o))) yb=Math.max(yb,o.position.y+(t+o.userData.dim.t)/2+.0003); } } /* 一層只墊一張紙厚加一點空隙，20 張不會疊成高塔 */
+  for(let n=0;n<400;n++){ const dy=up?(yb-y0)+n*Math.min(step,t+.0003):(n%2?1:-1)*Math.ceil(n/2)*step; /* up：放在地上照疊放順序，後放的只往上墊，不會鑽到先放的下面 */ c.position.y=y0+dy; c.updateMatrix(); if(minY()<.004) continue; if(!clash()) return true; } c.position.y=y0; return false; }
 /* r165 上下挪找不到空位（翻得很斜、張數多）時：逐步把這張的傾斜收小再找，最後平躺一定疊得上去，不會互相穿過 */
 function stUnclash(c,prev,lift,up){ if(stFloat(c,prev,up)) return; const T=ST3.THREE, r=c.rotation, x0=r.x, z0=r.z, zb=Math.abs(z0)>Math.PI/2?Math.sign(z0)*Math.PI:0, {w,h,t}=c.userData.dim;
   for(const f of [.7,.45,.25,.1,0]){ r.x=x0*f; r.z=zb+(z0-zb)*f; c.updateMatrix(); let mn=1e9; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*w/2,e*t/2,b*h/2).applyQuaternion(c.quaternion); mn=Math.min(mn,v.y); } c.position.y=-mn+lift; if(stFloat(c,prev,up)) return; } }
@@ -8003,7 +8007,7 @@ function smapMount(el){ const st=window.ST3, sl=($('#table')&&$('#table')._slots
   const grid=S.scene.layout==='grid'&&sl[0].row!=null, gf=grid&&!S.scene.gridFill, R=grid?Math.max(...sl.map(x=>x.row+1),gf?S.scene.rows|0:0):Math.ceil(n/Math.min(n,8)), Cn=grid?Math.max(...sl.map(x=>x.col+1),gf?S.scene.cols|0:0):Math.min(n,8); /* 格狀：照欄×列畫，沒放卡的格畫虛線空格 */
   const at=(r,c)=>grid?sl.findIndex(x=>x.row===r&&x.col===c):(r*Cn+c<n?r*Cn+c:-1), rc=i=>grid?[sl[i].row,sl[i].col]:[Math.floor(i/Cn),i%Cn];
   const D=Object.fromEntries((S.docs||[]).map(d=>[d.id,d])), A=i=>String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');
-  let h=`<div class="smap${grid?'':' strip'}${grid&&S.scene.fillDir==='col'?' cf':''}" style="--sc:${Cn}">`; if(grid){ h+='<i class="sm-c"></i>'; for(let c=0;c<Cn;c++) h+=`<b class="sm-h" data-col="${c}">${A(c)}</b>`; }
+  let h=`<div class="smap${grid?'':' strip'}${grid&&S.scene.fillDir==='col'?' sm-colfill':''}" style="--sc:${Cn}">`; if(grid){ h+='<i class="sm-c"></i>'; for(let c=0;c<Cn;c++) h+=`<b class="sm-h" data-col="${c}">${A(c)}</b>`; }
   for(let r=0;r<R;r++){ if(grid) h+=`<b class="sm-h" data-row="${r}">${r+1}</b>`; for(let c=0;c<Cn;c++){ const i=at(r,c); if(i<0){ h+='<i class="sm-x"></i>'; continue; } const d=D[sl[i].doc]; h+=`<span class="sm-cell${SMAP.sel.has(i)?' on':''}${sl[i].side==='back'?' bk':''}" data-ci="${i}" title="${esc((d&&d.name)||'')}" style="background-image:${d?docThumb(d):'none'}"><em>${i+1}</em></span>`; } }
   h+='</div>'; const path=!grid&&['cascade','fan','toss'].includes(S.scene.layout); if(path&&n>1){ const up=S.scene.stackOrder!=='down', gnd=ST3P.pose!=='float'&&ST3P.pose!=='stand'; h+=`<div class="sm-ends"><span>起點${gnd?(up?'・最下':'・最上'):''}</span><span>終點${gnd?(up?'・最上':'・最下'):''}</span></div>`; } /* 路徑擺法：第一張在起點、最後一張在終點；放在地上時順便標出哪張在最上 */
   el.innerHTML=h; const box=el.firstChild; box.querySelectorAll('.sm-cell').forEach(x=>{ x.style.backgroundImage=''; smapThumb(x,sl[+x.dataset.ci].doc); });
@@ -8476,11 +8480,12 @@ function start(svgText, name, fresh){
   S._dc=undefined; applyDiecut(); applyPaper(); clearMasks(); renderFx(); syncSceneControls(); setViewMode(S.mode||viewMode); setSide(S.side||'front'); attachHelp(); save();
   if(fresh) toast(`已載入 ${name}，自動建立 ${S.layers.length} 個效果圖層`);
 }
+const uidAll=()=>Math.max(1,...[S.layers||[],...(S.docs||[]).map(d=>d.layers||[])].flat().map(l=>+String(l.id).slice(1)+1).filter(n=>n>0)); /* 圖層編號要照「所有檔案」的最大值往上加：只看目前這份，重新整理後新匯入的檔案會跟別的檔案撞號，卡面遮罩可能互相串用 */
 const saved=load(); let lsT0=0; try{ lsT0=saved?(+localStorage.getItem(LS_KEY+':t')||0):0; }catch(e){ globalThis.fpW&&fpW(e); } IDB.hold=true; /* 還原檢查完成前，不讓開頁時的存檔蓋掉 IndexedDB 裡較新的資料 */
-if(saved){ S=saved; uid = Math.max(1, ...S.layers.map(l=>+l.id.slice(1)+1)); start(S.svgText, S.name||'saved.svg', false); }
+if(saved){ S=saved; uid = uidAll(); start(S.svgText, S.name||'saved.svg', false); }
 else enterEmpty();
 if(/^#(p|pj)=/.test(location.hash)) loadFromHash();
-else idbRestore(lsT0).then(o=>{ IDB.hold=false; if(!o||/^#(p|pj)=/.test(location.hash)){ if(IDB.pend) idbSaveSoon(IDB.pend); return; } S=o; uid=Math.max(1,...(S.layers||[]).map(l=>+l.id.slice(1)+1)); start(S.svgText,S.name||'saved.svg',false); try{ renderFilesPage(); }catch(e){ globalThis.fpW&&fpW(e); } }); /* r146 */
+else idbRestore(lsT0).then(o=>{ IDB.hold=false; if(!o||/^#(p|pj)=/.test(location.hash)){ if(IDB.pend) idbSaveSoon(IDB.pend); return; } S=o; uid=uidAll(); start(S.svgText,S.name||'saved.svg',false); try{ renderFilesPage(); }catch(e){ globalThis.fpW&&fpW(e); } }); /* r146 */
 if(/^#(p|pj)=/.test(location.hash)) IDB.hold=false;
 window.foilProof.makeShareURL=makeShareURL; window.foilProof.snapshotShot=snapshotShot; window.foilProof.warpInWorker=warpInWorker;
 })();
