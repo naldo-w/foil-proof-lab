@@ -1955,22 +1955,33 @@ body.scene-ui .app.split aside.panel:not(.lpanel)::after{content:none!important;
 #st3insp .si-seg .si-segs{display:flex;flex-wrap:wrap;gap:2px;flex:1;background:var(--track,rgba(127,127,127,.12));border-radius:7px;padding:2px}
 #st3insp .si-seg .si-segs button{all:unset;flex:1;text-align:center;padding:4px 6px;border-radius:5px;font-size:12px;color:var(--fg2);cursor:pointer;white-space:nowrap}
 #st3insp .si-seg .si-segs button.on{background:var(--panel2,rgba(255,255,255,.16));color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.25)}
-#st3insp .smap{display:grid;grid-template-columns:14px repeat(var(--sc),minmax(0,1fr));gap:3px;margin:6px 0 4px;user-select:none;-webkit-user-select:none;touch-action:none;max-height:320px;overflow:auto}
+#st3insp .si-stpr label.si-l2{width:auto;flex:none;margin-left:12px}
+#st3insp .si-st{display:inline-flex;align-items:center;flex:none;height:28px;border-radius:8px;background:var(--track,rgba(127,127,127,.14))}
+#st3insp .si-st button{all:unset;width:28px;height:28px;display:grid;place-items:center;font-size:15px;color:var(--fg);cursor:pointer;border-radius:8px}
+#st3insp .si-st button:hover{background:var(--track,rgba(127,127,127,.18))}
+#st3insp .si-st input{all:unset;width:38px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
+#st3insp .si-disc{all:unset;display:flex;align-items:center;gap:6px;width:100%;box-sizing:border-box;padding:10px 0 6px;margin-top:8px;border-top:1px solid var(--sep,rgba(127,127,127,.15));font:500 13px -apple-system,'PingFang TC',sans-serif;color:var(--fg);cursor:pointer}
+#st3insp .si-disc::before{content:'';width:6px;height:6px;border:solid var(--fg2);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .15s;margin:0 3px 0 1px}
+#st3insp .si-disc.op::before{transform:rotate(45deg)}
+#st3insp .si-h.si-h2{border-top:0;margin-top:0;line-height:24px}
+#st3insp .smap{display:grid;grid-template-columns:14px repeat(var(--sc),minmax(0,1fr));gap:4px;padding:6px 6px 2px 0;margin:6px 0 4px;user-select:none;-webkit-user-select:none;touch-action:none;max-height:320px;overflow:auto}
 #st3insp .smap.strip{grid-template-columns:repeat(var(--sc),minmax(0,1fr))}
-#st3insp .sm-h{font:500 10px/1 -apple-system,sans-serif;color:var(--fg2);display:grid;place-items:center;border-radius:4px;cursor:grab;min-height:14px}
+#st3insp .sm-h{font:500 10px/1 -apple-system,sans-serif;color:var(--faint,var(--fg2));display:grid;place-items:center;border-radius:4px;cursor:grab;min-height:14px}
 #st3insp .sm-h:hover,#st3insp .sm-h.tg{background:var(--accent,#f51);color:#fff}
-#st3insp .sm-cell{position:relative;aspect-ratio:1.6;border-radius:3px;background:#333 center/cover no-repeat;cursor:pointer;outline:1px solid rgba(255,255,255,.08)}
-#st3insp .sm-cell em{position:absolute;right:2px;bottom:1px;font:600 9px/1 -apple-system,sans-serif;font-style:normal;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+#st3insp .sm-cell{position:relative;aspect-ratio:1.55;border-radius:6px;padding:2px;background:var(--track,rgba(127,127,127,.16)) center/contain no-repeat;background-origin:content-box;cursor:pointer;transition:box-shadow .12s}
+#st3insp .sm-cell em{position:absolute;left:3px;top:3px;min-width:13px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:rgba(0,0,0,.55);font:600 9.5px/13px -apple-system,sans-serif;font-style:normal;text-align:center;color:#fff;font-variant-numeric:tabular-nums}
+#st3insp .sm-cell .sm-ck{display:none;position:absolute;right:-5px;top:-5px;width:15px;height:15px;border-radius:50%;background:#FF5511;box-shadow:0 0 0 1.5px var(--panel,#1c1c1e);z-index:2}#st3insp .sm-cell .sm-ck::after{content:'';position:absolute;left:5px;top:2.5px;width:3.5px;height:7px;border:solid #fff;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}#st3insp .sm-cell.on .sm-ck{display:block}
 #st3insp .sm-cell.bk{filter:brightness(.6)}
-#st3insp .sm-cell.on{outline:2px solid #ffd60a;outline-offset:1px}
-#st3insp .sm-cell:hover{outline:2px solid #5aa9ff;outline-offset:1px}
+#st3insp .sm-cell.on{box-shadow:0 0 0 2px #FF5511;background-color:rgba(255,85,17,.2)}
+#st3insp .sm-cell:hover{box-shadow:0 0 0 1.5px #5aa9ff}#st3insp .sm-cell.on:hover{box-shadow:0 0 0 2px #FF5511}
 #st3insp .sm-cell.tg{outline:2px dashed #6ea0ff;outline-offset:1px}
 #st3insp .smap.mv .sm-cell{cursor:grabbing}
-#st3insp .smap:focus{outline:none}#st3insp .sm-cell.drg{opacity:.35}#st3insp .smap.mv .sm-cell:hover{outline-color:transparent}
+#st3insp .smap:focus,#st3insp .smap:focus-visible{outline:none!important}#st3insp .sm-cell.drg{background-color:transparent;box-shadow:inset 0 0 0 1.5px var(--fg2);opacity:.4}#st3insp .sm-cell.drg::after{display:none}
+.sm-lift{position:fixed;z-index:9999;pointer-events:none;border-radius:6px;padding:2px;box-sizing:border-box;background:var(--panel2,#2c2c2e) center/contain no-repeat;background-origin:content-box;box-shadow:0 10px 24px rgba(0,0,0,.45);opacity:.92;transform:translate(8px,-110%) scale(1.08) rotate(-2deg)}.sm-lift b{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#FF5511;color:#fff;font:700 11px/18px -apple-system,sans-serif;text-align:center}#st3insp .smap.mv .sm-cell:hover{outline-color:transparent}
 #st3insp .sm-cell.ins-a::before,#st3insp .sm-cell.ins-b::after{content:'';position:absolute;top:-2px;bottom:-2px;width:3px;border-radius:2px;background:#5aa9ff;z-index:2}
 #st3insp .sm-cell.ins-a::before{left:-3px}#st3insp .sm-cell.ins-b::after{right:-3px}#st3insp .smap.sm-colfill .sm-cell.ins-a::before,#st3insp .smap.sm-colfill .sm-cell.ins-b::after{left:-2px;right:-2px;width:auto;height:3px;top:auto;bottom:auto}#st3insp .smap.sm-colfill .sm-cell.ins-a::before{top:-3px}#st3insp .smap.sm-colfill .sm-cell.ins-b::after{bottom:-3px}
 #st3insp .sm-ends{grid-column:1/-1;display:flex;justify-content:space-between;font:500 10px/1.2 -apple-system,'PingFang TC',sans-serif;color:var(--fg2);padding:1px 1px 0}
-#st3insp .sm-x{aspect-ratio:1.6;border-radius:3px;outline:1px dashed rgba(127,127,127,.45);outline-offset:-1px}#st3insp .si-note.warn{color:#ff9f0a}
+#st3insp .sm-x{aspect-ratio:1.55;border-radius:6px;outline:1.5px dashed rgba(127,127,127,.45);outline-offset:-1.5px}@media (max-width:999px){#st3insp .sm-cell,#st3insp .sm-x{min-height:44px}}#st3insp .si-note.warn{color:#ff9f0a}
 #sceneOutline .so-card.on .so-dot{background:#fff}
 #sceneOutline .so-card .so-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:auto}
 
@@ -5508,7 +5519,7 @@ function stFloat(c,prev,up){ if(!prev.length) return true; const T=ST3.THREE, y0
 /* r165 上下挪找不到空位（翻得很斜、張數多）時：逐步把這張的傾斜收小再找，最後平躺一定疊得上去，不會互相穿過 */
 function stUnclash(c,prev,lift,up){ if(stFloat(c,prev,up)) return; const T=ST3.THREE, r=c.rotation, x0=r.x, z0=r.z, zb=Math.abs(z0)>Math.PI/2?Math.sign(z0)*Math.PI:0, {w,h,t}=c.userData.dim;
   for(const f of [.7,.45,.25,.1,0]){ r.x=x0*f; r.z=zb+(z0-zb)*f; c.updateMatrix(); let mn=1e9; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*w/2,e*t/2,b*h/2).applyQuaternion(c.quaternion); mn=Math.min(mn,v.y); } c.position.y=-mn+lift; if(stFloat(c,prev,up)) return; } }
-function stPlaceCards(){ stPlaceCards0(); if(window.ST3E&&ST3E.sel==='doc'&&ST3.scene) setTimeout(()=>{ if(ST3E.sel==='doc') try{ st3DocHL(ST3E.docSel); }catch(e){ globalThis.fpW&&fpW(e); } },0); try{ scrSync(); }catch(e){ console.warn('[foil-proof] 刮刮膜',e); } try{ st3PathGuide(); }catch(e){ console.warn('[foil-proof] 路徑標記',e); } try{ if(document.body.classList.contains('scene-ui')) renderOutliner(); }catch(e){ globalThis.fpW&&fpW(e); } }
+function stPlaceCards(){ stPlaceCards0(); try{ if(ST3._hHL) st3HovHL(-1); }catch(e){ globalThis.fpW&&fpW(e); } /* 重排後拿掉舊位置的 hover 框 */ if(window.ST3E&&ST3E.sel==='doc'&&ST3.scene) setTimeout(()=>{ if(ST3E.sel==='doc') try{ st3DocHL(ST3E.docSel); }catch(e){ globalThis.fpW&&fpW(e); } },0); try{ scrSync(); }catch(e){ console.warn('[foil-proof] 刮刮膜',e); } try{ st3PathGuide(); }catch(e){ console.warn('[foil-proof] 路徑標記',e); } try{ if(document.body.classList.contains('scene-ui')) renderOutliner(); }catch(e){ globalThis.fpW&&fpW(e); } }
 /* 格狀：卡片照實際尺寸（直式、橫式、不同款大小不一），每欄取該欄最寬、每列取該列最高，欄與欄、列與列之間都只隔「間距」——上下和左右一樣 */
 function stGridPack(k){ const st=ST3, C=S.scene, out={}; if(C.layout!=='grid'||C.gridFill) return out; const L=(st.cards||[]).map((c,i)=>({i,sl:c.userData.slot,d:c.userData.dim})).filter(e=>e.sl&&e.sl.row!=null&&e.d); if(!L.length) return out;
   const fp=e=>{ const r=(e.sl.r||0)*Math.PI/180, cs=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r)); return [e.d.w*cs+e.d.h*sn, e.d.w*sn+e.d.h*cs]; };
@@ -5538,19 +5549,19 @@ function stViewFront(c,prev){ if(!prev.length) return; const st=ST3, T=st.THREE,
     if(need<=0) return; const [m,k]=mv(); c.position.addScaledVector(m,(need+.0006)/k); } }
 function stPlaceCards0(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9,maxY=0; stStackReset();
   const ord=st.cards.map((c,i)=>i); if(C.stackOrder==='down') ord.reverse(); const pathL=C.layout==='cascade'||C.layout==='toss'||C.layout==='fan', nC=st.cards.length; /* r129 扇形也一樣：第一張＝起點、最後一張＝終點 */ /* 放在地上照疊放順序一張張放（起點終點的位置照樣固定，只會被墊高），否則終點那張會被中間的壓住 */ /* 路徑擺法：第一張＝起點、最後一張＝終點，固定不動；中間平均分佈，只有中間的卡片會為了避免穿透而微調 */ const fixedEnd=i=>pathL&&(i===0||i===nC-1); /* 疊放順序：由下往上（後一張在上）／由上往下（前一張在上） */ const placed=[];
-  const GP=stGridPack(k);
+  const GP=stGridPack(k), stand=ST3P.pose==='stand', pose=stand?'flat':ST3P.pose; /* r172 垂直於地面：先照放在地上排好，最後整組立起來（不是一張張各自立） */
   ord.forEach(i=>{ const c=st.cards[i]; const sl=c.userData.slot, t=c.userData.dim.t, h=c.userData.dim.h, x=GP[i]?GP[i][0]:(sl.x-C.W/2)*k, z=GP[i]?GP[i][1]:(sl.y-C.H/2)*k, lift=(sl.z||0)*k;
-    if(ST3P.pose==='stand'){ const rb=sl.rB||0; /* 立在地上：扇形方位角只取 15%（大致朝前），其餘旋轉（統一、逐張遞增、隨機）與高度照指定值；最低點貼地 */
-      c.rotation.set(Math.PI/2+(sl.rx||0)*D,-((sl.r||0)-rb+rb*.15)*D,(sl.ry||0)*D,'YXZ'); c.position.set(x,0,z*.3); c.updateMatrix();
-      { const T=st.THREE; let mn=1e9; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*c.userData.dim.w/2,e*t/2,b*h/2).applyQuaternion(c.quaternion); mn=Math.min(mn,v.y); } c.position.y=-mn+lift; } stFront(c,placed); }
-    else if(ST3P.pose==='float'){ c.rotation.set((sl.rx||0)*D-.12,-(sl.r||0)*D,(sl.ry||0)*D+.05,'YXZ'); c.position.set(x,.06+lift,z); if(sl.side==='back') c.rotation.z+=Math.PI; stUnclash(c,placed,.06+lift,true); } /* 浮在空中也照疊放順序：和先放的重疊就浮在它上面 */
+    if(pose==='float'){ c.rotation.set((sl.rx||0)*D-.12,-(sl.r||0)*D,(sl.ry||0)*D+.05,'YXZ'); c.position.set(x,.06+lift,z); if(sl.side==='back') c.rotation.z+=Math.PI; stUnclash(c,placed,.06+lift,true); } /* 浮在空中也照疊放順序：和先放的重疊就浮在它上面 */
     else { const cl=v=>Math.max(-1.5,Math.min(1.5,v*.1))*D, ex=sl.rxE||0, ez=sl.ryE||0; /* 放在地上：隨機起伏只留些微（不會疊成高塔）；統一／逐張遞增的 X、Z 旋轉照指定值，疊放時整張抬高避免穿透 */ c.rotation.set(ex*D+cl((sl.rx||0)-ex),-(sl.r||0)*D,ez*D+cl((sl.ry||0)-ez),'YXZ'); c.position.set(x,0,z); if(sl.side==='back') c.rotation.z+=Math.PI;
       if(C.layout==='cascade'||C.layout==='toss'||(C.layout==='fan'&&(+C.fanYA||+C.fanYB))||Math.abs(ex)>1.5||Math.abs(ez)>1.5){ /* r124：路徑擺法或有明顯傾斜 → 高度照路徑、最低點貼地，只在真的相交時上下錯開（不再用高度場一路往上疊成高塔） */
         c.updateMatrix(); const T=st.THREE; let mn=1e9; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*c.userData.dim.w/2,e*t/2,b*h/2).applyQuaternion(c.quaternion); mn=Math.min(mn,v.y); } c.position.y=-mn+lift; stUnclash(c,placed,lift,true); { c.updateMatrix(); let m2=1e9; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*c.userData.dim.w/2,e*t/2,b*h/2).applyQuaternion(c.quaternion); m2=Math.min(m2,v.y); } if(c.position.y+m2<0) c.position.y=-m2; } }
       else stStack(c,lift,true); }
-    if(ST3P.pose==='stand'&&sl.side==='back') c.rotation.z+=Math.PI;
-    if(C.layout==='toss') stViewFront(c,placed); /* 空中灑落：照拍攝方向疊，後放的不會被先放的翹邊蓋住 */
+    if(C.layout==='toss'&&!stand) stViewFront(c,placed); /* 空中灑落：照拍攝方向疊，後放的不會被先放的翹邊蓋住 */
     c.updateMatrix(); placed.push(c); minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);maxY=Math.max(maxY,c.position.y); });
+  if(stand&&st.cards.length){ const T=st.THREE, q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2); /* 整組繞 X 軸立起：卡面朝鏡頭（+Z），原本的後排在上、疊高變成往前 */
+    st.cards.forEach(c=>{ c.position.applyQuaternion(q); c.quaternion.premultiply(q); c.updateMatrix(); });
+    let mn=1e9; st.cards.forEach(c=>{ const d=c.userData.dim; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*d.w/2,e*d.t/2,b*d.h/2).applyMatrix4(c.matrix); mn=Math.min(mn,v.y); } });
+    minX=minZ=1e9; maxX=maxZ=-1e9; maxY=0; st.cards.forEach(c=>{ c.position.y-=mn; c.updateMatrix(); minX=Math.min(minX,c.position.x); maxX=Math.max(maxX,c.position.x); minZ=Math.min(minZ,c.position.z); maxZ=Math.max(maxZ,c.position.z); maxY=Math.max(maxY,c.position.y); }); }
   /* 單張微調（第幾張的位移／旋轉差值）：重排後照樣套用 */
   { const O=C.cardOff||{}, T=st.THREE, cnt={}; /* 以「檔案＋該檔第幾張」辨識卡片：改張數、勾選其他檔案時，調整仍跟著同一張 */
     st.cardKeys=st.cards.map(c=>{ const d=(c.userData.slot&&c.userData.slot.doc)||S.docId; cnt[d]=(cnt[d]||0)+1; return d+'#'+cnt[d]; });
@@ -5572,7 +5583,7 @@ function stShadowBudget(){ const st=ST3; if(!st||!st.R) return; const gl=st.R.ge
 function stLightToScene(){ const st=ST3, C=S.scene, k=st.k||1e-3, p=st.lamp.position; C.lx=+((p.x/k+C.W/2)/C.W).toFixed(3); C.ly=+((p.z/k+C.H/2)/C.H).toFixed(3); C.lz=+(p.y/k/C.W).toFixed(3); try{ syncSceneValues(); }catch(e){ globalThis.fpW&&fpW(e); } saveSoon(); }
 /* ===== 攝影棚預設：擺放／棚景／打燈 ===== */
 const ST3P={pose:'flat',set:'cyc',light:'sideback'};
-const POSES={flat:'放在地上',stand:'立在地上',float:'浮在空中'};
+const POSES={flat:'放在地上',stand:'垂直於地面',float:'浮在空中'};
 const SETS={floor:'純地面',corner:'L 型牆角',cyc:'無接縫背景牆',white:'純白背景'};
 /* 打燈：以卡面為座標（右、上、外），單位公尺；refl＝反光板 */
 const LIGHTS={
@@ -5921,7 +5932,7 @@ function st3PathGuide(){ const st=ST3; if(!st||!st.grp||!st.THREE) return; const
   if(st.CSS2D&&!g.userData.lab){ g.userData.lab=1; [['A','起點'],['B','終點'],['O','圓心']].forEach(([k,t])=>{ const d=document.createElement('div'); d.className='st3-lab st3-pg'; d.textContent=t; const o=new st.CSS2D(d); o.position.set(0,1.6,0); g.userData[k].add(o); g.userData[k].userData.label=o; }); }
   if(g.parent!==st.grp) st.grp.add(g);
   const drag=st.tc&&st.tc.object&&st.tc.object.userData.pathKey;
-  const on=(path||fan)&&ST3E.view==='edit'&&(ST3E.sel==='cards'||!!drag);
+  const on=(path||fan)&&ST3P.pose!=='stand'&&ST3E.view==='edit'&&(ST3E.sel==='cards'||!!drag); /* 垂直於地面：整組立起來後路徑標記不在原位，先不顯示（在放在地上調好路徑） */
   g.visible=on; if(!on){ if(drag) st.tc.detach(); return; }
   const G=st3PathGeom(); if(!G) return; const U=g.userData, set=(m,p)=>{ if(m!==st.tc.object||!st.tc.dragging) m.position.set(p[0],p[1],p[2]); };
   [U.A,U.B,U.O].forEach(m=>m.scale.setScalar(G.r*(m===U.O?.7:1)));
@@ -6110,20 +6121,25 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
   if(sel==='lights') return [{h:'',f:[{t:'tiles',o:Object.entries(LIGHTS).map(([k,v])=>[k,v.name]),g:()=>ST3P.light,s:v=>{ const e=$('#st3Light'); if(e){ e.value=v; e.dispatchEvent(new Event('change')); } setTimeout(()=>st3Inspector(),50); }}]},
       {h:'',f:[{l:'',t:'btn',txt:'主燈移到燙金最亮的角度',s:()=>stBrightest()},{l:'',t:'btn',txt:st._hand?'結束手動光':'手動光（游標帶著卡與燈）',s:()=>{ stHand(); setTimeout(()=>st3Inspector(),50); }}]}];
   if((sel==='cards'||sel==='layout')&&st.grp){ const lay=C.layout, ch=(k,v)=>{ C[k]=v; sceneChanged(true); setTimeout(()=>st3Inspector(true),400); };
-    const num=(l,k,u,min=0)=>({l,u,g:()=>C[k]??0,s:v=>{ if(planFitOn()&&lay==='grid'&&(k==='rows'&&C.fillDir!=='col'||k==='cols'&&C.fillDir==='col')){ C.planFit=false; C.gridFixed=true; setTimeout(()=>st3Inspector(),400); } /* 跟著張數時改了自動算的那一邊＝改成固定欄列 */
+    const num=(l,k,u,min=0)=>({l,u,g:()=>C[k]??0,s:v=>{ if(lay==='grid'&&!C.gridFill&&(k==='cols'||k==='rows')&&planDocs().length){ const cc=k==='cols'?Math.max(1,Math.round(+v||1)):Math.max(1,C.cols|0), rr=k==='rows'?Math.max(1,Math.round(+v||1)):Math.max(1,C.rows|0); C.cols=cc; C.rows=rr; planScaleTo(cc*rr); C.planFit=true; C.gridFixed=false; C.planRow=false; sceneChanged(true,true); saveSoon(); setTimeout(()=>{ try{ renderOutliner(); st3Inspector(); }catch(e){ globalThis.fpW&&fpW(e); } },450); return; } /* r172 調欄、列：張數＝欄×列，張數不夠就按各款原比例補滿空格（多出來的也按比例減） */
       else if(planFitOn()&&k==='n'){ C.planFit=false; setTimeout(()=>st3Inspector(),400); } if(k==='cols'||k==='rows') setTimeout(()=>st3Inspector(),450); /* 放不下提示、格位圖要整個重畫 */ /* 自己定張數＝總數跟著鋪法 */ ch(k,Math.max(min,+v)); }});
-    const rows=[{l:'擺放',t:'sel',o:Object.entries(POSES).map(([k,v])=>[k,typeof v==='string'?v:v.name]),g:()=>ST3P.pose,s:v=>{ const e=$('#st3Pose'); if(e){ e.value=v; e.dispatchEvent(new Event('change')); } }},
-      {l:'鋪法',t:'sel',o:[['single','單張置中'],['grid','格狀'],['random','隨機鋪滿'],['fan','扇形展開'],['cascade','階梯堆疊'],['toss','空中灑落']],g:()=>lay,s:v=>{ C.layout=v; delete C.shotPreset; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }},
-      num('顯示縮放','size','%',3)];
+    /* r172 擺法（照 Apple HIG）：先決定一張／多張 → 幾張 → 擺法 → 擺放；互斥的少數選項用分段控制、整數用步進器、少用的收進可展開的群組 */
+    const LAYS=[['grid','格狀'],['random','隨機鋪滿'],['fan','扇形展開'],['cascade','階梯堆疊'],['toss','空中灑落']], multi=lay!=='single', fillAll=(lay==='grid'&&C.gridFill)||(lay==='random'&&!(C.rn>0)&&!planFitOn());
+    const totNow=()=>C.mix==='plan'?planTotal():((($('#table')&&$('#table')._slots)||[]).length||1);
+    const setTot=v=>{ const T=Math.max(1,Math.min(400,Math.round(+v||1))); planScaleTo(T); C.planFit=true; C.gridFixed=false; C.planRow=false; if(lay==='random'&&!(C.rn>0)) C.rn=T; sceneChanged(true,true); saveSoon(); setTimeout(()=>{ try{ renderOutliner(); st3Inspector(); }catch(e){ globalThis.fpW&&fpW(e); } },450); };
+    const rows=[{l:'卡片',t:'seg',o:[['one','一張'],['many','多張']],g:()=>multi?'many':'one',s:v=>{ if(v==='one'){ if(multi) C._multiLay=lay; C.layout='single'; } else C.layout=C._multiLay||'grid'; delete C.shotPreset; sceneChanged(true,true); setTimeout(()=>st3Inspector(),400); }},
+      ...(multi&&!fillAll?[{l:'張數',t:'stp',min:1,g:()=>totNow(),s:setTot}]:[]),
+      ...(multi?[{l:'擺法',t:'sel',o:LAYS,g:()=>lay,s:v=>{ C.layout=v; C._multiLay=v; delete C.shotPreset; if(planFitOn()) planFitCounts(C); sceneChanged(true,true); setTimeout(()=>st3Inspector(),400); }}]:[]),
+      {l:'擺放',t:'seg',o:Object.entries(POSES).map(([k,v])=>[k,typeof v==='string'?v:v.name]),g:()=>ST3P.pose,s:v=>{ const e=$('#st3Pose'); if(e){ e.value=v; e.dispatchEvent(new Event('change')); } setTimeout(()=>st3Inspector(),300); }}];
+    const lrows=[], lname=(LAYS.find(x=>x[0]===lay)||[])[1]||'';
     const cmf=(l,g,sv,u='cm')=>({l,u,g:()=>(+g()).toFixed(1),s:v=>{ sv(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }});
-    if(lay==='grid'){ rows.push({l:'範圍',t:'sel',o:[['0','指定欄列'],['1','鋪滿畫面']],g:()=>C.gridFill?'1':'0',s:v=>{ C.gridFill=v==='1'; sceneChanged(true); setTimeout(()=>st3Inspector(),400); }});
-      if(!C.gridFill){ if(planDocs().length) rows.push(planGridSel()); rows.push(num('欄','cols','',1),num('列','rows','',1)); const ov=planOverflow(); if(ov) rows.push({l:'',t:'html',mount:el=>{ el.textContent=`另有 ${ov} 張放不進 ${C.cols} × ${C.rows} 格`; el.className='si-html si-note warn'; }});
-        rows.push({l:'排列方向',t:'seg',o:[['row','先橫後直'],['col','先直後橫']],g:()=>C.fillDir||'row',s:v=>{ C.fillDir=v==='col'?'col':undefined; if(v==='col'&&planFitOn()) C.rows=Math.max(1,C.rows|0||1); sceneChanged(true,true); setTimeout(()=>st3Inspector(),450); saveSoon(); }}); } rows.push(cmf('間距',()=>(C.gap||0)/ppcNow(),v=>C.gap=v*ppcNow()),num('錯開','gridOff','%')); if(C.gridFill) rows.push(num('出血','bleed','%')); }
-    if(lay==='fan'||lay==='cascade'||lay==='toss') rows.push(num('張數','n','',1));
-    if(lay==='toss'){ const T=tossParams(), tr=(l,k,u,a,b)=>({l,u,g:()=>T[k],s:v=>ch('toss'+k[0].toUpperCase()+k.slice(1),Math.max(a,Math.min(b,+v||0)))}); rows.push(tr('最高','max','cm',0,40),tr('落地','land','%',0,100),tr('翻轉','flip','°',0,180)); }
-    rows.push({l:'疊放順序',t:'sel',o:[['up','由下往上（後一張在上）'],['down','由上往下（前一張在上）']],g:()=>C.stackOrder||'up',s:v=>{ C.stackOrder=v; sceneChanged(true); }});
+    const cr=k=>({l:k==='cols'?'欄':'列',t:'stp',min:1,g:()=>C[k]|0||1,s:v=>num('',k,'',1).s(v)});
+    if(lay==='grid'){ if(!C.gridFill) lrows.push({...cr('cols'),pair:cr('rows')},{l:'方向',t:'seg',o:[['row','先橫後直'],['col','先直後橫']],g:()=>C.fillDir||'row',s:v=>{ C.fillDir=v==='col'?'col':undefined; if(v==='col'&&planFitOn()) C.rows=Math.max(1,C.rows|0||1); sceneChanged(true,true); setTimeout(()=>st3Inspector(),450); saveSoon(); }});
+      lrows.push({l:'範圍',t:'seg',o:[['0','指定欄列'],['1','鋪滿畫面']],g:()=>C.gridFill?'1':'0',s:v=>{ C.gridFill=v==='1'; if(!C.gridFill){ planEnsure(); C.planFit=true; C.gridFixed=false; } sceneChanged(true,true); setTimeout(()=>st3Inspector(),400); }},cmf('間距',()=>(C.gap||0)/ppcNow(),v=>C.gap=v*ppcNow()),num('錯開','gridOff','%')); if(C.gridFill) lrows.push(num('出血','bleed','%')); }
+    if(lay==='random') lrows.push({l:'範圍',t:'seg',o:[['n','指定張數'],['fill','鋪滿畫面']],g:()=>C.rn>0||planFitOn()?'n':'fill',s:v=>{ if(v==='fill'){ C.planFit=false; C.rn=0; } else { planEnsure(); C.planFit=true; C.rn=planTotal(); } sceneChanged(true,true); setTimeout(()=>st3Inspector(),400); }});
+    if(lay==='toss'){ const T=tossParams(), tr=(l,k,u,a,b)=>({l,u,g:()=>T[k],s:v=>ch('toss'+k[0].toUpperCase()+k.slice(1),Math.max(a,Math.min(b,+v||0)))}); lrows.push(tr('最高','max','cm',0,40),tr('落地','land','%',0,100),tr('翻轉','flip','°',0,180)); }
+    const stackF={l:'疊放',t:'seg',o:[['up','由下往上'],['down','由上往下']],g:()=>C.stackOrder||'up',s:v=>{ C.stackOrder=v; sceneChanged(true); setTimeout(()=>st3Inspector(),300); }};
     const fanInc=[];
-    if(lay==='random') rows.push({l:'張數',u:'0＝鋪滿',g:()=>C.rn||0,s:v=>{ if(planFitOn()) C.planFit=false; C.rn=Math.max(0,Math.round(+v||0)); sceneChanged(true); setTimeout(()=>st3Inspector(),400); }});
     const path=lay==='cascade'||lay==='toss', P=path?pathParams():null;
     const p3=(h,k)=>({h,f:['X','Y','Z'].map((a,i)=>({l:a,u:'cm',g:()=>pathParams()[k][i],s:v=>{ const P=pathParams(); /* 起點／終點：第一次修改時先把三軸都寫入，避免另一軸跟著舊換算變動 */ ['X','Y','Z'].forEach((b,j)=>{ if(C['p'+k+b]===undefined) C['p'+k+b]=P[k][j]; }); ch('p'+k+a,+v||0); }}))});
     const i3=(h,k,u)=>({h,f:['X','Y','Z'].map(a=>({l:a,u,g:()=>C[k+a]??0,s:v=>ch(k+a,+v||0)}))});
@@ -6148,9 +6164,12 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
       ...(S.docs||[]).filter(d=>!d.backOf).map(d=>({l:(d.name||'SVG').replace(/^樣本卡\s*·\s*/,''),u:'張',g:()=>planN(d),s:v=>{ planSetN(d,v); replan(); }})),
       {l:'',t:'btn',txt:`每個檔案一張（共 ${(S.docs||[]).filter(d=>!d.backOf).length} 張）`,s:()=>{ C.docN={}; (S.docs||[]).forEach(d=>{ if(!d.backOf) d.use=true; }); replan(); }}];
     if(sel==='cards') return [...st3PlanGroups('mode'),...(planDocs().length>1?[{h:'張數',f:[{t:'html',mount:st3DocCounts}]}]:[]),xyz(st.grp,'整組位置'),rot(st.grp),{h:'',f:[{l:'',t:'btn',txt:'整組歸零',s:()=>{ delete C.grp3d; stPlaceCards(); stCamFromScene(); st3Inspector(); saveSoon(); }},...(C.cardOff&&Object.keys(C.cardOff).length?[{l:'',t:'btn',txt:`還原單張調整（${Object.keys(C.cardOff).length} 張）`,s:()=>{ delete C.cardOff; stPlaceCards(); st3Inspector(); saveSoon(); }}]:[])]}];
-    return [{h:'',f:rows},...st3PlanGroups('order'),...(lay==='random'&&(C.rn|0)>0?[{h:'範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>randBox()[i],s:v=>{ const b=randBox(); C.boxX=b[0]; C.boxY=b[1]; C.boxZ=b[2]; C['box'+a]=Math.abs(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }}))}]:[]),...(lay==='fan'?[fo(),fp3('起點・第一張','A'),fa2('起點・圓上','A'),pr3('起點旋轉','A'),fp3('終點・最後一張','B'),fa2('終點・圓上','B'),pr3('終點旋轉','B')]:[]),...(path?[p3('起點・第一張','A'),pr3('起點旋轉','A'),p3('終點・最後一張','B'),pr3('終點旋轉','B'),{h:'間隔',f:[{l:'間隔',u:'cm',ro:true,g:()=>{ const P=pathParams(), n=Math.max(1,C.n|0), d=Math.hypot(...[0,1,2].map(i=>P.B[i]-P.A[i])), g=(P.gapInc||0)/100; let tot=0; for(let i=1;i<n;i++) tot+=Math.pow(1+g,i-1); const a=d/(tot||1); return n>1?(g&&n>2?a.toFixed(1)+' → '+(a*Math.pow(1+g,n-2)).toFixed(1):a.toFixed(1)):'—'; }},{l:'間隔遞增',u:'%',g:()=>pathParams().gapInc||0,s:v=>ch('gapInc',Math.max(-90,+v||0))}]},
+    const ordG=multi?st3PlanGroups('order'):[];
+    return [{h:'',f:rows},...(lrows.length?[{h:lname,f:lrows}]:[]),...(lay==='random'&&(C.rn|0)>0?[{h:'散佈範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>randBox()[i],s:v=>{ const b=randBox(); C.boxX=b[0]; C.boxY=b[1]; C.boxZ=b[2]; C['box'+a]=Math.abs(+v||0); sceneChanged(true); setTimeout(()=>st3Inspector(true),400); }}))}]:[]),...(lay==='fan'?[fo(),fp3('起點・第一張','A'),fa2('起點・圓上','A'),pr3('起點旋轉','A'),fp3('終點・最後一張','B'),fa2('終點・圓上','B'),pr3('終點旋轉','B')]:[]),...(path?[p3('起點・第一張','A'),pr3('起點旋轉','A'),p3('終點・最後一張','B'),pr3('終點旋轉','B'),{h:'間隔',f:[{l:'間隔',u:'cm',ro:true,g:()=>{ const P=pathParams(), n=Math.max(1,C.n|0), d=Math.hypot(...[0,1,2].map(i=>P.B[i]-P.A[i])), g=(P.gapInc||0)/100; let tot=0; for(let i=1;i<n;i++) tot+=Math.pow(1+g,i-1); const a=d/(tot||1); return n>1?(g&&n>2?a.toFixed(1)+' → '+(a*Math.pow(1+g,n-2)).toFixed(1):a.toFixed(1)):'—'; }},{l:'間隔遞增',u:'%',g:()=>pathParams().gapInc||0,s:v=>ch('gapInc',Math.max(-90,+v||0))}]},
         {h:'位置・隨機範圍',f:['X','Y','Z'].map((a,i)=>({l:a,u:'±cm',g:()=>pathParams().posR[i],s:v=>ch('posR'+a,Math.abs(+v||0))}))}]:[]),
-      ...(path||lay==='fan'?[]:[r6('每張旋轉・統一','','°')]),r6('每張旋轉・隨機範圍','R','±°'),{h:'',f:[{l:'',t:'btn',txt:'重新隨機',s:()=>{ $('#sShuffle').click(); }}]}]; } /* r165 攝影棚也能選分配方式；只用目前檔案時不列勾選（勾了也不會用到） */
+...(multi?[{h:'順序',f:[...(ordG[0]?ordG[0].f:[]),stackF]}]:[]),
+      ...(path||lay==='fan'?[]:[{...r6('統一','','°'),dk:'rot',dt:'每張旋轉'}]),{...r6('隨機範圍','R','±°'),dk:'rot',dt:'每張旋轉'},
+      {h:'',dk:'misc',dt:'縮放與隨機',f:[num('顯示縮放','size','%',3),{l:'',t:'btn',txt:'重新隨機',s:()=>{ $('#sShuffle').click(); }}]}]; } /* r165 攝影棚也能選分配方式；只用目前檔案時不列勾選（勾了也不會用到） */
   if(sel==='studio') return [{h:'棚景',f:[{l:'類型',t:'sel',o:Object.entries(SETS),g:()=>ST3P.set,s:v=>{ ST3P.set=v; stBuildSet(); st._bgKey=''; const e=$('#st3Set'); if(e) e.value=v; }},
       {l:'顏色',t:'color',g:()=>C.bg||'#3a3a3c',s:v=>{ C.bg=v; try{ syncSceneValues(); }catch(e){ globalThis.fpW&&fpW(e); } saveSoon(); }},
       {l:'材質',t:'sel',o:[['solid','素色'],['matte','霧面'],['gloss','亮面']],g:()=>C.bgMat||'solid',s:v=>{ C.bgMat=v; saveSoon(); }}]}];
@@ -6192,7 +6211,8 @@ function st3Inspector(valuesOnly){ let box=$('#st3insp'); const rp=document.quer
   const F=window.ST3&&ST3.on&&ST3.shot?st3Fields():null; box.hidden=!F; document.body.classList.toggle('st3-insp',!!F); if(!F) return;
   if(valuesOnly&&box._sel===ST3E.sel){ box.querySelectorAll('[data-r]').forEach(r=>{ const f=box._flat[+r.dataset.r]; if(document.activeElement!==r){ r.value=f.g(); try{ __rangeFill(r); }catch(e){ globalThis.fpW&&fpW(e); } } }); box.querySelectorAll('[data-i]').forEach(inp=>{ const f=box._flat[+inp.dataset.i]; if(document.activeElement!==inp&&f.g){ if(inp.type==='checkbox') inp.checked=!!f.g(); else inp.value=f.g(); } }); return; }
   box._sel=ST3E.sel; box._flat=[]; let h=`<div class="si-title">${esc(st3SelTitle())}</div>`;
-  const ttl=st3SelTitle(); F.forEach(g=>{ if(g.h&&g.h!==ttl&&!(g.f[0]&&g.f[0].l===g.h)) h+=`<div class="si-h" data-gh="${g.h}">${g.h}</div>`; const tri=g.f.length===3&&g.f.every(f=>!f.t&&f.u&&/^[XYZ]$/.test(f.l)); if(tri) h+=`<div class="si-tri" data-gh="${g.h}">`;
+  const ttl=st3SelTitle(), DK=window.__siDisc||(window.__siDisc={}), dSeen=new Set(); F.forEach(g=>{ if(g.dk){ if(!dSeen.has(g.dk)){ dSeen.add(g.dk); h+=`<button type="button" class="si-disc${DK[g.dk]?' op':''}" data-dk="${g.dk}">${esc(g.dt||g.h)}</button>`; } if(!DK[g.dk]) return; } /* r172 可展開群組（HIG：不常用的設定先收起來） */
+    if(g.h&&g.h!==ttl&&!(g.f[0]&&g.f[0].l===g.h)) h+=`<div class="si-h${g.dk?' si-h2':''}" data-gh="${g.h}">${g.h}</div>`; const tri=g.f.length===3&&g.f.every(f=>!f.t&&f.u&&/^[XYZ]$/.test(f.l)); if(tri) h+=`<div class="si-tri" data-gh="${g.h}">`;
     g.f.forEach(f=>{ const i=box._flat.push(f)-1;
       if(f.t==='sel') h+=`<div class="si-r"><label>${f.l}</label><select data-i="${i}">${f.o.map(([v,t])=>`<option value="${v}"${f.g()===v?' selected':''}>${t}</option>`).join('')}</select></div>`;
       else if(f.t==='shot') h+=`<div class="si-r si-shot"><input type="checkbox" data-i="${i}"${f.x.on!==false?' checked':''}><span>${esc(f.l)}</span><button type="button" data-go="${i}">套用</button><button type="button" data-del="${i}" title="刪除">${sfIcon('xmark')}</button></div>`;
@@ -6202,6 +6222,7 @@ function st3Inspector(valuesOnly){ let box=$('#st3insp'); const rp=document.quer
       else if(f.t==='btn') h+=(f.l?`<div class="si-r"><label>${f.l}</label>`:`<div class="si-r si-full">`)+`<button type="button" data-i="${i}"${f.dis?' disabled':''}>${f.txt}</button></div>`; /* 有標籤：按鈕在右欄；沒標籤：整列寬 */
       else if(f.t==='seg') h+=`<div class="si-r si-seg">${f.l?`<label>${f.l}</label>`:''}<div class="si-segs">${f.o.map(([v,t])=>`<button type="button" data-sg="${i}" data-v="${v}"${f.g()===v?' class="on"':''}>${t}</button>`).join('')}</div></div>`;
       else if(f.t==='html') h+=`<div class="si-html" data-hm="${i}"></div>`;
+      else if(f.t==='stp'){ const one=(ff,ii,cls)=>`${ff.l?`<label${cls?` class="${cls}"`:''}>${ff.l}</label>`:''}<span class="si-st"><button type="button" data-st="${ii}:-1" aria-label="減少">−</button><input data-i="${ii}" value="${ff.g()}" inputmode="numeric"><button type="button" data-st="${ii}:1" aria-label="增加">＋</button></span>`; let x=one(f,i); if(f.pair){ const j=box._flat.push(f.pair)-1; x+=one(f.pair,j,'si-l2'); } h+=`<div class="si-r si-stpr">${x}</div>`; } /* r172 步進器（HIG：小整數用 −／數字／＋） */
       else if(f.t==='tiles'){ const cur=f.g(); h+=`<div class="si-tiles">${f.o.map(([v,t,sub,img],j)=>`<button type="button" data-tl="${i}:${j}"${cur===v?' class="on"':''}>${img?`<i class="tl-img">${img}</i>`:''}<b>${esc(t)}</b>${sub?`<u>${esc(sub)}</u>`:''}</button>`).join('')}</div>`; }
       else if(f.t==='btns') h+=`<div class="si-r si-btns">${f.b.map(([t,ic],j)=>`<button type="button" data-bi="${i}:${j}" title="${t}" aria-label="${t}">${ic?sfIcon(ic):t}</button>`).join('')}</div>`;
       else if(f.t==='camx'){ const c=f.c, K=`${f.si??S.sceneI}:${f.i}`, cw=c.W||S.scene.W, ch=c.H||S.scene.H, here=(f.si??S.sceneI)===S.sceneI; h+=`<div class="si-cx${here&&f.i===S.scene.camI?' on':''}"><div class="si-r si-shot"><input type="checkbox" data-i="${i}"${c.out!==false?' checked':''}><span>${esc(c.name)}<u>${cw}×${ch}</u></span><button type="button" data-cgo="${K}">切換</button></div>
@@ -6221,6 +6242,8 @@ function st3Inspector(valuesOnly){ let box=$('#st3insp'); const rp=document.quer
   box.querySelectorAll('[data-ck]').forEach(el=>{ el.onchange=()=>{ const c=camByKey(el.dataset.ck); c.scale=+el.value; const u=el.previousElementSibling.querySelector('u'); if(u) u.textContent=`-${c.scale}x.png`; saveSoon(); }; });
   box.querySelectorAll('[data-cex]').forEach(b=>b.onclick=()=>st3ExportCams(b.dataset.cex));
   box.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{ box._flat[+b.dataset.sg].s(b.dataset.v); });
+  box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const [i,d]=b.dataset.st.split(':').map(Number), f=box._flat[i], v=Math.max(f.min??0,(+f.g()||0)+d); f.s(v); const inp=box.querySelector(`[data-i="${i}"]`); if(inp) inp.value=v; });
+  box.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{ const DK=window.__siDisc||(window.__siDisc={}); DK[b.dataset.dk]=!DK[b.dataset.dk]; st3Inspector(); });
   box.querySelectorAll('[data-hm]').forEach(el=>{ try{ box._flat[+el.dataset.hm].mount(el); }catch(e){ globalThis.fpW&&fpW(e); } });
   box.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.tl.split(':').map(Number), f=box._flat[i]; f.s(f.o[j][0]); });
   box.querySelectorAll('[data-bi]').forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.bi.split(':').map(Number); box._flat[i].b[j][2](); });
@@ -6315,14 +6338,14 @@ function st3Frame(c,col){ const T=ST3.THREE, g=new T.Group(), b=new T.Box3().set
   g.geometry={dispose(){ g.children.forEach(h=>h.geometry.dispose()); }}; return g; }
 function st3HovHL(i){ const st=window.ST3; if(!st||!st.scene) return; if(st._hHL){ st._hHL.parent&&st._hHL.parent.remove(st._hHL); st._hHL.geometry.dispose(); st._hHL=null; } const c=i>=0&&st.cards&&st.cards[i];
   if(c){ const h=st3Frame(c,0x5aa9ff); st.scene.add(h); st._hHL=h; } ST3._sig=''; try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } } /* r176 格位圖 hover：3D 對應的卡片套藍框（選取是粉紅框） */
-/* 選某一款：3D 裡這款的每張卡套黃框（跟多選同一層，匯出、錄影時一併藏起來） */
-function st3DocHL(id){ const st=ST3; if(!st||!st.cards) return; ST3E.multi=[]; st3MultiHL(); st._dHL=true; st.cards.forEach(c=>{ const cid=(c.userData.slot&&c.userData.slot.doc)||S.docId; if(cid!==id) return; const h=st3Frame(c,0xffd60a); st.scene.add(h); st._mHL.push(h); }); ST3._sig=''; try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } }
+/* 選某一款：3D 裡這款的每張卡套選取色框（跟多選同一層，匯出、錄影時一併藏起來） */
+function st3DocHL(id){ const st=ST3; if(!st||!st.cards) return; ST3E.multi=[]; st3MultiHL(); st._dHL=true; st.cards.forEach(c=>{ const cid=(c.userData.slot&&c.userData.slot.doc)||S.docId; if(cid!==id) return; const h=st3Frame(c,0xff5511); st.scene.add(h); st._mHL.push(h); }); ST3._sig=''; try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } }
 function st3DocSel(id){ SOBJ_SEL='cards'; ST3E.docSel=id; try{ applySceneObj(); }catch(e){ globalThis.fpW&&fpW(e); } st3Select('doc'); renderOutliner(); }
 /* 選單張卡：鏡頭視角下沒有控制軸，也要看得出選了哪一張（黃框，匯出時隱藏） */
 function st3CardHL(){ const st=ST3; if(!st||!st.scene) return; if(st._cHL){ st._cHL.parent&&st._cHL.parent.remove(st._cHL); st._cHL.geometry.dispose(); st._mHL=(st._mHL||[]).filter(h=>h!==st._cHL); st._cHL=null; }
-  if(ST3E.sel!=='card'||(ST3E.multi||[]).length>1) return; const c=(st.cards||[])[ST3E.cardI]; if(!c) return; const h=st3Frame(c,0xffd60a); st.scene.add(h); st._cHL=h; (st._mHL=st._mHL||[]).push(h);
+  if(ST3E.sel!=='card'||(ST3E.multi||[]).length>1) return; const c=(st.cards||[])[ST3E.cardI]; if(!c) return; const h=st3Frame(c,0xff5511); st.scene.add(h); st._cHL=h; (st._mHL=st._mHL||[]).push(h);
   if(!st._cHLon){ st._cHLon=true; st.tc.addEventListener('objectChange',()=>{ if(ST3E.sel==='card') st3CardHL(); }); } }
-function st3MultiHL(){ const st=ST3, T=st.THREE; st3SnapGuide(null); (st._mHL||[]).forEach(h=>{ h.parent&&h.parent.remove(h); h.geometry.dispose(); }); st._mHL=[]; (ST3E.multi||[]).forEach(i=>{ const c=st.cards[i]; if(!c) return; const h=st3Frame(c,0xffd60a); st.scene.add(h); st._mHL.push(h); }); ST3._sig=''; try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } }
+function st3MultiHL(){ const st=ST3, T=st.THREE; st3SnapGuide(null); (st._mHL||[]).forEach(h=>{ h.parent&&h.parent.remove(h); h.geometry.dispose(); }); st._mHL=[]; (ST3E.multi||[]).forEach(i=>{ const c=st.cards[i]; if(!c) return; const h=st3Frame(c,0xff5511); st.scene.add(h); st._mHL.push(h); }); ST3._sig=''; try{ ST3_POKE(); }catch(e){ globalThis.fpW&&fpW(e); } }
 function st3Align(k){ const st=ST3, L=(ST3E.multi||[]).map(i=>st.cards[i]).filter(Boolean); if(L.length<2) return; const B=L.map(c=>st3CardBox(c)), ax=/[lcr]|dh/.test(k)&&k!=='m'?'x':'z';
   if(k==='dh'||k==='dv'){ const o=L.map((c,i)=>({c,b:B[i],m:(B[i].min[ax]+B[i].max[ax])/2})).sort((a,b)=>a.m-b.m), lo=o[0].b.min[ax], hi=o[o.length-1].b.max[ax], tot=o.reduce((s,x)=>s+x.b.max[ax]-x.b.min[ax],0), gap=(hi-lo-tot)/(o.length-1); let at=lo; o.forEach(x=>{ x.c.position[ax]+=at-x.b.min[ax]; at+=x.b.max[ax]-x.b.min[ax]+gap; }); }
   else { const mn=Math.min(...B.map(b=>b.min[ax])), mx=Math.max(...B.map(b=>b.max[ax])); L.forEach((c,i)=>{ const b=B[i]; c.position[ax]+= (k==='l'||k==='t')?mn-b.min[ax]:(k==='r'||k==='b')?mx-b.max[ax]:(mn+mx)/2-(b.min[ax]+b.max[ax])/2; }); }
@@ -7998,6 +8021,13 @@ function normLayout(C){ if(C&&C.layout==='brick'){ C.layout='grid'; C.gridOff=C.
 /* r167 每檔張數：每個檔案放幾張（0＝不用）、順序（輪流／成組／全隨機）；總數跟著張數時，鋪法的張數自動等於各檔張數相加 */
 function planN(d){ const C=S.scene; if(!d||d.backOf||d.use===false) return 0; const k=C.docN&&C.docN[d.id]; return k==null?1:Math.max(0,k|0); }
 function planSetN(d,k){ const C=S.scene; k=Math.max(0,Math.min(99,Math.round(+k||0))); C.docN=C.docN||{}; C.docN[d.id]=k; d.use=k>0; if(!(S.docs||[]).some(x=>planN(x)>0)){ C.docN[d.id]=1; d.use=true; } }
+/* r172 總張數改成 T：各款按原比例分配（最大餘數法）；原本有放的款至少留 1 張 */
+function planScaleTo(T){ planEnsure(); const D=planDocs(); T=Math.max(1,Math.min(99*Math.max(1,D.length),Math.round(+T||1))); const k=D.map(d=>planN(d)), S0=k.reduce((a,b)=>a+b,0);
+  if(!S0){ const a=planTheOne(); D.forEach(d=>planSetN(d,d===a?T:0)); return; }
+  const raw=k.map(x=>x*T/S0), out=raw.map(Math.floor); let rem=T-out.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-Math.floor(r),k[i],i]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]).forEach(([,,i])=>{ if(rem>0&&k[i]>0){ out[i]++; rem--; } });
+  const pos=k.map((x,i)=>x>0?i:-1).filter(i=>i>=0); if(T>=pos.length) pos.forEach(i=>{ if(!out[i]){ const j=out.indexOf(Math.max(...out)); out[j]--; out[i]=1; } });
+  D.forEach((d,i)=>planSetN(d,out[i])); }
 function planTotal(){ return Math.max(1,(S.docs||[]).reduce((a,d)=>a+planN(d),0)); }
 function planFitOn(){ const C=S.scene; return C.mix==='plan'&&C.planFit!==false; }
 function planFitCounts(C){ if(!planFitOn()) return; const T=planTotal();
@@ -8033,9 +8063,10 @@ function planStep(id,delta){ planEnsure(); const C=S.scene, D=planDocs(), d=D.fi
   else if(m==='multi'){ if(delta>0&&k>=1){ C.planMode='mix'; planSetN(d,k+1); } else planSetN(d,delta>0?1:0); }
   else planSetN(d,Math.max(0,k+delta));
   sceneChanged(true,true); setTimeout(()=>{ try{ renderOutliner(); st3Inspector(); }catch(e){ globalThis.fpW&&fpW(e); } },450); saveSoon(); }
-function planSetOrder(v){ planEnsure(); const C=S.scene; if(v==='custom'&&!C.slotOrder){ const sl=($('#table')&&$('#table')._slots)||[]; C.slotOrder=sl.map(x=>x.doc+(x.side==='back'?'|b':'')); } C.order=v; const e=$('#sOrder'); if(e) e.value=v; sceneChanged(true,true); setTimeout(()=>st3Inspector(),450); saveSoon(); }
+function planSetOrder(v){ planEnsure(); const C=S.scene, again=C.order===v; if(again&&v==='random') C.ordSeed=1+Math.floor(Math.random()*99991); /* 再按「隨機」＝重新隨機 */ if(again&&v==='custom') C.slotOrder=[]; /* 再按「自訂」＝重設成成組順序（防誤觸，要按第二次） */ if(v==='custom'&&!C.slotOrder){ const sl=($('#table')&&$('#table')._slots)||[]; C.slotOrder=sl.map(x=>x.doc+(x.side==='back'?'|b':'')); } C.order=v; const e=$('#sOrder'); if(e) e.value=v; sceneChanged(true,true); setTimeout(()=>st3Inspector(),450); saveSoon(); }
 /* 格位圖：點一格選取、再點另一格互換；從空白（未選的格）拖出方框多選；拖已選的格到別處＝整塊移過去；拖欄頭／列頭＝整欄／整列移位（同 Excel） */
 const SMAP={sel:new Set()};
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!SMAP.sel.size||!document.querySelector('#st3insp .smap')) return; const ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; SMAP.sel=new Set(); try{ ST3E.multi=[]; st3MultiHL(); }catch(x){ globalThis.fpW&&fpW(x); } document.querySelectorAll('#st3insp .sm-cell.on').forEach(c=>c.classList.remove('on')); }); /* r172 Esc 取消格位圖選取（焦點不在格位圖上也可以） */
 function smapKeys(){ const sl=($('#table')&&$('#table')._slots)||[]; return sl.map(x=>x.doc+(x.side==='back'?'|b':'')); }
 function smapCommit(keys){ planEnsure(); const C=S.scene; C.slotOrder=keys; C.order='custom'; const e=$('#sOrder'); if(e) e.value='custom'; sceneChanged(true,true); setTimeout(()=>st3Inspector(),450); saveSoon(); }
 /* r177 格位圖縮圖：用攝影棚已算好的卡面（紙色＋圖案＋箔色），每款一張快取；還沒算好就先用舊的簡圖 */
@@ -8049,7 +8080,7 @@ function smapMount(el){ const st=window.ST3, sl=($('#table')&&$('#table')._slots
   const at=(r,c)=>grid?sl.findIndex(x=>x.row===r&&x.col===c):(r*Cn+c<n?r*Cn+c:-1), rc=i=>grid?[sl[i].row,sl[i].col]:[Math.floor(i/Cn),i%Cn];
   const D=Object.fromEntries((S.docs||[]).map(d=>[d.id,d])), A=i=>String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');
   let h=`<div class="smap${grid?'':' strip'}${grid&&S.scene.fillDir==='col'?' sm-colfill':''}" style="--sc:${Cn}">`; if(grid){ h+='<i class="sm-c"></i>'; for(let c=0;c<Cn;c++) h+=`<b class="sm-h" data-col="${c}">${A(c)}</b>`; }
-  for(let r=0;r<R;r++){ if(grid) h+=`<b class="sm-h" data-row="${r}">${r+1}</b>`; for(let c=0;c<Cn;c++){ const i=at(r,c); if(i<0){ h+='<i class="sm-x"></i>'; continue; } const d=D[sl[i].doc]; h+=`<span class="sm-cell${SMAP.sel.has(i)?' on':''}${sl[i].side==='back'?' bk':''}" data-ci="${i}" title="${esc((d&&d.name)||'')}" style="background-image:${d?docThumb(d):'none'}"><em>${i+1}</em></span>`; } }
+  for(let r=0;r<R;r++){ if(grid) h+=`<b class="sm-h" data-row="${r}">${r+1}</b>`; for(let c=0;c<Cn;c++){ const i=at(r,c); if(i<0){ if(grid) h+='<i class="sm-x"></i>'; continue; } /* 路徑／隨機的條狀圖：最後一列不畫假空格 */ const d=D[sl[i].doc]; h+=`<span class="sm-cell${SMAP.sel.has(i)?' on':''}${sl[i].side==='back'?' bk':''}" data-ci="${i}" title="${esc((d&&d.name)||'')}" style="background-image:${d?docThumb(d):'none'}"><em>${i+1}</em><s class="sm-ck"></s></span>`; } }
   h+='</div>'; const path=!grid&&['cascade','fan','toss'].includes(S.scene.layout); if(path&&n>1){ const up=S.scene.stackOrder!=='down', gnd=ST3P.pose!=='float'&&ST3P.pose!=='stand'; h+=`<div class="sm-ends"><span>起點${gnd?(up?'・最下':'・最上'):''}</span><span>終點${gnd?(up?'・最上':'・最下'):''}</span></div>`; } /* 路徑擺法：第一張在起點、最後一張在終點；放在地上時順便標出哪張在最上 */
   el.innerHTML=h; const box=el.firstChild; box.querySelectorAll('.sm-cell').forEach(x=>{ x.style.backgroundImage=''; smapThumb(x,sl[+x.dataset.ci].doc); });
   const hl=()=>{ box.querySelectorAll('.sm-cell').forEach(x=>x.classList.toggle('on',SMAP.sel.has(+x.dataset.ci))); try{ ST3E.multi=[...SMAP.sel]; st3MultiHL(); }catch(e){} };
@@ -8059,15 +8090,17 @@ function smapMount(el){ const st=window.ST3, sl=($('#table')&&$('#table')._slots
   /* r177 格位圖操作：按住拖一格（或已選的多格）＝插入到放開的位置，其他格依序讓位（藍線標出插入點）；點一下＝選取（3D 黃框）；Shift＋點＝加選；Shift＋拖＝框選；選取後 ←→（格狀再加 ↑↓）一次挪一格 */
   const moveTo=(sel,ins)=>{ const keys=smapKeys(), mv=[...sel].sort((a,b)=>a-b); if(!mv.length) return; ins=Math.max(0,Math.min(n0,ins)); if(ins>=mv[0]&&ins<=mv[mv.length-1]+1&&mv.length===mv[mv.length-1]-mv[0]+1) return; const mk=mv.map(i=>keys[i]), rest=keys.filter((_,i)=>!sel.has(i)), pos=mv.length?keys.slice(0,ins).filter((_,q)=>!sel.has(q)).length:ins; rest.splice(pos,0,...mk); SMAP.sel=new Set(mk.map((_,k)=>pos+k)); smapCommit(rest); };
   const clrIns=()=>box.querySelectorAll('.ins-a,.ins-b,.drg').forEach(x=>x.classList.remove('ins-a','ins-b','drg'));
-  box.tabIndex=0; box.onkeydown=e=>{ if(!SMAP.sel.size) return; const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:grid?-(colFill?1:Cn):-1,ArrowDown:grid?(colFill?1:Cn):1}[e.key]; if(!d) return; e.preventDefault(); const mv=[...SMAP.sel].sort((a,b)=>a-b); moveTo(SMAP.sel,d>0?mv[mv.length-1]+d+1:mv[0]+d); };
+  box.tabIndex=0; box.onkeydown=e=>{ if(!SMAP.sel.size) return; if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); SMAP.sel=new Set(); hl(); return; } /* Esc 取消選取 */ const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:grid?-(colFill?1:Cn):-1,ArrowDown:grid?(colFill?1:Cn):1}[e.key]; if(!d) return; e.preventDefault(); const mv=[...SMAP.sel].sort((a,b)=>a-b); moveTo(SMAP.sel,d>0?mv[mv.length-1]+d+1:mv[0]+d); };
   box.querySelectorAll('.sm-cell').forEach(cel=>{ cel.onpointerenter=()=>{ if(!box.classList.contains('mv')) st3HovHL(+cel.dataset.ci); };
     cel.onpointerdown=e=>{ e.preventDefault(); box.focus({preventScroll:true}); const i0=+cel.dataset.ci, x0=e.clientX, y0=e.clientY, box0=e.shiftKey; let drag=false, ins=-1, last=i0; const [r0,c0]=rc(i0);
       const mvSet=()=>SMAP.sel.has(i0)?new Set(SMAP.sel):new Set([i0]); cel.setPointerCapture(e.pointerId);
       cel.onpointermove=m=>{ if(!drag&&Math.hypot(m.clientX-x0,m.clientY-y0)<5) return; const t=cellAt(m);
         if(box0){ drag=true; if(!t) return; const j=+t.dataset.ci; last=j; const [r1,c1]=rc(j); SMAP.sel=new Set(); for(let r=Math.min(r0,r1);r<=Math.max(r0,r1);r++) for(let c=Math.min(c0,c1);c<=Math.max(c0,c1);c++){ const k=at(r,c); if(k>=0) SMAP.sel.add(k); } hl(); return; } /* Shift＋拖＝框選 */
-        if(!drag){ drag=true; box.classList.add('mv'); mvSet().forEach(i=>box.querySelector(`.sm-cell[data-ci="${i}"]`)?.classList.add('drg')); }
+        if(!drag){ drag=true; box.classList.add('mv'); const ms=mvSet(); ms.forEach(i=>box.querySelector(`.sm-cell[data-ci="${i}"]`)?.classList.add('drg')); /* HIG 拖曳回饋：卡片浮起跟著指標，原位變虛線空格 */
+          const lf=document.createElement('div'); lf.className='sm-lift'; const r0=cel.getBoundingClientRect(); lf.style.width=r0.width+'px'; lf.style.height=r0.height+'px'; lf.style.backgroundImage=getComputedStyle(cel).backgroundImage; if(ms.size>1) lf.innerHTML=`<b>${ms.size}</b>`; document.body.appendChild(lf); box._lift=lf; }
+        if(box._lift){ box._lift.style.left=m.clientX+'px'; box._lift.style.top=m.clientY+'px'; }
         box.querySelectorAll('.ins-a,.ins-b').forEach(x=>x.classList.remove('ins-a','ins-b')); if(!t){ ins=-1; return; } const j=+t.dataset.ci, r=t.getBoundingClientRect(), after=colFill?m.clientY>r.top+r.height/2:m.clientX>r.left+r.width/2; ins=j+(after?1:0); t.classList.add(after?'ins-b':'ins-a'); st3HovHL(j); };
-      cel.onpointerup=()=>{ cel.onpointermove=cel.onpointerup=null; box.classList.remove('mv'); st3HovHL(-1); const set=mvSet(); clrIns();
+      cel.onpointerup=()=>{ cel.onpointermove=cel.onpointerup=null; box.classList.remove('mv'); if(box._lift){ box._lift.remove(); box._lift=null; } st3HovHL(-1); const set=mvSet(); clrIns();
         if(box0){ if(!drag){ SMAP.sel.has(i0)?SMAP.sel.delete(i0):SMAP.sel.add(i0); } hl(); return; }
         if(drag){ if(ins>=0) moveTo(set,ins); return; }
         SMAP.sel=SMAP.sel.has(i0)&&SMAP.sel.size===1?new Set():new Set([i0]); hl(); }; }; });
@@ -8091,12 +8124,8 @@ function st3DocCounts(el){ el.className='si-html si-dc'; const D=planDocs(); let
     const inp=r.querySelector('input'); inp.onchange=()=>{ planEnsure(); const C2=S.scene, k=Math.max(0,Math.min(99,Math.round(+inp.value||0))); if(C2.planMode==='one') planSetN(d,Math.max(1,k)); else { if(k>1) C2.planMode='mix'; planSetN(d,k); } sceneChanged(true,true); saveSoon(); setTimeout(()=>{ try{ renderOutliner(); st3Inspector(); }catch(e){ globalThis.fpW&&fpW(e); } },450); };
     r.querySelector('span').onclick=()=>{ try{ st3DocSel(id); }catch(e){ globalThis.fpW&&fpW(e); } }; }); }
 function st3PlanGroups(part){ const C=S.scene, D=planDocs(); if(!D.length) return [];
-  const ordG=[{l:'排列',t:'seg',o:PLAN_ORD,g:()=>C.mix==='plan'?(C.order||'cycle'):'',s:v=>planSetOrder(v)},
-    {l:'格數',t:'sel',o:[['fit','跟著張數'],['layout','跟著鋪法']],g:()=>C.mix==='plan'&&C.planFit===false?'layout':'fit',s:v=>{ planEnsure(); C.planFit=v==='fit'; C.gridFixed=false; sceneChanged(true,true); setTimeout(()=>st3Inspector(),450); saveSoon(); }},
-    {t:'html',mount:smapMount}];
-  const gridK=C.layout==='grid'&&!C.gridFill; if(gridK) ordG.splice(1,1); /* 格狀的格數放在欄列旁邊（planGridSel） */
-  const one=D.filter(d=>planCount(d)>0).length<2; /* 只放一款：排列、格位圖用不到，只留格數 */
-  if(part==='order'&&one&&gridK) return [];
+  const ordG=[{t:'seg',o:PLAN_ORD,g:()=>C.mix==='plan'?(C.order||'cycle'):'',s:v=>planSetOrder(v)},{t:'html',mount:smapMount}]; /* r172 張數＝欄×列（或照總張數），不再另選「格數」 */
+  const one=D.filter(d=>planCount(d)>0).length<2; /* 只放一款：排列用不到，只留格位圖 */
   const mode=D.length>1?[{h:'',f:[{t:'seg',o:[['one','一款'],['multi','多款'],['mix','混合']],g:planModeOf,s:planSetMode}]}]:[];
   if(part==='mode') return mode; if(part==='order') return [{h:'',f:one?[ordG[1]]:ordG}]; return [...mode,{h:'',f:one?[ordG[1]]:ordG}]; }
 /* 尺寸、紙厚：每款各自（3D 卡片照實際尺寸、照紙厚擠出） */
@@ -8109,7 +8138,7 @@ function st3SizeGroups(ids){ const D=(ids||[]).map(id=>(S.docs||[]).find(d=>d.id
   if(D.length===1){ const d=D[0]; return [{h:'尺寸',f:[{l:'寬',u:'mm',g:()=>f1(mm(d)),s:v=>docSetMM(d,v)},{l:'高',u:'mm',g:()=>f1(hh(d)),s:v=>{ const r=mm(d)/hh(d); docSetMM(d,(+v||0)*r); }},{l:'紙厚',u:'mm',g:()=>th(d),s:v=>docSetThick(d,v)}]}]; }
   return [{h:'寬',f:D.map(d=>({l:nm(d),u:'mm',g:()=>f1(mm(d)),s:v=>docSetMM(d,v)}))},{h:'紙厚',f:D.map(d=>({l:nm(d),u:'mm',g:()=>th(d),s:v=>docSetThick(d,v)}))}]; }
 function planSeq(pool,n){ const C=S.scene, by=new Map(); pool.forEach((pe,pi)=>{ if(!by.has(pe.doc)) by.set(pe.doc,[]); const u=by.get(pe.doc); u.push({pi,side:'front'}); if(pe.back) u.push({pi,side:'back'}); });
-  const rnd=mulberry(C.seed*389+3), ord0=C.order||'cycle', ord=(ord0==='custom'||ord0==='cols')?'group':ord0, flip=(C.flipRatio??50)/100, out=[];
+  const rnd=mulberry((C.ordSeed??C.seed)*389+3), ord0=C.order||'cycle', ord=(ord0==='custom'||ord0==='cols')?'group':ord0, flip=(C.flipRatio??50)/100, out=[];
   const docs=(S.docs||[]).filter(d=>by.has(d.id)).map(d=>({u:by.get(d.id),k:planN(d)})).filter(x=>x.k>0);
   if(!docs.length) return pool.map((pe,pi)=>({pi,side:'front'}));
   if(ord==='group') docs.forEach(x=>{ for(let j=0;j<x.k;j++) out.push(x.u[j%x.u.length]); });
