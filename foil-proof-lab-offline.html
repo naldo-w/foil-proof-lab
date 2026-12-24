@@ -1956,7 +1956,7 @@ body.scene-ui .app.split aside.panel:not(.lpanel)::after{content:none!important;
 #sceneOutline details.so-dg .so-card{padding-left:56px!important}
 #st3insp .si-seg .si-segs{display:flex;flex-wrap:wrap;gap:2px;flex:1;background:var(--track,rgba(127,127,127,.12));border-radius:7px;padding:2px}
 #st3insp .si-seg .si-segs button{all:unset;flex:1;text-align:center;padding:4px 6px;border-radius:5px;font-size:12px;color:var(--fg2);cursor:pointer;white-space:nowrap}
-#st3insp .si-seg .si-segs button.si-ic{display:flex;align-items:center;justify-content:center;min-height:22px;padding:3px 6px}@media (pointer:coarse){#st3insp .si-seg .si-segs button.si-ic{min-height:40px}}#st3insp .si-html .pdb{margin:2px 0 6px}
+#st3insp .si-seg .si-segs button.si-ic{display:flex;align-items:center;justify-content:center;min-height:22px;padding:3px 6px}@media (pointer:coarse){#st3insp .si-seg .si-segs button.si-ic{min-height:40px}}#st3insp .si-html .pdb{margin:2px 0 6px}#st3insp .pdb button i{box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 35%,transparent)}#st3insp .pdb button.on i{box-shadow:0 0 0 2px var(--panel,#fff),0 0 0 3.5px #0d99ff}
 #st3insp .si-seg .si-segs button.on{background:var(--panel2,rgba(255,255,255,.16));color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.25)}
 #st3insp .si-stpr label.si-l2{width:auto;flex:none;margin-left:12px}
 #st3insp .si-st{display:inline-flex;align-items:center;flex:none;height:28px;border-radius:8px;background:var(--track,rgba(127,127,127,.14))}
@@ -7618,7 +7618,7 @@ window.foilProof = { get state(){ return S; }, parseLayerName, addDoc, switchDoc
 $('#modalClose').addEventListener('click', ()=>$('#modal').classList.remove('on'));
 $('#btnAbout').addEventListener('click', ()=>{ $('#about').classList.add('on'); fpVerCheck(); });
 /* 版本：建置時（tools/build.py）自動寫入版本號、更新時間（+08:00）與 commit；打開「關於」時比對網站上的 version.json，看這頁是不是最新版 */
-const FP_BUILD={"ver": "r57", "time": "2026-12-24T15:06:39+08:00", "base": "ef21670"};
+const FP_BUILD={"ver": "r58", "time": "2026-12-24T15:14:00+08:00", "base": "dbc8950"};
 function fpVerText(c){ const t=String(FP_BUILD.time||'').replace('T',' ').slice(0,16); return `${FP_BUILD.ver||''} · ${t}（+08:00）`+(c?` · commit ${c}`:(FP_BUILD.base?` · 基於 ${FP_BUILD.base}`:'')); } /* 查不到這次提交的 commit（離線、GitHub 連不上）就寫建置時的基準 */
 function fpVerShow(c,note){ const a=$('#fpVer'), b=$('#fpVerNote'), m=$('#fpVerMini'); if(a) a.textContent=fpVerText(c); if(b) b.textContent=note||''; if(m) m.textContent=fpVerText(c); }
 fpVerShow('');
