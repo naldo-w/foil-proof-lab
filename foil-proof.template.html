@@ -2487,7 +2487,7 @@ const SHAPES = 'path,rect,circle,ellipse,line,polyline,polygon,text,image,use';
 const NONRENDER = 'defs,clipPath,mask,pattern,symbol,marker,linearGradient,radialGradient,filter';
 const LS_KEY = 'foil-proof-v1';
 
-const F = (label,tint,o={}) => Object.assign({label,group:'燙箔 · 金屬',type:'foil',tint,matte:false,bright:.5,contrast:.5,sat:1.15,holo:.06,brush:.22,gloss:.75,depth:.2},o);
+const F = (label,tint,o={}) => Object.assign({label,group:'燙箔 · 金屬',type:'foil',tint,matte:false,bright:.5,contrast:.78,sat:1.15,holo:.06,brush:.22,gloss:.85,depth:.2},o); /* 亮箔：鏡面明暗反差加強（.5→.78、光澤 .75→.85），和霧箔（.1）拉開差別 */
 const FM = (label,tint,o={}) => F(label,tint,Object.assign({matte:true,contrast:.1,holo:.02,brush:.6,gloss:.15,bright:.5},o));                      // 霧面金屬箔
 const FP = (label,tint,o={}) => F(label,tint,Object.assign({group:'燙箔 · 純色',sat:1.2,holo:.04,gloss:.8},o));                       // 亮面純色箔（顏料箔）
 const FPM= (label,tint,o={}) => F(label,tint,Object.assign({group:'燙箔 · 純色',matte:true,sat:1.1,contrast:.08,holo:.01,brush:.5,gloss:.12,bright:.5},o)); // 霧面純色箔
@@ -2622,8 +2622,8 @@ const PRESETS = {
   'uv-frost':  {label:'磨砂 UV',group:'表面處理',type:'uv',sub:'frost',gloss:.35},
   'uv-raised': {label:'立體 UV（厚版／水晶膠）',group:'表面處理',type:'uv',sub:'raised',gloss:.95,depth:.3},
   'uv-glitter':{label:'亮粉 UV',group:'表面處理',type:'uv',sub:'glitter',gloss:.6},
-  'deboss':{label:'打凹',group:'表面處理',type:'relief',depth:.5,dir:-1},
-  'emboss':{label:'打凸',group:'表面處理',type:'relief',depth:.5,dir:1},
+  'deboss':{label:'打凹',group:'表面處理',type:'relief',depth:1.4,dir:-1},
+  'emboss':{label:'打凸',group:'表面處理',type:'relief',depth:1.4,dir:1},
   'hide':  {label:'不印',group:'其他',type:'hide'},
 };
 const PAPER_SWATCHES = [['#121214','黑卡'],['#1c2230','深藍'],['#1e2b24','墨綠'],['#5b1f1f','酒紅'],['#c9a26b','牛皮'],['#d8cdb4','啤酒紙色'],['#9a9a96','荷蘭板灰'],['#eee6d3','米白'],['#f4f3ef','象牙白'],['#fbfbfb','白卡']];
@@ -3500,7 +3500,7 @@ const PROCS = {
 const HOLO_SUBS={xiaoyu:'小玉雷射',glitterstar:'閃星雷射',fireworks:'花火雷射',lattice:'菱形雷射',flashsilver:'閃銀雷射',plain:'彩虹雷射',pinwheel:'風車雷射',rockfacet:'碎石雷射',dots:'圓點雷射',glass:'碎玻璃雷射',sand:'沙點雷射',ringdots:'圓圈圈雷射',shards:'碎鑽雷射',pearl:'珍珠雷射',hbar:'橫光柱雷射',mirrorh:'鏡面橫光柱雷射',mirrorv:'鏡面直光柱雷射',brushslant:'拉絲斜光柱雷射',heart:'愛心雷射',star:'星形雷射',mosaic:'馬賽克雷射',hairline:'髮絲紋雷射',brushed:'拉絲銀',techno:'電音雷射',feather:'羽絲紋雷射',flame:'火焰紋雷射',oil:'浮油雷射',shell:'貝殼光澤',knead:'手揉圖紋',clear:'透明',pillar:'光柱雷射',slant:'斜光柱雷射',rainbow5:'五彩雷射',pyramid:'金字塔雷射',squares:'方格雷射',rings:'圓圈雷射',sequin:'亮片雷射',diamond:'鑽石雷射',rock:'岩石雷射',lines:'線條雷射',reverse:'直條反轉',radiant:'放射交叉',rainbow:'彩虹雷射',amazing:'幻彩流動',glitter:'碎片亮粉',secret:'金蔥亮粉',cosmos:'星空宇宙',trainer:'星塵線條',shiny:'閃鑽 V',cracked:'碎冰',crumple:'皺紋',starburst:'星芒'};
 const UV_SUBS={none:'無',gloss:'亮面 UV',matte:'霧面 UV',frost:'磨砂 UV',raised:'立體 UV／水晶膠',glitter:'亮粉 UV'};
 const RELIEFS={none:'無',emboss:'打凸',deboss:'打凹'};
-const FIN_DEFAULTS={relief:'none',reliefDepth:.5,uv:'none',uvGloss:.8,uvDepth:.3,uvOpacity:.15,uvGrain:.7,uvGrainSize:1.3,uvBlur:1,glitColor:'gold',glitHex:'#e9c25a',glitSize:1,glitDens:.5,puff:false,puffDepth:2,flock:false,press:.6,thick:.6,spread:0,mottle:.25,mesh:200,grad:'none'};
+const FIN_DEFAULTS={relief:'none',reliefDepth:1.4,uv:'none',uvGloss:.8,uvDepth:.3,uvOpacity:.15,uvGrain:.7,uvGrainSize:1.3,uvBlur:1,glitColor:'gold',glitHex:'#e9c25a',glitSize:1,glitDens:.5,puff:false,puffDepth:2,flock:false,press:.6,thick:.6,spread:0,mottle:.25,mesh:200,grad:'none'};
 /* 依 type 反推 proc（舊資料相容），並補齊欄位 */
 function normalizeLayer(L){
   if(L.proc==='foil' || L.type==='foil'){ if(L.texK==null) L.texK=1; if(L.wave==null) L.wave=0; }
@@ -3511,7 +3511,7 @@ function normalizeLayer(L){
     if(t==='foil') L.proc='foil'; else if(t==='holo') L.proc='holo';
     else if(t==='ink'){ L.proc=(L.puff||L.flock)?'screen':'ink'; if(L.puff) L.puffDepth=L.depth??2; }
     else if(t==='uv'){ L.proc='none'; L.uv=L.sub||'gloss'; L.uvGloss=L.gloss??.8; L.uvDepth=L.depth??.3; }
-    else if(t==='relief'){ L.proc='none'; L.relief=L.dir<0?'deboss':'emboss'; L.reliefDepth=L.depth??.5; }
+    else if(t==='relief'){ L.proc='none'; L.relief=L.dir<0?'deboss':'emboss'; L.reliefDepth=L.depth??1.4; } /* 打凸／打凹預設 0.5→1.4px：看得出圓弧明暗，又不會破邊 */
     else L.proc='hide';
   }
   for(const [k,v] of Object.entries(FIN_DEFAULTS)) if(L[k]===undefined) L[k]=v;
@@ -7310,7 +7310,7 @@ const HELP = {
   scrLpi:'線數（LPI）：每英吋的網點行數。目數建議是線數的 3.5–4.5 倍，例如 65 lpi 配 250–300 目。',
   inkTr:'墨透明度：孔版墨不完全透明。數值越低越遮蓋下層（黑墨、金墨），越高越像彩色玻璃紙（螢光、黃）。',
   thick:'網版墨層厚度：墨堆得越厚，邊緣越容易外擴；只影響溢出提醒，不會讓圖案凸起。',
-  reliefDepth:'打凸／打凹深度：紙張被模具壓出的高度，預設 0.5px；做大面積可拉到 2–3px。',
+  reliefDepth:'打凸／打凹深度：紙張被模具壓出的高度，預設 1.4px；做大面積可拉到 2–3px。',
   uvGloss:'上光層本身是透明的：光澤決定無色高光帶與光點有多強（亮面像鏡面；霧面幾乎沒有高光，只剩很淡的方向性明暗）。',
   uvOpacity:'磨砂 UV 的覆蓋率：半透明白的濃度（預設 15%），0 = 全透明。霧面 UV 是消光塗層：沒有鏡面高光、表面被填平、略微壓暗。',
   uvGrain:'磨砂：砂粒的明顯程度；霧面：消光微粒（很細）。',
