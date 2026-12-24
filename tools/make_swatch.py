@@ -171,7 +171,7 @@ def make_process(fname='swatch-process.svg'):
          f'    <rect x="{PAD+320}" y="{sy+8}" width="48" height="48" rx="4"/>']
     out.append(f'  <g id="軋形" fill="none" stroke="{knife}" stroke-width="{PT}">'); out+=cut; out.append('  </g>')
     T(PAD,sy+64+24,'1pt 封閉路徑，圖層命名「軋形」＝挖空成孔。',10,mute)
-    T(PAD,sy+64+40,'線條本身不印，只在 3D 卡片上切開。',10,mute)
+    T(PAD,sy+64+40,'線條本身不印，打樣和 3D 卡片都會切開。',10,mute)
     # 3 騎縫線
     T(PAD,py-14,'騎縫線',12,ink,w=600)
     out.append(f'  <g id="騎縫線_3-1"><line x1="0" y1="{py}" x2="{W}" y2="{py}" stroke="{knife}" stroke-width="{PT}"/></g>')

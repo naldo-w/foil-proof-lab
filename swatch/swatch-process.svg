@@ -26,7 +26,7 @@
     <text x="40.0" y="254.0" text-anchor="start" font-family="'IBM Plex Sans TC', 'IBM Plex Sans', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6d6a64">攝影棚雙擊卡片 → 試刮；每張卡的刮痕分開記錄。</text>
     <text x="40.0" y="306.0" text-anchor="start" font-family="'IBM Plex Sans TC', 'IBM Plex Sans', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1c1c1c">軋形</text>
     <text x="40.0" y="416.0" text-anchor="start" font-family="'IBM Plex Sans TC', 'IBM Plex Sans', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6d6a64">1pt 封閉路徑，圖層命名「軋形」＝挖空成孔。</text>
-    <text x="40.0" y="432.0" text-anchor="start" font-family="'IBM Plex Sans TC', 'IBM Plex Sans', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6d6a64">線條本身不印，只在 3D 卡片上切開。</text>
+    <text x="40.0" y="432.0" text-anchor="start" font-family="'IBM Plex Sans TC', 'IBM Plex Sans', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6d6a64">線條本身不印，打樣和 3D 卡片都會切開。</text>
     <text x="40.0" y="494.0" text-anchor="start" font-family="'IBM Plex Sans TC', 'IBM Plex Sans', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1c1c1c">騎縫線</text>
     <text x="40.0" y="530.0" text-anchor="start" font-family="'IBM Plex Sans TC', 'IBM Plex Sans', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6d6a64">1pt 線條，命名「騎縫線_切-留」（mm）：3-1＝切 3 留 1。</text>
     <text x="40.0" y="558.0" text-anchor="start" font-family="'IBM Plex Sans TC', 'IBM Plex Sans', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1c1c1c">存根 No.0001</text>

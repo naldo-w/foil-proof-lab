@@ -7755,7 +7755,7 @@ window.foilProof = { get state(){ return S; }, parseLayerName, addDoc, switchDoc
 $('#modalClose').addEventListener('click', ()=>$('#modal').classList.remove('on'));
 $('#btnAbout').addEventListener('click', ()=>{ $('#about').classList.add('on'); fpVerCheck(); });
 /* 版本：建置時（tools/build.py）自動寫入版本號、更新時間（+08:00）與 commit；打開「關於」時比對網站上的 version.json，看這頁是不是最新版 */
-const FP_BUILD={"ver": "r6", "time": "2026-12-25T04:15:02+08:00", "base": "61cb3c6"};
+const FP_BUILD={"ver": "r7", "time": "2026-12-25T04:26:46+08:00", "base": "91782eb"};
 function fpVerText(c){ const t=String(FP_BUILD.time||'').replace('T',' ').slice(0,16); return `${FP_BUILD.ver||''} · ${t}（+08:00）`+(c?` · commit ${c}`:(FP_BUILD.base?` · 基於 ${FP_BUILD.base}`:'')); } /* 查不到這次提交的 commit（離線、GitHub 連不上）就寫建置時的基準 */
 function fpVerShow(c,note){ const a=$('#fpVer'), b=$('#fpVerNote'), m=$('#fpVerMini'); if(a) a.textContent=fpVerText(c); if(b) b.textContent=note||''; if(m) m.textContent=fpVerText(c); }
 fpVerShow('');
@@ -7824,7 +7824,7 @@ function applyState(o){
     Object.keys(docStore).forEach(id=>{ if(!S.docs.find(d=>d.id===id)){ docStore[id].root.remove(); delete docStore[id]; } });
     const d=S.docs.find(x=>x.id===o.docId)||S.docs[0];
     if(docChanged || !d){ S.docId=null; switchDoc(d.id,false); }
-    else { S.paper=Object.assign(defaultPaper(),d.paper||{}); S.layers=d.layers||[]; S.assign=d.assign||{}; S.koGap=d.koGap??2; S.variants=d.variants||[]; S.layers.forEach(normalizeLayer); S.active=S.layers.find(l=>l.type!=='hide')?.id||S.layers[0]?.id; setRange('#koGap',S.koGap,v=>(+v).toFixed(2)); koNote(); applyPaper(); clearMasks(); renderFx(); }
+    else { const prevIds=new Set((S.layers||[]).map(l=>l.id)), prevAct=S.active; S.paper=Object.assign(defaultPaper(),d.paper||{}); S.layers=d.layers||[]; S.assign=d.assign||{}; S.koGap=d.koGap??2; S.variants=d.variants||[]; S.layers.forEach(normalizeLayer); S.active=(S.layers.find(l=>!prevIds.has(l.id))||S.layers.find(l=>l.id===prevAct)||S.layers.find(l=>l.type!=='hide')||S.layers[0])?.id; /* 復原刪除時選回被救回來的那一層，否則留在原本選的那一層 */ setRange('#koGap',S.koGap,v=>(+v).toFixed(2)); koNote(); applyPaper(); clearMasks(); renderFx(); }
     sceneChanged(true,true); if(scnMoved){ try{ scnApply(); }catch(e){ console.warn('[foil-proof] 復原場景',e); } } save();
   } finally { hist.busy=false; hist.quiet=performance.now()+900; updateHistButtons(); }
 }
@@ -8754,6 +8754,8 @@ window.fpHig={ get S(){ return S; }, get PICK(){ return PICK; }, popMenu:(...a)=
   renderFilesPage:()=>renderFilesPage(), navTo:v=>navTo(v),
   wrapFiles(before,after){ const f=renderFilesPage; renderFilesPage=function(){ try{ before&&before(); }catch(e){ globalThis.fpW&&fpW(e); } const r=f.apply(this,arguments); try{ after&&after(); }catch(e){ globalThis.fpW&&fpW(e); } return r; }; },
   setZoom:z=>setZoom(z), get zoom(){ return view.zoom; },
+  cuts:()=>{ try{ return cutsGeom(); }catch(e){ return null; } },
+  wrapRender(after){ const f=renderFx; renderFx=function(){ const r=f.apply(this,arguments); try{ after(); }catch(e){ globalThis.fpW&&fpW(e); } return r; }; },
   paperSelect:(on,q)=>paperSelect(on,q), get PAPER_SEL(){ return PAPER_SEL; }, switchDoc:id=>switchDoc(id), delActiveLayer:()=>delActiveLayer(),
   wrapSel(after){ const a=setActive; setActive=function(){ const r=a.apply(this,arguments); try{ after('layer',arguments); }catch(e){ globalThis.fpW&&fpW(e); } return r; }; const b=paperSelect; paperSelect=function(on){ const r=b.apply(this,arguments); try{ after(on?'paper':'nopaper'); }catch(e){ globalThis.fpW&&fpW(e); } return r; }; },
   wrapNav(after){ const f=navTo; navTo=function(v){ const r=f.apply(this,arguments); try{ after&&after(v); }catch(e){ globalThis.fpW&&fpW(e); } return r; }; window.navTo=navTo; } };
@@ -9191,7 +9193,7 @@ html[data-ui="dark"]{--hig-hover:rgba(255,255,255,.06);--hig-cur:rgba(255,255,25
   /* 圖層名稱去掉工法前綴（燙箔_、印刷_…），工法改成右邊的灰字；改名時照舊顯示完整名稱 */
   function shorten(){
     document.querySelectorAll('#layerList>.layer:not(.paper-layer)>.layer-h').forEach(h=>{
-      const nm=h.querySelector('input.name'); if(!nm) return; const m=/^([\u4e00-\u9fffA-Za-z]{1,4})_(.+)$/.exec(nm.value||'');
+      const nm=h.querySelector('input.name'); if(!nm) return; const m=/^([^_\d]{1,14})_(.+)$/.exec(nm.value||''); /* 「燙箔_…」「Hot Foil_…」「箔押し_…」都拆成名稱＋工法 */
       let s=h.querySelector('.lshort'), t=h.querySelector('.lmeth');
       if(!m){ h.classList.remove('has-short'); s&&s.remove(); t&&t.remove(); return; }
       if(!s){ s=document.createElement('span'); s.className='lshort'; nm.after(s); t=document.createElement('em'); t.className='lmeth'; s.after(t); }
@@ -9529,5 +9531,32 @@ html.hig-ph #layerList .layer-h .lmeth{font-size:13px!important}
   const mo=new MutationObserver(()=>{ if(mq.matches){ mo.disconnect(); try{ ensureGrab(); ensureRow(); backBtn(); }catch(e){ globalThis.fpW&&fpW(e); } obs(); } });
   const obs=()=>{ const rp=RP(); if(rp) mo.observe(rp,{childList:true,subtree:true}); };
   sync(); obs(); setInterval(sync,1200);
+})();
+</script>
+
+<style id="higCuts">
+/* 打樣也看得到軋形（挖空）與騎縫線（一段段切口）——之前只有攝影棚的 3D 卡片才切開 */
+.hig-perf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;overflow:visible}
+</style>
+<script>
+(function(){
+  const H=window.fpHig; if(!H||!H.wrapRender) return;
+  let sig='';
+  function apply(){ const g=H.cuts(); const faces=[[document.getElementById('card'),false],[document.getElementById('cardBack'),true]];
+    const s2=g?JSON.stringify([g.holes.length,g.perfs.length,g.vx,g.vy,g.vw,g.vh,g.holes.join('').length,g.perfs.join('').length]):'';
+    faces.forEach(([el,back])=>{ if(!el) return; let ov=el.querySelector(':scope>.hig-perf');
+      if(!g){ ov&&ov.remove(); el.style.removeProperty('-webkit-mask-image'); el.style.removeProperty('mask-image'); delete el.dataset.cutSig; return; }
+      if(el.dataset.cutSig===s2&&(ov||!g.perfs.length)) return; el.dataset.cutSig=s2;
+      const flip=back?` transform="translate(${2*g.vx+g.vw} 0) scale(-1 1)"`:'';
+      if(g.holes.length){ const m=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${g.vx} ${g.vy} ${g.vw} ${g.vh}" preserveAspectRatio="none"><defs><mask id="m" maskUnits="userSpaceOnUse" x="${g.vx}" y="${g.vy}" width="${g.vw}" height="${g.vh}"><rect x="${g.vx}" y="${g.vy}" width="${g.vw}" height="${g.vh}" fill="#fff"/><g fill="#000"${flip}>${g.holes.join('')}</g></mask></defs><rect x="${g.vx}" y="${g.vy}" width="${g.vw}" height="${g.vh}" fill="#000" mask="url(#m)"/></svg>`;
+        const u=`url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(m)}")`; el.style.setProperty('-webkit-mask-image',u); el.style.setProperty('mask-image',u); el.style.setProperty('mask-size','100% 100%'); el.style.setProperty('-webkit-mask-size','100% 100%'); }
+      else { el.style.removeProperty('-webkit-mask-image'); el.style.removeProperty('mask-image'); }
+      ov&&ov.remove();
+      if(g.perfs.length){ const ns='http://www.w3.org/2000/svg'; ov=document.createElementNS(ns,'svg'); ov.setAttribute('class','hig-perf'); ov.setAttribute('viewBox',`${g.vx} ${g.vy} ${g.vw} ${g.vh}`); ov.setAttribute('preserveAspectRatio','none'); ov.setAttribute('aria-hidden','true');
+        const P=g.perfs.join(''); const k=g.vw/400;
+        ov.innerHTML=`<g${flip}><g stroke="#fff" stroke-opacity=".55" fill="none" transform="translate(0 ${(k*.6).toFixed(3)})">${P}</g><g stroke="#000" stroke-opacity=".62" fill="none">${P}</g></g>`;
+        el.appendChild(ov); } }); }
+  H.wrapRender(()=>{ clearTimeout(apply.t); apply.t=setTimeout(apply,30); });
+  setTimeout(apply,300);
 })();
 </script>
