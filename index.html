@@ -5505,6 +5505,21 @@ function stGridPack(k){ const st=ST3, C=S.scene, out={}; if(C.layout!=='grid'||C
 function stFront(c,prev){ if(!prev.length) return; const T=ST3.THREE; const foot=m=>{ const d=m.userData.dim; m.updateMatrix(); return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{ const v=new T.Vector3(a*d.w/2,0,b*d.h/2).applyMatrix4(m.matrix); return [v.x,v.y]; }); };
   const sep=(A,B)=>{ for(const P of [A,B]) for(let i=0;i<4;i++){ const p=P[i], q=P[(i+1)%4], nx=q[1]-p[1], ny=p[0]-q[0]; let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9; A.forEach(v=>{ const d=v[0]*nx+v[1]*ny; a0=Math.min(a0,d); a1=Math.max(a1,d); }); B.forEach(v=>{ const d=v[0]*nx+v[1]*ny; b0=Math.min(b0,d); b1=Math.max(b1,d); }); if(a1<=b0+1e-9||b1<=a0+1e-9) return true; } return false; };
   const fc=foot(c), t=c.userData.dim.t; let z=c.position.z; for(const o of prev){ if(!sep(fc,foot(o))) z=Math.max(z,o.position.z+(t+o.userData.dim.t)/2+.0006); } c.position.z=z; c.updateMatrix(); }
+/* r170 空中灑落照疊放順序：卡片翻得很斜，從正上方看是後放的在上，鏡頭斜看時翹起的邊仍會蓋住後放的。
+   改照拍攝方向判斷：後放的卡和先放的在畫面上重疊時，沿鏡頭方向往前挪到不被蓋住（畫面位置幾乎不變，高低散開感保留） */
+function stViewFront(c,prev){ if(!prev.length) return; const st=ST3, T=st.THREE, C=S.scene, D=Math.PI/180; let camL=null, u=null;
+  if(C.cam3d&&C.cam3d.p){ camL=new T.Vector3().fromArray(C.cam3d.p); if(st.grp){ st.grp.updateMatrixWorld(true); st.grp.worldToLocal(camL); } }
+  else { const pitch=ST3P.pose==='flat'?(C.pitch||0):Math.max(70,90-(C.pitch||0)), yaw=(C.yaw||0)*D, el=(90-pitch)*D; u=new T.Vector3(Math.cos(el)*Math.sin(yaw),Math.sin(el),Math.cos(el)*Math.cos(yaw)+1e-4).normalize(); }
+  const flatY=ST3P.pose==='stand', dirAt=p=>camL?camL.clone().sub(p).normalize():u.clone(), {w,h,t}=c.userData.dim, N=8;
+  const mv=()=>{ const d=dirAt(c.position.clone()), m=d.clone(); if(flatY){ m.y=0; m.normalize(); } return [m,Math.max(.3,m.dot(d))]; }; /* 立在地上：只往前挪、不離地；挪的距離換算成鏡頭方向的深度 */
+  for(let it=0;it<8;it++){ c.updateMatrix(); let need=0;
+    for(const o of prev){ o.updateMatrix(); const d=o.userData.dim, inv=o.matrix.clone().invert();
+      for(let i=0;i<=N;i++) for(let j=0;j<=N;j++) for(const e of [-1,1]){ const pw=new T.Vector3((i/N-.5)*w,e*t/2,(j/N-.5)*h).applyMatrix4(c.matrix), dw=dirAt(pw), pl=pw.clone().applyMatrix4(inv), dl=pw.clone().add(dw).applyMatrix4(inv).sub(pl);
+        if(Math.abs(dl.y)<1e-9) continue; for(const f of [-1,1]){ const s=(f*d.t/2-pl.y)/dl.y; if(s<=0) continue; const x=pl.x+dl.x*s, z=pl.z+dl.z*s; if(Math.abs(x)<=d.w/2&&Math.abs(z)<=d.h/2) need=Math.max(need,s); } }
+      { const ci=c.matrix.clone().invert(); for(let i=0;i<=N;i++) for(let j=0;j<=N;j++) for(const e of [-1,1]){ /* 反過來也查：先放那張的點往鏡頭反方向打到這張＝先放的在前面（補到卡角、卡邊的小重疊） */
+        const qw=new T.Vector3((i/N-.5)*d.w,e*d.t/2,(j/N-.5)*d.h).applyMatrix4(o.matrix), dw=dirAt(qw).negate(), ql=qw.clone().applyMatrix4(ci), dl=qw.clone().add(dw).applyMatrix4(ci).sub(ql); if(Math.abs(dl.y)<1e-9) continue;
+        for(const f of [-1,1]){ const s=(f*t/2-ql.y)/dl.y; if(s<=0) continue; const x=ql.x+dl.x*s, z=ql.z+dl.z*s; if(Math.abs(x)<=w/2&&Math.abs(z)<=h/2) need=Math.max(need,s); } } } }
+    if(need<=0) return; const [m,k]=mv(); c.position.addScaledVector(m,(need+.0006)/k); } }
 function stPlaceCards0(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9,maxY=0; stStackReset();
   const ord=st.cards.map((c,i)=>i); if(C.stackOrder==='down') ord.reverse(); const pathL=C.layout==='cascade'||C.layout==='toss'||C.layout==='fan', nC=st.cards.length; /* r129 扇形也一樣：第一張＝起點、最後一張＝終點 */ /* 放在地上照疊放順序一張張放（起點終點的位置照樣固定，只會被墊高），否則終點那張會被中間的壓住 */ /* 路徑擺法：第一張＝起點、最後一張＝終點，固定不動；中間平均分佈，只有中間的卡片會為了避免穿透而微調 */ const fixedEnd=i=>pathL&&(i===0||i===nC-1); /* 疊放順序：由下往上（後一張在上）／由上往下（前一張在上） */ const placed=[];
   const GP=stGridPack(k);
@@ -5518,6 +5533,7 @@ function stPlaceCards0(){ const st=ST3, C=S.scene, k=st.k||1e-3, D=Math.PI/180; 
         c.updateMatrix(); const T=st.THREE; let mn=1e9; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*c.userData.dim.w/2,e*t/2,b*h/2).applyQuaternion(c.quaternion); mn=Math.min(mn,v.y); } c.position.y=-mn+lift; stUnclash(c,placed,lift,true); { c.updateMatrix(); let m2=1e9; for(const a of [-1,1]) for(const b of [-1,1]) for(const e of [-1,1]){ const v=new T.Vector3(a*c.userData.dim.w/2,e*t/2,b*h/2).applyQuaternion(c.quaternion); m2=Math.min(m2,v.y); } if(c.position.y+m2<0) c.position.y=-m2; } }
       else stStack(c,lift,true); }
     if(ST3P.pose==='stand'&&sl.side==='back') c.rotation.z+=Math.PI;
+    if(C.layout==='toss') stViewFront(c,placed); /* 空中灑落：照拍攝方向疊，後放的不會被先放的翹邊蓋住 */
     c.updateMatrix(); placed.push(c); minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);maxY=Math.max(maxY,c.position.y); });
   /* 單張微調（第幾張的位移／旋轉差值）：重排後照樣套用 */
   { const O=C.cardOff||{}, T=st.THREE, cnt={}; /* 以「檔案＋該檔第幾張」辨識卡片：改張數、勾選其他檔案時，調整仍跟著同一張 */
@@ -7516,7 +7532,7 @@ window.foilProof = { get state(){ return S; }, parseLayerName, addDoc, switchDoc
 $('#modalClose').addEventListener('click', ()=>$('#modal').classList.remove('on'));
 $('#btnAbout').addEventListener('click', ()=>{ $('#about').classList.add('on'); fpVerCheck(); });
 /* 版本：建置時（tools/build.py）自動寫入版本號、更新時間（+08:00）與 commit；打開「關於」時比對網站上的 version.json，看這頁是不是最新版 */
-const FP_BUILD={"ver": "r46", "time": "2026-12-23T23:14:21+08:00", "base": "cb660af"};
+const FP_BUILD={"ver": "r47", "time": "2026-12-24T12:21:07+08:00", "base": "a6ee947"};
 function fpVerText(c){ const t=String(FP_BUILD.time||'').replace('T',' ').slice(0,16); return `${FP_BUILD.ver||''} · ${t}（+08:00）`+(c?` · commit ${c}`:(FP_BUILD.base?` · 基於 ${FP_BUILD.base}`:'')); } /* 查不到這次提交的 commit（離線、GitHub 連不上）就寫建置時的基準 */
 function fpVerShow(c,note){ const a=$('#fpVer'), b=$('#fpVerNote'), m=$('#fpVerMini'); if(a) a.textContent=fpVerText(c); if(b) b.textContent=note||''; if(m) m.textContent=fpVerText(c); }
 fpVerShow('');
