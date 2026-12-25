@@ -2491,7 +2491,7 @@ const F = (label,tint,o={}) => Object.assign({label,group:'燙箔 · 金屬',typ
 const FM = (label,tint,o={}) => F(label,tint,Object.assign({matte:true,contrast:.1,holo:.02,brush:.6,gloss:.15,bright:.5},o));                      // 霧面金屬箔
 const FP = (label,tint,o={}) => F(label,tint,Object.assign({group:'燙箔 · 純色',sat:1.2,holo:.04,gloss:.8},o));                       // 亮面純色箔（顏料箔）
 const FPM= (label,tint,o={}) => F(label,tint,Object.assign({group:'燙箔 · 純色',matte:true,sat:1.1,contrast:.08,holo:.01,brush:.5,gloss:.12,bright:.5},o)); // 霧面純色箔
-const FPL= (label,tint,o={}) => F(label,tint,Object.assign({group:'燙箔 · 珍珠',pearl:true,bright:.5,contrast:.14,sat:.9,holo:.24,brush:.03,gloss:.32,depth:.45},o)); // r161 珍珠箔：低反差、柔光、淡淡虹彩、微凹
+const FPL= (label,tint,o={}) => F(label,tint,Object.assign({group:'燙箔 · 珍珠',pearl:true,pearlT:.45,bright:.5,contrast:.14,sat:.9,holo:.55,brush:.03,gloss:.32,depth:.45},o)); // r161 珍珠箔：低反差、柔光、淡淡虹彩、微凹
 const H = (label,sub,tint,o={}) => Object.assign({label,group:'燙雷射',type:'holo',sub,tint,bright:.55,contrast:.4,sat:1.1,holo:.8,hscale:1,brush:.1,gloss:.7,depth:.2},o);
 const I = (label,group,tint,o={}) => Object.assign({label,group,type:'ink',tint,opacity:.93,blend:'normal',gloss:.08},o);
 const PRESETS = {
@@ -3575,11 +3575,12 @@ function applyColorPreset(L, key){
   const {label,group,type,sub,puff,flock,dir,...params}=p;
   Object.assign(L, params, keep, {preset:key, cname:label});
   L.fluo = !!p.fluo; L.metallic = !!p.metallic || !!L.scratch;
+  if(L.proc==='foil'){ L.pearl=!!p.pearl; if(L.pearl&&L.pearlT==null) L.pearlT=.45; } /* 燙珍珠箔是獨立一款：換成一般箔色就不再是珍珠箔 */
   if(L.proc==='holo' && sub) L.sub=sub;
   normalizeLayer(L); if(!L.named) L.name=autoName(L);
 }
 function setProc(L, proc){
-  L.proc=proc;
+  const wasPearl=L.proc==='foil'&&!!L.pearl; L.proc=proc;
   if(proc==='none'||proc==='hide'){ delete L.cname; }
   else { const wasColored=['foil','holo','ink','letterpress','screen','riso'].includes(L._prevProc); const base=PROCS[proc].base;
     const keepTint = wasColored; // 換工法保留顏色（紅箔 → 紅墨），只重設該工法的參數
@@ -3588,6 +3589,7 @@ function setProc(L, proc){
     if(proc==='riso'){ const nR=(S.layers||[]).filter(x=>x!==L&&x.proc==='riso').length, jit=.0034*Math.max(cardMMW(),cardMMW()*(S.vb?S.vb[1]/S.vb[0]:1)); L.blend='multiply'; L.scrBlend='trans'; L.tone=1; L.risoMode=L.risoMode||'am'; L.scrLpi=38; L.grainMM=.17; L.toneAng=[0,15,45,75][nR%4]; L.mottle=.45; L.spread=.6; L.thick=0; L.offX=+((Math.random()*2-1)*jit).toFixed(2); L.offY=+((Math.random()*2-1)*jit).toFixed(2); L.fluo=false; L.metallic=false; risoName(L); }
     if(proc==='raster') L.blend = paperIsDark() ? 'normal' : 'multiply'; // 點陣印刷：淺色紙用透明油墨（色彩增值）；深色紙預設白墨底（覆蓋） // 換工法後一律不透明覆蓋，深色紙上才看得到；要透明油墨再自己選色彩增值
   }
+  if(wasPearl&&proc!=='foil'){ L.pearl=false; if(L.cname&&/珍珠|珠光/.test(L.cname)) delete L.cname; } /* 從燙珍珠箔換到別的工法：不再帶「珍珠箔」色名 */
   if(proc==='none' && L.relief==='none' && L.uv==='none') L.relief='emboss';
   normalizeLayer(L); if(!L.named) L.name=autoName(L);
 }
@@ -3861,7 +3863,7 @@ function fxDOM(L, fast=false){
   const innerParts = (pressed?['pd','pl']:[]).concat(raised?['rl','rd']:[]);
   const dome = L.puff && !fast ? '<div class="dome ldir"></div>' : ''; // 圓頂漸層只給發泡；打凸／打凹只留邊緣的立體光影，不出現平滑面
   if(L.fluo && PROCS[L.proc].colored && L.proc!=='foil' && L.proc!=='holo') h+='<div class="f-rim glow"><div class="m rim"></div></div>';
-  if(L.proc==='foil') h+=`<div class="m foil"><div class="f-base dyn"></div><div class="f-paper"></div><div class="f-brush"></div><div class="f-holo dyn"></div><div class="f-glare dyn"></div>${dome}${inner(innerParts)}</div>`;
+  if(L.proc==='foil') h+=`<div class="m foil${L.pearl?' pearl':''}"${L.pearl?` style="opacity:${(1-.85*Math.max(0,Math.min(1,+(L.pearlT??.45)))).toFixed(3)}"`:''}><div class="f-base dyn"></div><div class="f-paper"></div><div class="f-brush"></div><div class="f-holo dyn"></div><div class="f-glare dyn"></div>${dome}${inner(innerParts)}</div>`;
   else if(L.proc==='holo') h+=`<div class="m foil holo-${L.sub}"><div class="f-base dyn"></div><div class="f-paper"></div><div class="f-brush"></div><div class="h-rain dyn"></div><div class="h-rain b dyn"></div><div class="f-glare dyn"></div>${dome}${inner(innerParts)}</div>`;
   else if(L.proc==='raster'){ h+=`<div class="m raster ${L.print||'offset'}"><div class="r-host"></div><div class="i-grain"></div><div class="i-glare dyn"></div></div>`+(L.riso&&(L.inkTr??.6)<.99?`<div class="m raster screen riso-cover"><div class="r-host"></div></div>`:''); }
   else if(L.proc==='ink'||L.proc==='letterpress'||isScr(L)){
@@ -4410,7 +4412,7 @@ function renderLayerList(){
       <button class="ib del" title="刪除圖層">✕</button>
     </div>
     <div class="layer-b">
-      <div class="row two" style="margin-top:8px;align-items:start"><label style="padding-top:6px">工法</label><div class="tiles">${Object.entries(PROCS).filter(([k])=>k!=='raster').map(([k,p])=>tileHTML({attr:'data-proc',key:k,label:p.label.replace(/（.*）/,''),cls:procTileClass(k,L),on:k===L.proc||(L.proc==='raster'&&k===rasterTile(L)),c:L.tint})).join('')}</div></div>
+      <div class="row two" style="margin-top:8px;align-items:start"><label style="padding-top:6px">工法</label><div class="tiles">${procTileList().map(([k,p])=>tileHTML({attr:'data-proc',key:k,label:p.label.replace(/（.*）/,''),cls:procTileClass(k,L),on:k==='pearl'?(L.proc==='foil'&&!!L.pearl):k==='foil'?(L.proc==='foil'&&!L.pearl):(k===L.proc||(L.proc==='raster'&&k===rasterTile(L))),c:k==='pearl'?'#ebe7df':L.tint})).join('')}</div></div>
       ${L.proc==='holo'?`<div class="row two" style="align-items:start"><label style="padding-top:6px">雷射種類</label><div class="tiles">${Object.entries(HOLO_SUBS).filter(([k])=>k in HOLO_ID).map(([k,v])=>tileHTML({attr:'data-sub',key:k,label:v.replace(/雷射$/,''),cls:'holo '+k,on:k===L.sub,c:k==='pearl'?'#f1eff0':(L.tint||'#cfd0d6')})).join('')}</div></div>`:''}
       ${procNote(L)}<div class="lgrp" data-grp="color">${colorChipsHTML(L)}</div>
       <div class="lgrp" data-grp="params">${paramRows(L)}</div>
@@ -4429,7 +4431,7 @@ function renderLayerList(){
     d.querySelector('.del').addEventListener('click', ()=>{ S.layers.splice(i,1); for(const k in S.assign) if(S.assign[k]===L.id) delete S.assign[k]; if(S.active===L.id) S.active=S.layers[0]?.id; clearMasks(); renderFx(); save(); toast(`已刪除「${L.name}」`); });
     d.querySelector('.rstfx')?.addEventListener('click', ()=>{ resetLayerFx(L); clearMasks(); renderFx(); renderLayerList(); save(); toast('效果已重設'); });
     d.querySelector('.clr').addEventListener('click', ()=>{ for(const k in S.assign) if(S.assign[k]===L.id) delete S.assign[k]; clearMasks(); renderFx(); save(); });
-    d.querySelectorAll('.tile[data-proc]').forEach(b=>b.addEventListener('click', ()=>{ if(imgTileClick(L,b.dataset.proc)) return; if(b.dataset.proc===L.proc) return; L._prevProc=L.proc; setProc(L,b.dataset.proc); clearMasks(); renderFx(); save(); }));
+    d.querySelectorAll('.tile[data-proc]').forEach(b=>b.addEventListener('click', ()=>{ if(imgTileClick(L,b.dataset.proc)) return; if(setPearlProc(L,b.dataset.proc)){ clearMasks(); renderFx(); save(); return; } if(b.dataset.proc===L.proc) return; L._prevProc=L.proc; setProc(L,b.dataset.proc); clearMasks(); renderFx(); save(); }));
     d.querySelectorAll('.tile[data-sub]').forEach(b=>b.addEventListener('click', ()=>{ L.sub=b.dataset.sub; syncType(L); if(!L.named) L.name=autoName(L); clearMasks(); renderFx(); save(); }));
     d.querySelectorAll('.tile[data-relief]').forEach(b=>b.addEventListener('click', ()=>{ L.relief=b.dataset.relief; syncType(L); if(!L.named) L.name=autoName(L); clearMasks(); renderFx(); save(); }));
     d.querySelectorAll('.tile[data-uv]').forEach(b=>b.addEventListener('click', ()=>{ L.uv=b.dataset.uv; syncType(L); if(!L.named) L.name=autoName(L); clearMasks(); renderFx(); save(); }));
@@ -4491,7 +4493,7 @@ function paperRowHTML(){ const t=$('#pTex'); const name=t&&t.selectedIndex>=0?t.
 function refreshPaperRow(){ const r=$('#paperRow'); if(r) r.innerHTML=paperRowHTML(); }
 window.__refreshPaperRow=refreshPaperRow;
 function groupLayerBody(d,L){
-  const core=LAYER_CORE[L.proc]; const g=d.querySelector('.lgrp[data-grp="params"]'); if(!g) return;
+  const core=L.proc==='foil'&&L.pearl?['pearlT','holo','bright','depth']:LAYER_CORE[L.proc]; const g=d.querySelector('.lgrp[data-grp="params"]'); if(!g) return;
   const c=d.querySelector('.lgrp[data-grp="color"]'); if(c && !c.children.length) c.remove();
   if(c) c.insertAdjacentHTML('afterbegin','<div class="lh">顏色</div>');
   if(L.proc==='hide'){ g.remove(); return; }
@@ -4512,12 +4514,12 @@ function colorChipsHTML(L){
   if(!PROCS[L.proc].colored) return '';
   if(L.proc==='raster'){ if(L.print==='screen' && +L.colors===1) return `<div class="row two"><label>墨色</label><div class="colorwrap"><input type="color" data-p="tint" value="${L.tint}"><span class="hex">${L.tint}</span></div></div>`; return ''; }
   const inkLike = ['ink','letterpress','screen','riso'].includes(L.proc);
-  const groups = L.proc==='foil' ? ['燙箔 · 金屬','燙箔 · 純色','燙箔 · 珍珠'] : L.proc==='holo' ? ['燙雷射'] : L.proc==='riso' ? ['孔版 Riso'] : ['油墨','專色','金屬色','螢光色'];
+  const groups = L.proc==='foil' ? (L.pearl?['燙箔 · 珍珠']:['燙箔 · 金屬','燙箔 · 純色']) : L.proc==='holo' ? ['燙雷射'] : L.proc==='riso' ? ['孔版 Riso'] : ['油墨','專色','金屬色','螢光色'];
   let h='';
   groups.forEach(g=>{
     const items=Object.entries(PRESETS).filter(([k,p])=>p.group===g && !p.puff && !p.flock && (L.proc!=='holo' || p.sub===L.sub));
     if(!items.length) return;
-    h+=`<div class="row two" style="align-items:start"><label style="padding-top:5px">${g==='燙雷射'?'常用箔色':g.replace('燙箔 · ','')}</label><div class="cchips">`+
+    h+=`<div class="row two" style="align-items:start"><label style="padding-top:5px">${g==='燙雷射'||g==='燙箔 · 珍珠'?'常用箔色':g.replace('燙箔 · ','')}</label><div class="cchips">`+
        items.map(([k,p])=>`<button class="cchip${L.preset===k&&L.cname===p.label?' on':''}" data-k="${k}" title="${p.label}" style="--c:${p.tint}"></button>`).join('')+'</div></div>';
   });
   h+=`<div class="row two"><label>自訂顏色</label><div class="colorwrap"><input type="color" data-p="tint" value="${L.tint}"><span class="hex">${L.tint}</span>${L.fluo?'<span class="note" style="margin:0">螢光</span>':''}</div></div>`;
@@ -4533,7 +4535,13 @@ function imgTileClick(L,proc){ const isImg=L.proc==='raster'||layerHasImage(L); 
   if(proc==='ink'){ if(L.proc==='raster'&&L.print!=='screen') return true; if(L.proc!=='raster'){ L._prevProc=L.proc; setProc(L,'raster'); } L.print='offset'; L.riso=false; L.colors=4; syncType(L); if(!L.named) L.name=autoName(L); clearMasks(); renderFx(); save(); return true; }
   if(proc==='screen'||proc==='riso'){ if(L.proc==='raster'&&rasterTile(L)===proc) return true; openSep(proc, layerImageHref(L)); return true; }
   return false; }
-function procTileClass(k,L){ return ({foil:'foil',holo:'holo lines',ink:'ink',letterpress:'ink press',screen:'ink screen',riso:'ink screen riso',raster:'ink raster',none:'none',hide:'hide'})[k]||''; }
+/* 燙珍珠箔：半透明白色帶彩虹光的透明箔，工法選單裡獨立一款（資料仍存成 燙箔＋pearl，舊檔相容） */
+function procTileList(){ const a=Object.entries(PROCS).filter(([k])=>k!=='raster'), i=a.findIndex(([k])=>k==='holo'); a.splice(i+1,0,['pearl',{label:'燙珍珠箔',colored:true}]); return a; }
+function setPearlProc(L,k){
+  if(k==='pearl'){ if(L.proc==='foil'&&L.pearl) return true; L._prevProc=null; setProc(L,'foil'); applyColorPreset(L,'foil-pearl'); return true; }
+  if(k==='foil'&&L.proc==='foil'&&L.pearl){ L._prevProc=null; setProc(L,'foil'); return true; }
+  return false; }
+function procTileClass(k,L){ return ({pearl:'holo pearl',foil:'foil',holo:'holo lines',ink:'ink',letterpress:'ink press',screen:'ink screen',riso:'ink screen riso',raster:'ink raster',none:'none',hide:'hide'})[k]||''; }
 function layerHasImage(L){ return Object.entries(effLayer).some(([k,id])=>id===L.id && shapes[k] && shapes[k].tag==='image'); }
 const LPI_TIER=v=>v<=100?'低':v<120?'中低':v<=150?'中':v<175?'中高':'高', MESH_TIER=v=>v<=120?'低':v<200?'中':'高';
 function fmtParam(p,v){ if(p==='scrTh') return Math.round(+v)+' μm'; if(p==='hRot') return Math.round(+v)+'°'; if(p==='hSeed') return String(Math.round(+v)); if(/^hp[123]$/.test(p)){ const L=typeof activeLayer==='function'&&activeLayer(), sp=L&&holoPX(L), x=sp&&sp[+p[2]-1]; if(x){ if(x[5]==='%') return Math.round(+v*100)+'%'; if(x[5]==='°') return Math.round(+v)+'°'; if(x[5]==='arr') return ['方格','交錯','隨機'][Math.round(+v)]||''; return (+v).toFixed(2)+'×'; } } if(p==='lpi') return Math.round(v)+' lpi · '+LPI_TIER(+v); if(p==='mesh') return Math.round(v)+' 目 · '+MESH_TIER(+v); if(p==='inkK') return (+v||1).toFixed(2)+'×'; if(p==='gcr') return Math.round(v*100)+'%'; if(p==='regRot') return (+v).toFixed(2)+'°'; if(p==='regScale') return (+v).toFixed(2)+'%'; if(p==='fmUM') return Math.round(v)+' μm'; if(p==='spread') return (+v).toFixed(2); if(p==='scrLpi') return Math.round(v)+' lpi'; if(p==='toneAng') return Math.round(v)+'°'; if(p==='gamma') return (+v||1.8).toFixed(2); if(p==='risoSpread'||p==='grainMM') return (+v).toFixed(2)+'mm'; if(p==='uvBlur') return (+v).toFixed(1)+'px'; if(p==='uvGrainSize'||p==='glitSize') return (+v).toFixed(2)+'×'; if(p==='lpi') return v+' lpi'; if(p==='regX'||p==='regY'||p==='offX'||p==='offY') return (+v).toFixed(2)+'mm'; if(p==='rOffX'||p==='rOffY') return (+v).toFixed(1)+'%'; if(p==='rScale') return (+v).toFixed(2)+'×'; if(p==='colors') return v+' 色'; if(p==='texK') return (+v).toFixed(2)+'×'; if(p==='edgeRough'||p==='bleed') return (+v).toFixed(2)+'px'; if(['depth','press','thick','puffDepth','reliefDepth','uvDepth'].includes(p)) return (+v).toFixed(2)+'px'; if(p==='sat'||p==='hscale') return (+v).toFixed(2)+'×'; return Math.round(v*100)+'%'; }
@@ -4564,6 +4572,7 @@ document.addEventListener('change',e=>{ const t=e.target; if(!(t.matches&&t.matc
 document.addEventListener('change',e=>{ const sel=e.target.closest&&e.target.closest(':is(#layerList,#fxDetail) .preset-sel'); if(!sel) return; const L=activeLayer(); const v=sel.value; sel.value=''; if(L&&v) applyPreset(L,v); });
 function paramRows(L){
   const r=(label,p,min,max,step)=>rowR(L,label,p,min,max,step);
+  if(L.proc==='foil'&&L.pearl){ L.pearlT??=.45; return r('透明度','pearlT',0,1,.01)+r('亮度','bright',0,1,.01)+r('彩虹光','holo',0,1,.01)+r('光澤','gloss',0,1,.01)+r('壓痕深度','depth',0,3,.05)+edgeRows(r); }
   if(L.proc==='foil'){ const ft=L.ftex||'smooth'; const FT={smooth:'平滑（鏡面）',paper:'透出紙紋',brushed:'髮絲拉絲',grain:'消光顆粒'};
     return r('亮度','bright',0,1,.01)+r('色帶對比','band',0,1,.01)+r('高光強度','spec',0,1,.01)+r('飽和度','sat',0,2,.01)+r('鏡面起伏','wave',0,1,.01)+r('壓痕深度','depth',0,3,.05)+r('全息','holo',0,1,.01)+r('光澤','gloss',0,1,.01)+edgeRows(r)+
       `<div class="row two"><label>箔面紋理</label><select data-p="ftex">${Object.entries(FT).map(([k,v])=>`<option value="${k}"${ft===k?' selected':''}>${v}</option>`).join('')}</select></div>`+(ft==='smooth'?'':r('紋理強度','texK',0,2,.05)); }
@@ -5029,7 +5038,8 @@ async function studioMaps(docId){
     if(L.proc==='foil'||L.proc==='holo'){ LIDS.push(L.id); lx_.drawImage(tinted(img,`rgb(${LIDS.length},0,0)`),0,0); }
     const shade=(c,b)=>{ const n=parseInt((c||'#888').replace('#','').padEnd(6,'0').slice(0,6),16), k=((b??.5)-.5)*1.3, f=v=>Math.round(k>=0?v+(255-v)*k:v*(1+k)); return `rgb(${f(n>>16&255)},${f(n>>8&255)},${f(n&255)})`; }; /* 亮度：0.5＝原色，往上變亮、往下變暗 */
     if(p==='foil'&&L.pearl){ /* r161 珍珠箔：半金屬＋柔光透明塗層＋淡淡薄膜虹彩，底色不壓暗；不走雷射著色器 */
-      bx.drawImage(tinted(img,col),0,0); mx.drawImage(tinted(img,'#8c8c8c'),0,0); rx.drawImage(tinted(img,'#646464'),0,0); cx.drawImage(tinted(img,'#a0a0a0'),0,0); ix.drawImage(tinted(img,'#3e3e3e'),0,0);
+      const pw=1-.92*Math.max(0,Math.min(1,+(L0.pearlT??.45))), g8=v=>{ v=Math.round(v); return `rgb(${v},${v},${v})`; }; /* 透明度：0＝不透明珠白、100%＝幾乎全透明的膜，只剩彩虹光 */
+      bx.drawImage(tinted(img,(G.paper&&G.paper.color)||'#f4efe4'),0,0); bx.drawImage(tinted(img,col,pw),0,0); /* 先還原紙色（合成圖裡這裡是箔色），再疊半透明珠白 */ mx.drawImage(tinted(img,g8(10+40*pw)),0,0); rx.drawImage(tinted(img,g8(58+40*pw)),0,0); cx.drawImage(tinted(img,g8(90+90*pw)),0,0); ix.drawImage(tinted(img,g8(90+50*pw)),0,0); /* 半透明白膜：非金屬、表面光滑、強薄膜虹彩 */
       ux.drawImage(tinted(img,'#000',Math.min(1,.15+.4*(L.depth??.5)),2),0,0); pux.drawImage(tinted(img,'#fff',.6,3),0,0); }
     else if(p==='foil'||p==='holo'){ const matte=/霧|matte/i.test(nm);
       bx.drawImage(p==='holo'&&L.sub!=='clear'&&L.sub!=='shell'&&L.sub!=='brushed'?tinted(img,(v=>`rgb(${v},${v+2},${v+8})`)(Math.round(30+90*Math.max(0,Math.min(1,L.bright??.5))))):p==='holo'?tinted(img,L.sub==='clear'?((G.paper&&G.paper.color)||'#f4efe4'):L.sub==='shell'?'#d9d6d2':/^(brushed|heart|star|techno|xiaoyu|glitterstar|lattice|flashsilver)$/.test(L.sub)?'#b9bcc2':'#3c3e44') /* 紙博館系列是銀底 */:tinted(img,shade(col,(L.bright??.5)-.16)),0,0); /* 燙箔：金屬反射＝底色×環境光，底色略壓暗，亮色箔才不會被洗成粉色 */ /* 雷射底色偏暗：不繞射的角度看到的是暗的鏡面，彩虹才鮮 */ mx.drawImage(tinted(img,p==='holo'?(L.sub==='clear'?'#1a1a1a':'#9a9a9a'):'#fff'),0,0); rx.drawImage(tinted(img,matte?'#707070':(p==='holo'?(v=>`rgb(${v},${v},${v})`)(Math.round(20+120*(1-Math.max(0,Math.min(1,L.gloss??.6))))):(v=>`rgb(${v},${v},${v})`)(Math.round(10+90*(1-Math.max(0,Math.min(1,(L.spec??.5)*.6+(L.gloss??.6)*.4))))))),0,0); /* 雷射：反射稍降、繞射彩虹為主 */
@@ -5401,7 +5411,7 @@ ${holoGLSLFor(M.pids)}`)
     { vec2 wq=vIridescenceMapUv*vec2(holoAR,1.)*5.5; float wh=sin(wq.x*2.1+sin(wq.y*1.7+wq.x*.6)*1.4)*cos(wq.y*1.9+sin(wq.x*1.3)*1.2)+.45*sin(wq.x*4.3-wq.y*3.1+cos(wq.y*2.3)); vec2 wd=vec2(dFdx(wh),dFdy(wh)); /* 先算導數再分支 */ if(lidx>.5&&lp1.z<1.5&&lp3.y>.001) normal=perturbNormalArb(-vViewPosition,normal,wd*lp3.y*.9,faceDirection); } /* 燙箔鏡面起伏：箔面大範圍的緩和波浪，反光跟著扭動 */
     if(lidx>.5){ float kb=(lp0.x-.5)*1.3; diffuseColor.rgb=kb>=0.?mix(diffuseColor.rgb,vec3(1.),kb):diffuseColor.rgb*(1.+kb); /* 亮度（即時） */
       if(lp1.z<1.5){ if(lp1.w<.5) roughnessFactor=(10.+90.*(1.-clamp(lp0.z*.6+lp1.y*.4,0.,1.)))/255.;
-        vec3 V2=normalize(vViewPosition), L2=normalize((viewMatrix*vec4(holoKey,1.)).xyz+vViewPosition); float sw=pow(max(dot(normalize(L2+V2),normal),0.),5.); if(lp1.w>1.5){ float nh=max(dot(normalize(L2+V2),normal),0.); diffuseColor.rgb*=.62+.5*pow(nh,3.); float ph=nh*1.6+vIridescenceMapUv.x*.9+vIridescenceMapUv.y*.6; diffuseColor.rgb*=mix(vec3(1.),.6+.4*cos(6.2832*(ph+vec3(0.,.33,.67))),clamp(lp0.w,0.,1.)*.75); } else diffuseColor.rgb*=.32+.78*sw; } /* r161 珍珠箔：明暗較柔，再疊一層隨角度移動的粉彩珠光（強度＝虹彩參數） */ /* 燙箔：朝燈的一側亮、背光一側暗的大漸層（同 CSS 版） */
+        vec3 V2=normalize(vViewPosition), L2=normalize((viewMatrix*vec4(holoKey,1.)).xyz+vViewPosition); float sw=pow(max(dot(normalize(L2+V2),normal),0.),5.); if(lp1.w>1.5){ float nh=max(dot(normalize(L2+V2),normal),0.); diffuseColor.rgb*=.9+.16*pow(nh,3.); float ph=nh*1.6+vIridescenceMapUv.x*.9+vIridescenceMapUv.y*.6; vec3 rb=.5+.5*cos(6.2832*(ph+vec3(0.,.33,.67))); diffuseColor.rgb+=(rb-.4)*clamp(lp0.w,0.,1.)*(.05+.24*pow(nh,4.)); /* 彩虹光：主要出現在反光處，隨角度移動；其餘地方保留透出的紙色 */ } else diffuseColor.rgb*=.32+.78*sw; } /* r161 珍珠箔：明暗較柔，再疊一層隨角度移動的粉彩珠光（強度＝虹彩參數） */ /* 燙箔：朝燈的一側亮、背光一側暗的大漸層（同 CSS 版） */
       else roughnessFactor=(20.+120.*(1.-clamp(lp1.y,0.,1.)))/255.; } float hBand=.6, hSpec=.5, holoW=1., holoA=0.;
     { vec2 huv=vIridescenceMapUv; vec4 gr=texture2D(gratingMap,huv); holoHm=smoothstep(.25,.75,texture2D(iridescenceMap,huv).r); /* 邊緣不留半透明灰邊 */
       if(holoHm>.01){ vec3 P=-vViewPosition, V=normalize(vViewPosition), Lv=normalize((viewMatrix*vec4(holoKey,1.)).xyz-P);
@@ -7586,8 +7596,15 @@ async function readFile1(f, add){
     if(add) addDoc(svg,f.name); else { const d=activeDoc(); if(d) delete docStore[d.id]; start(svg,f.name,true); }
     const nl=new Set(P.flatMap(p=>p.names)).size; toast(P.length>1?`已合併為 ${P.length} 個圖層，每個工作區域一層`:`已讀取 ${nl} 個 Illustrator 圖層`); return; }
   if(!/svg/i.test(f.type) && !/\.svg$/i.test(f.name)) return toastErr('不支援這種檔案。可以用 SVG、AI、PNG、JPG 或 .json 參數檔。'); const t=await f.text(); if(add) addDoc(t,f.name); else { const d=activeDoc(); if(d) delete docStore[d.id]; start(t,f.name,true); } }
-['dragenter','dragover'].forEach(ev=>stage.addEventListener(ev,e=>{ e.preventDefault(); stage.classList.add('dragging'); }));
-['dragleave','drop'].forEach(ev=>stage.addEventListener(ev,e=>{ e.preventDefault(); if(ev==='drop'||e.target===stage) stage.classList.remove('dragging'); }));
+/* 拖檔提示：只在拖「檔案」進來時出現；滑出畫布、放開、拖曳取消或拖到視窗外都會收起（原本從子元素滑出時不會收，提示卡住） */
+const isFileDrag=e=>!!(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'));
+let dragDepth=0; const dragOff=()=>{ dragDepth=0; stage.classList.remove('dragging'); };
+stage.addEventListener('dragenter',e=>{ if(!isFileDrag(e)) return; e.preventDefault(); dragDepth++; stage.classList.add('dragging'); });
+stage.addEventListener('dragover',e=>{ if(!isFileDrag(e)) return; e.preventDefault(); stage.classList.add('dragging'); });
+stage.addEventListener('dragleave',e=>{ if(!stage.classList.contains('dragging')) return; dragDepth=Math.max(0,dragDepth-1); if(!dragDepth||!e.relatedTarget||!stage.contains(e.relatedTarget)) dragOff(); });
+stage.addEventListener('drop',e=>{ e.preventDefault(); dragOff(); });
+['dragend','drop'].forEach(ev=>window.addEventListener(ev,dragOff,true)); window.addEventListener('dragleave',e=>{ if(!e.relatedTarget) dragOff(); }); window.addEventListener('blur',dragOff);
+document.addEventListener('pointerdown',dragOff,true);
 stage.addEventListener('drop', e=>{ const fs=[...e.dataTransfer.files]; const has=!!(S&&S.docs&&S.docs.length); fs.forEach((f,i)=>readFile(f, has||i>0)); }); /* r138 拖曳上傳一律加入新檔案，不取代既有的 */
 
 let toastT; function toast(m,sticky){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); if(!sticky) toastT=setTimeout(()=>t.classList.remove('on'),2200); }
