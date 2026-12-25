@@ -7755,7 +7755,7 @@ window.foilProof = { get state(){ return S; }, parseLayerName, addDoc, switchDoc
 $('#modalClose').addEventListener('click', ()=>$('#modal').classList.remove('on'));
 $('#btnAbout').addEventListener('click', ()=>{ $('#about').classList.add('on'); fpVerCheck(); });
 /* 版本：建置時（tools/build.py）自動寫入版本號、更新時間（+08:00）與 commit；打開「關於」時比對網站上的 version.json，看這頁是不是最新版 */
-const FP_BUILD={"ver": "r9", "time": "2026-12-25T15:50:18+08:00", "base": "7077039"};
+const FP_BUILD={"ver": "r10", "time": "2026-12-25T15:59:16+08:00", "base": "af768a6"};
 function fpVerText(c){ const t=String(FP_BUILD.time||'').replace('T',' ').slice(0,16); return `${FP_BUILD.ver||''} · ${t}（+08:00）`+(c?` · commit ${c}`:(FP_BUILD.base?` · 基於 ${FP_BUILD.base}`:'')); } /* 查不到這次提交的 commit（離線、GitHub 連不上）就寫建置時的基準 */
 function fpVerShow(c,note){ const a=$('#fpVer'), b=$('#fpVerNote'), m=$('#fpVerMini'); if(a) a.textContent=fpVerText(c); if(b) b.textContent=note||''; if(m) m.textContent=fpVerText(c); }
 fpVerShow('');
@@ -9695,3 +9695,63 @@ body.st3d #st3cams .c-th.on{color:inherit!important}
   build(); new MutationObserver(build).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
+<style id="higStudioInsp">
+/* HIG 第 6 輪：攝影棚右欄（檢查器）和打樣同一套：核取方塊是方的、開關用 switch、選中用 #FF5511、次要動作不再整列滿寬、歸零收進 ⋯ */
+/* 核取方塊：macOS 是圓角方塊＋勾（原本做成圓點，看起來像單選鈕） */
+aside.panel:not(#_a) input[type=checkbox]:not(.sw-t input){width:14px!important;height:14px!important;border-radius:4px!important}
+aside.panel:not(#_a) input[type=checkbox]:not(.sw-t input):checked{background:#FF5511!important;box-shadow:none!important}
+aside.panel:not(#_a) input[type=checkbox]:not(.sw-t input):checked::after{width:8px!important;height:8px!important;border-radius:0!important;background:#fff!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1 4.2 3.1 6.2 7 1.8' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/8px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1 4.2 3.1 6.2 7 1.8' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/8px no-repeat}
+/* 一列一個開關（對準目標、陰影…）：用 switch（toggles › macOS 設定用開關） */
+aside.panel:not(#_a) #st3insp .si-r>input[type=checkbox]{width:36px!important;height:20px!important;border-radius:10px!important;margin:0!important;background:rgba(120,120,128,.32)!important;box-shadow:none!important;position:relative;transition:background .15s}
+aside.panel:not(#_a) #st3insp .si-r>input[type=checkbox]::after{content:""!important;position:absolute;left:2px;top:2px;width:16px!important;height:16px!important;border-radius:50%!important;background:#fff!important;-webkit-mask:none!important;mask:none!important;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+aside.panel:not(#_a) #st3insp .si-r>input[type=checkbox]:checked{background:#FF5511!important}
+aside.panel:not(#_a) #st3insp .si-r>input[type=checkbox]:checked::after{left:18px}
+/* 方塊選項（預設展示、打燈）：選中用 #FF5511 外框，不是白框 */
+#st3insp .si-tiles button.on,#st3insp .si-tiles button[aria-pressed="true"]{box-shadow:0 0 0 2px #FF5511!important;outline:0!important;border-color:transparent!important}
+/* 沒有標籤的動作鈕：一般大小的按鈕，不再滿寬一整條（buttons › 次要動作） */
+#st3insp .si-full{display:flex!important;justify-content:flex-start}
+#st3insp .si-full>button:not(.si-pri){flex:0 0 auto!important;width:auto!important;min-width:0;height:26px!important;padding:0 12px!important;border-radius:6px!important;font:400 13px/26px -apple-system,'SF Pro Text','PingFang TC',sans-serif!important;background:rgba(120,120,128,.16)!important;color:var(--fg)!important}
+#st3insp .si-full>button:not(.si-pri):hover{background:rgba(120,120,128,.26)!important}
+#st3insp .si-full.hig-moved{display:none!important}
+/* 標題列：字級同打樣檢查器，右邊 ⋯ */
+#st3insp .si-title{display:flex;align-items:center;gap:8px;font:600 15px/20px -apple-system,'SF Pro Text','PingFang TC','Noto Sans TC',sans-serif!important;color:var(--fg)!important}
+#st3insp .si-title .hig-secmore{margin-left:auto}
+</style>
+<script>
+/* 攝影棚右欄：「整組歸零」「…重設」這類動作收進標題旁的 ⋯ 選單（buttons › Role：破壞性／重設不放在主要位置） */
+(function(){
+  const dots='<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="12.5" cy="8" r="1.3"/></svg>';
+  function deco(box){ const t=box.querySelector('.si-title'); if(!t) return; const acts=[...box.querySelectorAll('.si-full>button')].filter(b=>/歸零|重設|還原/.test(b.textContent));
+    let m=t.querySelector('.hig-secmore'); if(!acts.length){ m&&m.remove(); return; }
+    acts.forEach(b=>b.parentElement.classList.add('hig-moved'));
+    if(!m){ m=document.createElement('button'); m.type='button'; m.className='hig-secmore'; m.title='更多'; m.setAttribute('aria-label','更多'); m.setAttribute('aria-haspopup','menu'); m.dataset.hm='1'; m.innerHTML=dots; t.appendChild(m);
+      m.addEventListener('click',e=>{ e.stopPropagation(); const now=[...box.querySelectorAll('.si-full.hig-moved>button')]; window.fpHigMenu&&window.fpHigMenu(m,now.map(b=>({label:b.textContent.trim(),act:()=>b.click()}))); }); } }
+  function hook(){ const b=document.getElementById('st3insp'); if(!b||b._hig) return; b._hig=1; new MutationObserver(()=>deco(b)).observe(b,{childList:true}); deco(b); }
+  hook(); new MutationObserver(hook).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<style id="higPhone6">
+/* HIG 第 6 輪：手機 */
+/* 分頁列選中：灰底＋橘字（原型；橘色半透明疊在深色上會變咖啡色） */
+#higTab button[aria-selected="true"]{color:#FF5511!important;background:rgba(120,120,128,.16)!important}
+html[data-ui="dark"] #higTab button[aria-selected="true"]{background:rgba(120,120,128,.28)!important}
+/* 底部面板最後幾列不被分頁列蓋住 */
+html.hig-ph aside.panel:not(.lpanel){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:88px}
+/* 空白畫面：手機只留底部面板的「拖入或點選上傳」與範例卡，畫布上不再重複一張加入檔案卡 */
+html.hig-ph .stage .empty-state{display:none!important}
+</style>
+<style id="higPhone6b">
+/* 手機：攝影棚工具列圖示鈕 44pt 觸控範圍（太長時可橫向捲動） */
+html.hig-ph body.st3d #st3bar{max-width:calc(100vw - 24px);overflow-x:auto!important;scrollbar-width:none}
+html.hig-ph body.st3d #st3bar::-webkit-scrollbar{display:none}
+html.hig-ph body.st3d #st3bar button.hig-i{width:44px!important;height:44px!important;flex:none}
+html.hig-ph body.st3d #st3bar button.hig-i.hig-dd{width:auto!important;padding:0 8px 0 10px!important}
+</style>
+<style id="higStudioLeft2">
+/* 相機：右欄顯示的是目前相機 → 選取標示放在該相機列，上層「相機」不重複標示 */
+body.scene-ui #sceneOutline .so-row.on[data-k="camera"]:not(.so-sub):has(~ .so-cam.on-cam){background:none!important}
+body.scene-ui #sceneOutline .so-row.on[data-k="camera"]:not(.so-sub) ~ .so-cam.on-cam{background:rgba(255,85,17,.14)!important}
+html[data-ui="dark"] body.scene-ui #sceneOutline .so-row.on[data-k="camera"]:not(.so-sub) ~ .so-cam.on-cam{background:rgba(255,85,17,.22)!important}
+</style>
