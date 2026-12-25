@@ -5244,7 +5244,8 @@ float hSpark(vec2 p, float N, float prob, out float ang){ float cs=HT/N; vec2 n=
 /* 光柱類共用：硬邊與高斯之間依柔和度混合 */
 float hBar(float x, float sg, float soft){ float g=exp(-pow(x/sg,2.)), h=1.-smoothstep(sg*.85,sg*1.15,abs(x)); return mix(h,g,soft); }
 vec4 holoPatP(float k, vec2 p){ float pw=(abs(dFdx(p.x))+abs(dFdy(p.x))+abs(dFdx(p.y))+abs(dFdy(p.y)))*.5+1e-4; /* 反鋸齒寬度用位置微分：格子交界不會出現直線 */
-  if(k==1.||k==25.) return vec4(hnzT(p,vec2(420.))*.9,.5+.22*hnzT(p+vec2(37.,91.),vec2(300.)),0.,1.);                       /* 01 彩虹／透明 */
+  if(k==1.) return vec4(hnzT(p,vec2(420.))*.9,.5+.22*hnzT(p+vec2(37.,91.),vec2(300.)),0.,1.);                       /* 01 彩虹 */
+  if(k==25.) return vec4(.35+hnzT(p,vec2(1600.))*.28,.5+.08*hnzT(p+vec2(37.,91.),vec2(900.)),0.,1.);                  /* 透明雷射膜：大範圍、幾乎同方向的光柵 → 整片平滑的彩虹帶隨角度掃過，不是浮油般的漩渦 */
   if(k==2.){ float N=14., cs=HT/N; vec2 c=floor(p/cs), f=fract(p/cs)-.5, cm=mod(c,N); float tri=step(0.,f.x-f.y)+2.*step(0.,f.x+f.y); float lit=mod(tri+mod(c.x+c.y,2.),2.); /* 05 風車 */
     return vec4(tri*1.5708+h21(cm)*.6,.48+.18*h21(cm+tri),0.,.7+.3*lit); } /* r107：降低明暗與色相跳動 */
   if(k==3.){ float lit=hpv(hp1,.5), m=floor(2.*(hpv(hp2,1.)-1.)+.5), gp=hpv(hp3,1.); vec2 cp; vec4 v=hvorW(vec2(p.x+m*p.y,p.y)/(HT/4.),4.,cp); float sec=floor((atan(cp.y,cp.x)+3.1416)/2.0944); float cr=mix(1.,smoothstep(0.,.05,v.z),clamp(gp-1.,0.,1.)); return vec4(h21(vec2(v.x,sec))*3.1416,.35+.25*h21(vec2(sec,v.y)),-length(cp)*.35,clamp(.35+.65*h21(vec2(v.y,sec+1.))+(lit-.5)*.8,.05,1.)*cr); } /* 07 碎石 */
@@ -5377,7 +5378,7 @@ function holoPX(L){ const sub=HOLO_ALIAS[L.sub]||L.sub||'plain', sp=HOLO_PX[sub]
   if(L.hpSub!==sub){ const leg=sub==='techno'&&L.tDen!==undefined?[L.tDen,L.tDir,L.tSpr]:null; sp.forEach((x,i)=>L['hp'+(i+1)]=leg&&leg[i]!==undefined?leg[i]:x[4]); L.hpSub=sub; } return sp; }
 function liveFill(m){ const Ls=withDoc(m.docId,()=>S.layers||[]), d=m.parD; d.fill(0);
   m.lids.forEach((id,i)=>{ const L=Ls.find(x=>x.id===id); if(!L) return; const c=i+1, a=c*4, b=(256+c)*4;
-    d[a]=L.bright??.5; d[a+1]=L.band??.6; d[a+2]=L.spec??.5; d[a+3]=L.holo??.8; d[b]=Math.max(.3,Math.min(3,+L.hscale||1)); d[b+1]=L.gloss??.6; d[b+2]=L.proc==='holo'?2:1; d[b+3]=L.pearl&&L.proc==='foil'?2:(/霧|matte/i.test((L.name||'')+(L.cname||''))?1:0); /* r161 2＝珍珠箔：保留貼圖粗糙度、明暗漸層較柔 */ const e=(512+c)*4, sp=L.proc==='holo'?holoPX(L):null; [0,1,2].forEach(j=>d[e+j]=sp?+L['hp'+(j+1)]:-1e4); d[e+3]=L.proc==='holo'?(+L.hRot||0):0; d[(768+c)*4]=L.proc==='holo'?(+L.hSeed||0):0; d[(768+c)*4+1]=L.proc==='foil'?Math.max(0,Math.min(1,+L.wave||0)):0; /* 燙箔鏡面起伏 */ });
+    d[a]=L.bright??.5; d[a+1]=L.band??.6; d[a+2]=L.spec??.5; d[a+3]=L.holo??.8; d[b]=Math.max(.3,Math.min(3,+L.hscale||1)); d[b+1]=L.gloss??.6; d[b+2]=L.proc==='holo'?((HOLO_ALIAS[L.sub]||L.sub)==='clear'?3:2):1; /* 3＝透明雷射膜 */ d[b+3]=L.pearl&&L.proc==='foil'?2:(/霧|matte/i.test((L.name||'')+(L.cname||''))?1:0); /* r161 2＝珍珠箔：保留貼圖粗糙度、明暗漸層較柔 */ const e=(512+c)*4, sp=L.proc==='holo'?holoPX(L):null; [0,1,2].forEach(j=>d[e+j]=sp?+L['hp'+(j+1)]:-1e4); d[e+3]=L.proc==='holo'?(+L.hRot||0):0; d[(768+c)*4]=L.proc==='holo'?(+L.hSeed||0):0; d[(768+c)*4+1]=L.proc==='foil'?Math.max(0,Math.min(1,+L.wave||0)):0; /* 燙箔鏡面起伏 */ });
   m.parT.needsUpdate=true; }
 function liveUpdate(){ LIVEMAT.forEach(m=>liveFill(m)); if(window.CV3) CV3.ver=(CV3.ver||0)+1; ST3_POKE(); }
 var ST3_IDLE=0; function ST3_POKE(){ ST3_IDLE=0; } window.ST3_POKE=ST3_POKE;
@@ -5412,7 +5413,7 @@ ${holoGLSLFor(M.pids)}`)
     if(lidx>.5){ float kb=(lp0.x-.5)*1.3; diffuseColor.rgb=kb>=0.?mix(diffuseColor.rgb,vec3(1.),kb):diffuseColor.rgb*(1.+kb); /* 亮度（即時） */
       if(lp1.z<1.5){ if(lp1.w<.5) roughnessFactor=(10.+90.*(1.-clamp(lp0.z*.6+lp1.y*.4,0.,1.)))/255.;
         vec3 V2=normalize(vViewPosition), L2=normalize((viewMatrix*vec4(holoKey,1.)).xyz+vViewPosition); float sw=pow(max(dot(normalize(L2+V2),normal),0.),5.); if(lp1.w>1.5){ float nh=max(dot(normalize(L2+V2),normal),0.); diffuseColor.rgb*=.9+.16*pow(nh,3.); float ph=nh*1.6+vIridescenceMapUv.x*.9+vIridescenceMapUv.y*.6; vec3 rb=.5+.5*cos(6.2832*(ph+vec3(0.,.33,.67))); diffuseColor.rgb+=(rb-.4)*clamp(lp0.w,0.,1.)*(.05+.24*pow(nh,4.)); /* 彩虹光：主要出現在反光處，隨角度移動；其餘地方保留透出的紙色 */ } else diffuseColor.rgb*=.32+.78*sw; } /* r161 珍珠箔：明暗較柔，再疊一層隨角度移動的粉彩珠光（強度＝虹彩參數） */ /* 燙箔：朝燈的一側亮、背光一側暗的大漸層（同 CSS 版） */
-      else roughnessFactor=(20.+120.*(1.-clamp(lp1.y,0.,1.)))/255.; } float hBand=.6, hSpec=.5, holoW=1., holoA=0.;
+      else roughnessFactor=(20.+120.*(1.-clamp(lp1.y,0.,1.)))/255.; } float hBand=.6, hSpec=.5, holoW=1., holoA=0., clr=lidx>.5&&lp1.z>2.5?1.:0.;
     { vec2 huv=vIridescenceMapUv; vec4 gr=texture2D(gratingMap,huv); holoHm=smoothstep(.25,.75,texture2D(iridescenceMap,huv).r); /* 邊緣不留半透明灰邊 */
       if(holoHm>.01){ vec3 P=-vViewPosition, V=normalize(vViewPosition), Lv=normalize((viewMatrix*vec4(holoKey,1.)).xyz-P);
         vec3 q0=dFdx(P), q1=dFdy(P); vec2 s0=dFdx(huv), s1=dFdy(huv); vec3 Tu=q0*s1.t-q1*s0.t, Tv=-q0*s1.s+q1*s0.s;
@@ -5436,13 +5437,13 @@ ${holoGLSLFor(M.pids)}`)
         { float aa=fwidth(dS*abs(dot(T,Sv))); holoCol=mix(holoCol,vec3(dot(holoCol,vec3(.33))),smoothstep(90.,320.,aa)); } /* 一個像素內波長變化太大＝看起來是雜訊：改成平均色 */
         /* 薄膜干涉：鍍鋁 PET 上的透明塗層（n≈1.45，厚度 280～460nm、隨位置緩慢起伏），反射率隨波長與入射角改變 → 柔和的虹彩，角度一變色相就整片偏移 */
         { float cI=clamp(abs(dot(Nn,V)),0.,1.), cT=sqrt(max(0.,1.-(1.-cI*cI)/2.1025)), th=370.+90.*hnzT(huv*1000./max(hsc,.3),vec2(300.,240.)); vec3 tf=thinF(th*cT); /* 查表：薄膜干涉反射色（原本 8 個波長的迴圈） */
-          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.45+1.1*tf),min(1.,holoHm*.55*holoCal.z));
-          float rim=pow(1.-cI,3.); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.32,.3,.4),min(1.,rim*.7*holoHm*holoCal2.y)); holoCol*=1.-rim*.5; } /* 掠射角暗邊：視線越貼平，雷射膜越深 */
+          /* 透明雷射膜（clr）：沒有鍍鋁層，紙色直接透出 */ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.45+1.1*tf),min(1.,holoHm*.55*holoCal.z*(1.-clr)));
+          float rim=pow(1.-cI,3.); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.32,.3,.4),min(1.,rim*.7*holoHm*holoCal2.y*(1.-clr*.8))); holoCol*=1.-rim*.5; } /* 掠射角暗邊：視線越貼平，雷射膜越深 */
         float m=max(max(holoCol.r,holoCol.g),holoCol.b); if(m>.001){ vec3 hc=holoCol/(.35+holoCol); /* 保留繞射能量的強弱（不再一律拉到最飽和的彩虹） */
-          diffuseColor.rgb=mix(diffuseColor.rgb, mix(hc*1.5,vec3(.82),clamp((.55-.55*hBand)/max(holoCal.w,.05),0.,1.)), min(1.,holoHm*.78*holoCal.w*smoothstep(0.,.22,m))); } holoLobe=max(holoLobe,holoGlow*.6); }
+          diffuseColor.rgb=mix(diffuseColor.rgb, mix(hc*1.5,vec3(.82),clamp((.55-.55*hBand)/max(holoCal.w,.05),0.,1.)), min(1.,holoHm*.78*holoCal.w*smoothstep(0.,.22,m)*(1.-clr*(1.-.3*pow(holoLobe,4.))))); } holoLobe=max(holoLobe,holoGlow*.6); } /* 透明膜：彩虹只在反光方向浮現，其他角度看到的是紙色 */
       if(holoA>.01) diffuseColor.rgb*=mix(1.,mix(.55,1.,holoW),min(1.,holoA*1.25*holoCal2.z)); /* 縫隙壓暗收斂 */ /* 圖紋之間的縫隙＝暗鏡面，不是銀色 */ }`)
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    totalEmissiveRadiance+=holoHm*(holoCol*holoLobe*.17*holoCal.x*hSpec+vec3(.92,.96,1.)*holoStreak*.07*holoCal2.x*hSpec)*holoI; /* r119：繞射自發光 .24→.17；加方向性高光條 */`); };
+    totalEmissiveRadiance+=holoHm*(holoCol*holoLobe*.17*holoCal.x*hSpec+vec3(.92,.96,1.)*holoStreak*.07*holoCal2.x*hSpec)*holoI*(1.-clr*.7); /* r119：繞射自發光 .24→.17；加方向性高光條 */`); };
   const mir=t=>{ t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping; return t; }, PT={col:mir(tex(M.pbase,true)),gr:mir(tex(M.pgr)),vis:null,lin:new THREE.Color(M.paperColor),str:M.paperStr??1,glD:M.paperGlD||0,relK:M.prel?7*(M.paperRelK??1):0,...paperBigU(THREE,M)};
   const PTB=M.pback?(()=>{ const B=M.pback, c=new THREE.Color(B.color), d=new Uint8Array([128,128,128,255]), flat=new THREE.DataTexture(d,1,1); flat.needsUpdate=true; const cc=document.createElement('canvas'); cc.width=cc.height=4; const cx=cc.getContext('2d'); cx.fillStyle=B.color; cx.fillRect(0,0,4,4); const col=mir(tex(B.bcol||cc,true)), gr=B.bgr?mir(tex(B.bgr)):flat; mat.userData.extraTex.push(flat,col,gr); return {col,gr,vis:null,lin:c,str:B.str,glD:M.paperGlD||0,...paperBigU(THREE,{...M,pbig:B.pbig,paperRelief:B.relief,paperSparkle:B.sparkle,paperStr:B.str})}; })():PT; /* 另一面紙材：背面換成那款紙的紋理與紙色 */ mat.bumpMap=fpPack([[M.bump,0],[M.pvis,0],[M.prel||M.bump,0],null]); mat.userData.extraTex.push(PT.col,PT.gr); /* 凹凸＝R、紙紋可見度＝G */
   { const ob=mat.onBeforeCompile; mat.onBeforeCompile=sh=>{ ob(sh); paperInject(sh,PT,true); }; }
@@ -6033,9 +6034,15 @@ function stBgPaperInfo(tex,col){ return typeof paperBig==='function'?paperBig({t
 function stBgPaperTex(tex,col){ const b=stBgPaperInfo(tex,col); if(!b) return null; if(b.flat||!b.url) return null; return BGP_T.get(b.url)||null; }
 async function stBgPaperLoad(tex,col){ const b=stBgPaperInfo(tex,col); if(!b||b.flat||!b.url||BGP_T.has(b.url)) return; const T=ST3.THREE; let img; try{ img=await loadImg(b.url); }catch(e){ return; }
   const n=Math.min(1024,img.naturalWidth||img.width), c=document.createElement('canvas'); c.width=c.height=n; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(img,0,0,n,n); const d=x.getImageData(0,0,n,n), p=d.data;
-  let sm=0,sq=0; const N=n*n; for(let i=0;i<p.length;i+=4){ const g=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2]; sm+=g; sq+=g*g; } const mu=sm/N, sd=Math.max(1,Math.sqrt(Math.max(0,sq/N-mu*mu)));
-  for(let i=0;i<p.length;i+=4){ const g=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2], v=Math.max(0,Math.min(255,255*BGP_MID*(1+(g-mu)/sd*.07))); p[i]=p[i+1]=p[i+2]=v; p[i+3]=255; } x.putImageData(d,0,0);
-  const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.MirroredRepeatWrapping; /* 鏡像重複：紙紋原圖不是無縫圖，鏡像後看不到拼接線 */ t.colorSpace=T.NoColorSpace; t.anisotropy=8; const r=1000/((b.mm||70)); t.repeat.set(r,r); t.needsUpdate=true; BGP_T.set(b.url,t); }
+  /* 去掉原圖的大範圍明暗（拍攝時的光斑、暗角）：減掉高斯模糊版本，只留細紋理；否則鋪滿背景時同一個亮點會一格一格重複 */
+  const mm=document.createElement('canvas'); mm.width=mm.height=n*3; const mmx=mm.getContext('2d'); /* 周圍鋪一圈鏡像（同貼圖的鏡像重複），模糊時邊緣不變暗、不出現拼接線 */
+  for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ mmx.save(); mmx.translate((dx+1)*n+(dx?n:0),(dy+1)*n+(dy?n:0)); mmx.scale(dx?-1:1,dy?-1:1); mmx.drawImage(img,0,0,n,n); mmx.restore(); }
+  const bl=document.createElement('canvas'); bl.width=bl.height=n; const blx=bl.getContext('2d',{willReadFrequently:true}); blx.filter=`blur(${Math.max(4,Math.round(n/24))}px)`; blx.drawImage(mm,-n,-n); blx.filter='none'; const q=blx.getImageData(0,0,n,n).data;
+  const hp=new Float32Array(n*n); let sm=0,sq=0; const N=n*n; for(let i=0,j=0;i<p.length;i+=4,j++){ const g=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2], gb=.2126*q[i]+.7152*q[i+1]+.0722*q[i+2], h=g-gb; hp[j]=h; sm+=h; sq+=h*h; } const mu=sm/N, sd=Math.max(1,Math.sqrt(Math.max(0,sq/N-mu*mu)));
+  const zz=new Float32Array(N); for(let j=0;j<N;j++) zz[j]=Math.max(-2.2,Math.min(2.2,(hp[j]-mu)/sd)); /* 個別特別亮／暗的斑點壓回 ±2.2σ，鋪開後不會成排出現 */
+  /* 做成無縫圖：疊一份平移半格的紙紋，接縫處淡入（不再用鏡像重複——鏡像會在背景上排出一格格對稱的菱形和亮點） */
+  const h2=n>>1; for(let y=0,i=0,j=0;y<n;y++) for(let x2=0;x2<n;x2++,i+=4,j++){ const mx2=Math.max(Math.abs(x2/n-.5),Math.abs(y/n-.5))*2; let w=Math.max(0,Math.min(1,(mx2-.55)/.4)); w=w*w*(3-2*w); const r=zz[((y+h2)%n)*n+((x2+h2)%n)], z=(zz[j]*(1-w)+r*w)/Math.sqrt((1-w)*(1-w)+w*w), v=Math.max(0,Math.min(255,255*BGP_MID*(1+z*.07))); p[i]=p[i+1]=p[i+2]=v; p[i+3]=255; } x.putImageData(d,0,0);
+  const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.colorSpace=T.NoColorSpace; t.anisotropy=8; const r=1000/((b.mm||70)); t.repeat.set(r,r); t.needsUpdate=true; BGP_T.set(b.url,t); }
 
 function st3View(v){ const st=ST3; ST3E.view=v; const shot=v==='shot'; st.cam=shot?st.shot:st.edit; st.orbit.object=st.cam; st.tc.camera=st.cam;
   st.camHelper.visible=!shot; st.camBody.visible=!shot; try{ st3SelHUD(); }catch(e){ globalThis.fpW&&fpW(e); } if(st.grid) st.grid.visible=!shot; (st.tc.getHelper?st.tc.getHelper():st.tc).visible=!shot; ST3E.labels.forEach(o=>o.visible=!shot); try{ st3PathGuide(); }catch(e){ globalThis.fpW&&fpW(e); } if(!shot&&!st._edPlaced&&st.cards&&st.cards.length){ st._edPlaced=true; st3FrameAll(); }
