@@ -6127,7 +6127,7 @@ function st3InspHL(){ const box=document.getElementById('st3insp'); if(!box) ret
   if(first) first.scrollIntoView({block:'nearest'}); }
 function st3SelHUD(){ try{ st3InspHL(); }catch(e){ globalThis.fpW&&fpW(e); } const st=ST3, h=st&&st.selHUD; if(!h) return; const o=st.tc.object, U=st.pathG&&st.pathG.userData;
   let n=''; if(o){ const k=o.userData&&o.userData.pathKey; if(k) n={A:'起點',B:'終點',O:'圓心'}[k];
-    else if(o===st.shot) n=(st3Cams()[S.scene.camI]||{}).name||'鏡頭'; else if(o===st.lamp) n='主燈'; else if(o===st.reflG) n='反光板'; else if(o===st.grp) n='設計';
+    else if(o===st.shot) n=(st3Cams()[S.scene.camI]||{}).name||'鏡頭'; else if(o===st.lamp) n='主燈'; else if(o===st.reflG) n='反光板'; else if(o===st.grp) n='展示主體';
     else if(st.cards&&st.cards.includes(o)) n='卡片 '+(st.cards.indexOf(o)+1); }
   if(U&&U.A) ['A','B','O'].forEach(k=>{ const l=U[k].userData.label; if(l) l.element.classList.toggle('on',o===U[k]); });
   h.hidden=!n||ST3E.view!=='edit'; if(h.hidden) return; const rot=st.tc.mode==='rotate';
@@ -6270,7 +6270,7 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
       {l:'光圈',t:'html',mount:el=>{ const i=Math.max(0,AP_STOPS.indexOf(+C.ap3d||0)); el.innerHTML=`<div class="si-r"><label>光圈</label><input type="range" class="si-ap" min="0" max="${AP_STOPS.length-1}" step="1" value="${i}" aria-label="光圈"><span class="si-apv">${i?'f/'+AP_STOPS[i]:'全清楚'}</span></div>`;
         const r=el.querySelector('input'), o=el.querySelector('.si-apv'); try{ __rangeFill(r); }catch(e){} r.oninput=()=>{ const v=AP_STOPS[+r.value]; o.textContent=v?'f/'+v:'全清楚'; try{ __rangeFill(r); }catch(e){} C.ap3d=v; if(v&&!(C.fd3d>0)) C.fd3d=+camFocus().toFixed(4); st3CamSave(); ST3_POKE(); }; r.onchange=()=>{ saveSoon(); st3Inspector(); }; }},
       ...(+C.ap3d?[{l:'對焦距離',u:'cm',g:()=>CM(camFocus()),s:v=>{ C.fd3d=Math.max(.01,FROM_CM(v)); st3CamSave(); ST3_POKE(); saveSoon(); }},{l:'',t:'btn',txt:ST3._fpick?'點畫面上要清楚的位置…':'點畫面對焦',s:()=>st3FocusPick()}]:[]),
-      {l:'',t:'btn',txt:'框住設計',s:()=>camTween(()=>{ delete C.cam3d; stCamFromScene(); })}]};
+      {l:'',t:'btn',txt:'框住卡片',s:()=>camTween(()=>{ delete C.cam3d; stCamFromScene(); })}]};
     const imgG={h:'影像',f:[{l:'色彩',t:'seg',o:[['card','照色卡'],['photo','攝影感']],g:()=>S.scene.calib==='photo'?'photo':'card',s:v=>{ S.scene.calib=v; ST3._sig=''; ST3_POKE(); saveSoon(); st3Inspector(); }},
       {l:'曝光',u:'EV',rg:[-2,2,.05],g:()=>(+C.ev3d||0).toFixed(2),s:v=>{ C.ev3d=+v||0; st3CamSave(); ST3_POKE(); saveSoon(); }}]};
     return [angG,imgG,
@@ -6368,11 +6368,11 @@ function st3Fields(){ const st=ST3, C=S.scene, sel=ST3E.sel;
           ...(multi?[{l:'每張',u:'秒',g:()=>C.sweepEach||2,s:v=>{ C.sweepEach=Math.min(20,Math.max(.3,+v||2)); stSweepRe(); }},{l:'移動',u:'秒',g:()=>C.sweepMove??.8,s:v=>{ C.sweepMove=Math.min(10,Math.max(0,+v||0)); stSweepRe(); }}]
             :[{l:'長度',t:'stp',u:'秒',min:1,g:()=>+(C.sweepSec||4),s:v=>{ C.sweepSec=Math.min(60,Math.max(1,Math.round(+v||4))); stSweepRe(); st3Inspector(true); }}])];
         return [{h:sel==='outVid'?'':'掃光影片',f:f1},...(f2.length?[{h:'路徑',f:f2}]:[]),{h:'',f:f3},{h:'',f:[{l:'',t:'btn',pri:1,txt:'輸出影片…',s:()=>stExportSheet()}]}]; })(); return sel==='outImg'?img:sel==='outVid'?vid:[...img,...vid]; }
-  if(sel==='doc'){ const d=(S.docs||[]).find(x=>x.id===ST3E.docSel); if(!d) return [{h:'',f:[{l:'',t:'btn',txt:'選取設計',s:()=>st3Select('cards')}]}];
+  if(sel==='doc'){ const d=(S.docs||[]).find(x=>x.id===ST3E.docSel); if(!d) return [{h:'',f:[{l:'',t:'btn',txt:'選取全部卡片',s:()=>st3Select('cards')}]}];
     const nm=(d.name||'SVG').replace(/^樣本卡\s*·\s*/,'').replace(/\.(ai|svg|pdf)$/i,''), redo=ms=>setTimeout(()=>{ try{ st3DocHL(d.id); st3Inspector(true); }catch(e){ globalThis.fpW&&fpW(e); } },ms||600);
     const nF=(S.docs||[]).filter(x=>!x.backOf).length>1?[{l:'張數',g:()=>planCount(d),s:v=>{ planEnsure(); const C2=S.scene, k=Math.max(0,Math.round(+v||0)); if(C2.planMode==='one') planSetN(d,Math.max(1,k)); else { if(k>1) C2.planMode='mix'; planSetN(d,k); } sceneChanged(true,true); saveSoon(); setTimeout(()=>{ try{ renderOutliner(); st3Inspector(); st3DocHL(d.id); }catch(e){ globalThis.fpW&&fpW(e); } },500); }}]:[];
     return [{h:'',f:nF},...st3SizeGroups([d.id]).map(g=>({h:g.h,f:g.f.map(f=>({...f,s:v=>{ f.s(v); redo(); }}))})),{h:'方向',f:[{l:'',t:'btn',txt:'向右轉 90°',s:()=>{ rotateDoc(d.id); setTimeout(()=>{ try{ st3Inspector(); st3DocHL(d.id); renderOutliner(); }catch(e){ globalThis.fpW&&fpW(e); } },900); }}]}]; }
-  if(sel==='card'){ const c=(st.cards||[])[ST3E.cardI]; if(!c||!c.userData.bp) return [{h:'卡片',f:[{l:'',t:'btn',txt:'選取設計',s:()=>st3Select('cards')}]}];
+  if(sel==='card'){ const c=(st.cards||[])[ST3E.cardI]; if(!c||!c.userData.bp) return [{h:'卡片',f:[{l:'',t:'btn',txt:'選取全部卡片',s:()=>st3Select('cards')}]}];
     const toss=C.layout==='toss', mm=(ax,l)=>({l,u:'mm',live:1,g:()=>(c.position[ax]*1000).toFixed(1),s:v=>{ c.position[ax]=(+v||0)/1000; st3CardOffSave(c); }});
     const ang=r=>{ let d=-r*180/Math.PI%360; if(d<=-180) d+=360; if(d>180) d-=360; return d.toFixed(1); }; /* 角度＝從上往下看順時針為正（同 0／90／180） */
     const tl=(ax,l)=>({l,u:'°',live:1,g:()=>DEG(c.rotation[ax]),s:v=>{ c.rotation[ax]=RAD(v); st3CardOffSave(c); }});
@@ -6741,16 +6741,16 @@ function applyStudioFill(){ const C=S.scene, tb=$('#table'); if(!tb) return; con
 
 /* ===== 場景：左欄物件列表（同卡片的圖層列表），右欄只顯示選中物件的設定 ===== */
 const SOBJ=[
- {k:'preset',label:'預設展示',n:1,secs:[],icon:'<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>'},
- {k:'cards',label:'設計',n:2,secs:['docs','variants'],icon:'<rect x="2.5" y="4.5" width="7" height="9" rx="1"/><path d="M6.5 2.5h6a1 1 0 0 1 1 1v8"/>'},
- {k:'layout',label:'擺法',n:3,secs:['layout'],icon:'<rect x="2" y="3" width="5" height="4" rx=".8"/><rect x="9" y="3" width="5" height="4" rx=".8"/><rect x="2" y="9" width="5" height="4" rx=".8"/><rect x="9" y="9" width="5" height="4" rx=".8"/>'},
- {k:'studio',label:'棚景',n:4,secs:['bg','card'],icon:'<path d="M2.5 3.5h11v6.5c0 2-2.5 3-5.5 3s-5.5-1-5.5-3z"/>'},
- {k:'lights',label:'燈光',n:5,secs:['light','refl','amb'],icon:'<circle cx="8" cy="7" r="3.5"/><path d="M6.5 12.5h3M7 14.5h2"/>',kids:[
+ {k:'preset',label:'預設展示',n:0,secs:[],icon:'<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>'},
+ {k:'cards',label:'展示主體',n:1,secs:['docs','variants'],icon:'<rect x="2.5" y="4.5" width="7" height="9" rx="1"/><path d="M6.5 2.5h6a1 1 0 0 1 1 1v8"/>'},
+ {k:'layout',label:'展示方式',n:2,secs:['layout'],icon:'<rect x="2" y="3" width="5" height="4" rx=".8"/><rect x="9" y="3" width="5" height="4" rx=".8"/><rect x="2" y="9" width="5" height="4" rx=".8"/><rect x="9" y="9" width="5" height="4" rx=".8"/>'},
+ {k:'studio',label:'展示場景',n:3,secs:['bg','card'],icon:'<path d="M2.5 3.5h11v6.5c0 2-2.5 3-5.5 3s-5.5-1-5.5-3z"/>'},
+ {k:'lights',label:'燈光佈置',n:4,secs:['light','refl','amb'],icon:'<circle cx="8" cy="7" r="3.5"/><path d="M6.5 12.5h3M7 14.5h2"/>',kids:[
    {k:'key',label:'主燈',secs:['light'],icon:'<path d="M3 4h7l3 4-3 4H3z"/>'},
    {k:'refl',label:'反光板',secs:['refl'],icon:'<rect x="3" y="2.5" width="10" height="11" rx="1" transform="rotate(12 8 8)"/>'},
    {k:'amb',label:'環境光',secs:['amb'],icon:'<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11M2.5 8h11"/>'}]},
- {k:'camera',label:'相機',n:6,secs:['view','lens'],icon:'<rect x="1.5" y="5" width="9.5" height="7" rx="1.5"/><path d="M11 7.5 14.5 5.5v6L11 9.5"/>'},
- {k:'output',label:'輸出',n:7,secs:['size','shots'],icon:'<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M2.5 11.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/>',kids:[
+ {k:'camera',label:'鏡頭取景',n:5,secs:['view','lens'],icon:'<rect x="1.5" y="5" width="9.5" height="7" rx="1.5"/><path d="M11 7.5 14.5 5.5v6L11 9.5"/>'},
+ {k:'output',label:'輸出成品',n:6,secs:['size','shots'],icon:'<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M2.5 11.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/>',kids:[
    {k:'outImg',label:'圖片',secs:['size','shots'],icon:'<rect x="2.5" y="3.5" width="11" height="9" rx="1"/><circle cx="6" cy="7" r="1.2"/><path d="M3 12 7 9l2.5 2 1.5-1 2 2"/>'},
    {k:'outVid',label:'掃光影片',secs:[],icon:'<rect x="2.5" y="3.5" width="11" height="9" rx="1"/><path d="M7 6v4l3.2-2z"/>'}]}];
 const SOBJ_OUT=SOBJ[SOBJ.length-1]; /* r171 輸出＝左欄第 7 步（圖片／掃光影片），不再放右上角 */
@@ -6802,7 +6802,7 @@ function renderOutliner(){ const lp=$('#leftPanel'), rp=document.querySelector('
   o.classList.toggle('so-compact',!lp); const cams=(window.ST3&&ST3.on)?st3Cams():[];
   const docs=(S.docs||[]).filter(d=>!d.backOf);
   const SC=scnList(), on3=window.ST3&&ST3.on;
-  o.innerHTML=`<div class="so-head"><span>場景</span>${on3?`<button type="button" class="so-add" data-add="scene" title="新增場景" aria-label="新增場景">${sfIcon('plus')}</button>`:''}</div>`+(on3&&SC.length>1||on3&&SOBJ_SEL==='scene'?SC.map((x,i)=>`<div class="so-row so-scn${i===S.sceneI?' cur':''}${i===S.sceneI&&SOBJ_SEL==='scene'?' on':''}" data-scn="${i}">${sceneIcon('<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/>'+(i===S.sceneI?'<circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>':''))}<span>${esc(x.name)}</span></div>`).join('')+'<div class="so-sep"></div>':(on3?`<div class="so-row so-scn cur" data-scn="${S.sceneI}">${sceneIcon('<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>')}<span>${esc(SC[S.sceneI].name)}</span></div><div class="so-sep"></div>`:''))+SOBJ.map(it=>`<div class="so-row${it.k===SOBJ_SEL&&!(it.k==='cards'&&window.ST3E&&(ST3E.sel==='card'||ST3E.sel==='doc'))?' on':''}" data-k="${it.k}">${it.n?`<em class="so-n">${it.n}</em>`:''}${sceneIcon(it.icon)}<span>${it.label}</span>${(it.k==='lights'||it.k==='camera')&&window.ST3&&ST3.on?`<button type="button" class="so-add" data-add="${it.k}" title="${it.k==='lights'?'新增光源':'新增相機（編輯視角時從目前視角建立）'}" aria-label="${it.k==='lights'?'新增光源':'新增相機'}">${sfIcon('plus')}</button>`:''}</div>`+
+  o.innerHTML=`<div class="so-head"><span>場景</span>${on3?`<button type="button" class="so-add" data-add="scene" title="新增場景" aria-label="新增場景">${sfIcon('plus')}</button>`:''}</div>`+(on3&&SC.length>1||on3&&SOBJ_SEL==='scene'?SC.map((x,i)=>`<div class="so-row so-scn${i===S.sceneI?' cur':''}${i===S.sceneI&&SOBJ_SEL==='scene'?' on':''}" data-scn="${i}">${sceneIcon('<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/>'+(i===S.sceneI?'<circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>':''))}<span>${esc(x.name)}</span></div>`).join('')+'<div class="so-sep"></div>':(on3?`<div class="so-row so-scn cur" data-scn="${S.sceneI}">${sceneIcon('<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>')}<span>${esc(SC[S.sceneI].name)}</span></div><div class="so-sep"></div>`:''))+SOBJ.map(it=>`<div class="so-row${it.k===SOBJ_SEL&&!(it.k==='cards'&&window.ST3E&&(ST3E.sel==='card'||ST3E.sel==='doc'))?' on':''}" data-k="${it.k}">${it.n?`<em class="so-n">${it.n}</em>`:'<em class="so-n"></em>'}${sceneIcon(it.icon)}<span>${it.label}</span>${(it.k==='lights'||it.k==='camera')&&window.ST3&&ST3.on?`<button type="button" class="so-add" data-add="${it.k}" title="${it.k==='lights'?'新增光源':'新增相機（編輯視角時從目前視角建立）'}" aria-label="${it.k==='lights'?'新增光源':'新增相機'}">${sfIcon('plus')}</button>`:''}</div>`+
     (it.k==='cards'?soDocs(docs,on3):'')+
     (it.k==='camera'&&cams.length?cams.map((c,i)=>`<div class="so-row so-sub so-cam${i===S.scene.camI?' on-cam':''}" data-k="camera" data-cam="${i}">${sceneIcon('<circle cx="8" cy="8" r="'+(i===S.scene.camI?3:2)+'"/>')}<span>${esc(c.name)}</span></div>`).join(''):'')+
     
@@ -7755,7 +7755,7 @@ window.foilProof = { get state(){ return S; }, parseLayerName, addDoc, switchDoc
 $('#modalClose').addEventListener('click', ()=>$('#modal').classList.remove('on'));
 $('#btnAbout').addEventListener('click', ()=>{ $('#about').classList.add('on'); fpVerCheck(); });
 /* 版本：建置時（tools/build.py）自動寫入版本號、更新時間（+08:00）與 commit；打開「關於」時比對網站上的 version.json，看這頁是不是最新版 */
-const FP_BUILD={"ver": "r10", "time": "2026-12-25T15:59:16+08:00", "base": "af768a6"};
+const FP_BUILD={"ver": "r11", "time": "2026-12-25T18:02:07+08:00", "base": "535452a"};
 function fpVerText(c){ const t=String(FP_BUILD.time||'').replace('T',' ').slice(0,16); return `${FP_BUILD.ver||''} · ${t}（+08:00）`+(c?` · commit ${c}`:(FP_BUILD.base?` · 基於 ${FP_BUILD.base}`:'')); } /* 查不到這次提交的 commit（離線、GitHub 連不上）就寫建置時的基準 */
 function fpVerShow(c,note){ const a=$('#fpVer'), b=$('#fpVerNote'), m=$('#fpVerMini'); if(a) a.textContent=fpVerText(c); if(b) b.textContent=note||''; if(m) m.textContent=fpVerText(c); }
 fpVerShow('');
@@ -9754,4 +9754,17 @@ html.hig-ph body.st3d #st3bar button.hig-i.hig-dd{width:auto!important;padding:0
 body.scene-ui #sceneOutline .so-row.on[data-k="camera"]:not(.so-sub):has(~ .so-cam.on-cam){background:none!important}
 body.scene-ui #sceneOutline .so-row.on[data-k="camera"]:not(.so-sub) ~ .so-cam.on-cam{background:rgba(255,85,17,.14)!important}
 html[data-ui="dark"] body.scene-ui #sceneOutline .so-row.on[data-k="camera"]:not(.so-sub) ~ .so-cam.on-cam{background:rgba(255,85,17,.22)!important}
+</style>
+<style id="higStudioLeft3">
+/* 預設展示＝快速設定，不是步驟：不編號，和下面的步驟用分隔線隔開（N 12-25） */
+body.scene-ui #sceneOutline .so-row[data-k="preset"]{margin-bottom:13px!important;position:relative;overflow:visible}
+body.scene-ui #sceneOutline .so-row[data-k="preset"]::after{content:"";position:absolute;left:4px;right:4px;bottom:-7px;height:1px;background:var(--sep,rgba(127,127,127,.2));pointer-events:none}
+</style>
+<style id="higStudioLeft4">
+/* 主體底下各檔案的展開箭頭：和步驟同一種 chevron（原本是小三角形） */
+body.scene-ui #sceneOutline .so-tw{width:16px!important;height:16px!important;margin-left:-2px!important;color:var(--fg2)}
+body.scene-ui #sceneOutline .so-tw::before,body.scene-ui #sceneOutline .so-tw::after{content:""!important;position:absolute;inset:2px;border:0!important;width:auto!important;height:auto!important;background:currentColor!important;transform:none;transition:transform .15s;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+body.scene-ui #sceneOutline .so-tw::after{display:none!important}
+body.scene-ui #sceneOutline .so-tw.op::before{transform:rotate(90deg)}
 </style>
